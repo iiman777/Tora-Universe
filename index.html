@@ -103,7 +103,7 @@ const sky=document.getElementById('sky');for(let i=0;i<95;i++){const s=document.
 const $=id=>document.getElementById(id),overlay=$('overlay');
 function show(title,body){$('dialogTitle').textContent=title;$('dialogText').textContent=body;overlay.classList.add('show')}
 function hide(){overlay.classList.remove('show')}
-$('enter').onclick=()=>{document.getElementById('tora').scrollIntoView({behavior:'smooth'});show('Добро пожаловать, Влада ✨','Эта вселенная создана специально для тебя. А Тора уже приготовила первое мур-мяу.');localStorage.setItem('toraVisited','yes')};
+$('enter').onclick=()=>{localStorage.setItem('toraVisited','yes');openMoon()};
 $('close').onclick=$('ok').onclick=hide;overlay.onclick=e=>{if(e.target===overlay)hide()};document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 const lines=['Мур-р-р! Кажется, ты умеешь гладить кошек даже через экран. Это талант!','Я нашла звёздочку и решила подарить её тебе. Держи: ✨','Знаешь секрет? Даже самая большая галактика становится уютнее, когда в ней появляешься ты.','Можно я побуду рядом, пока ты путешествуешь? Я обещаю много мурчать.'];
 let count=0;function pet(){count++;$('toraText').textContent=lines[(count-1)%lines.length];$('cat').style.filter='drop-shadow(0 0 28px #ffc5ed)';setTimeout(()=>$('cat').style.filter='',500)}
