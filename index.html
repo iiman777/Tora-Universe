@@ -303,9 +303,9 @@ function renderHarborJournal(){
  if(!harborMemories.length){gameChoices.append(makeHarborButton('Вернуться на площадь',showHarborHub,'soft tiny harbor-back'));return}
  harborMemories.slice().reverse().forEach((m,i)=>{
   const card=document.createElement('div');card.className='mini-game';
-  const h=document.createElement('b');h.textContent=m.place+' · '+m.chapter;card.append(h);
-  const c=document.createElement('p');c.textContent=m.choice;card.append(c);
-  const d=document.createElement('p');d.className='mini-result';d.textContent=m.detail;card.append(d);
+  const h=document.createElement('b');h.textContent=m.place+' · '+storyForVlada(m.chapter);card.append(h);
+  const c=document.createElement('p');c.textContent=storyForVlada(m.choice);card.append(c);
+  const d=document.createElement('p');d.className='mini-result';d.textContent=storyForVlada(m.detail);card.append(d);
   gameChoices.append(card);
  });
  gameChoices.append(makeHarborButton('← Вернуться на площадь',showHarborHub,'soft tiny harbor-back'));
