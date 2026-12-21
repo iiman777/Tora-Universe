@@ -136,7 +136,7 @@ function renderBattle(){
  const battleState=state.battle,garden=battleState?.kind==='garden';
  title(garden?'Ночной сад · Рой Эха':'Испытание · Эхо тропы',garden?'Сражение в две фазы. Сана защищает семя, Пунь отмечает уязвимые ядра.':'Пошаговое столкновение. Противник заранее показывает намерение; можно сражаться или восстановить сигнал мирным путём.');
  if(!battleState){
-  if(state.quest.echoResolved)panel.append($('div','rpg-empty','✨ Фонарь снова светит. Мирон открыл дорогу к Домик над облаками.'));
+  if(state.quest.echoResolved)panel.append($('div','rpg-empty','✨ Фонарь снова светит. Мирон открыл дорогу к Домику над облаками.'));
   else if(state.quest.firstEcho==='investigate'){panel.append($('p','rpg-muted','Мирон показал на фонарь. Тора чувствует, что сигнал можно восстановить силой или тихой мелодией.'));
    panel.append(button('⚔ Начать испытание',startBattle,true));
   }else panel.append($('p','rpg-muted','Сначала поговори с Мироном на площади.'));
@@ -156,7 +156,7 @@ function renderBattle(){
   panel.append(button('Вернуться на карту',()=>open('map')));return;
  }
  const actions=$('div','');
- actions.append(button('✦ Световой импульс · 1 энергия',()=>heroAttack(),true,state.player.energy<1),button('🐈 Успокоить эхо · 2 энергии',()=>calmEcho(),false,state.player.energy<2),button('🛡️ Защититься',()=>guard()),button('🍵 Настой',()=>useBattleItem('tea'),false,!state.inventory.some(x=>x.id==='tea'&&x.qty>0)));
+ actions.append(button('✦ Световой импульс · 1 энергия',()=>heroAttack(),true,state.player.energy<1),button('🐈 Успокоить эхо · 2 энергии',()=>calmEcho(),false,state.player.energy<2),button('✨ Собрать свет · +2 энергии',()=>recoverEnergy(),false,state.player.energy>=state.player.maxEnergy),button('🛡️ Защититься',()=>guard()),button('🍵 Настой',()=>useBattleItem('tea'),false,!state.inventory.some(x=>x.id==='tea'&&x.qty>0)));
  const ally=characters.find(x=>x.id===state.player.companion);
  if(ally&&ally.skillType)actions.append(button('✧ '+ally.skill+' · '+ally.skillCost+' энергии',useCompanionSkill,false,state.player.energy<ally.skillCost));
  panel.append(actions);
@@ -166,6 +166,7 @@ function foeTurn(){const b=state.battle;if(!b||b.over)return;const damage=b.inte
 function damageEnemy(amount){const b=state.battle;if(!b||b.over)return false;b.enemyHp=Math.max(0,b.enemyHp-amount);if(b.enemyHp>0)return false;if(b.kind==='garden'&&b.phase===1){b.phase=2;b.enemyHp=30;b.enemyMaxHp=30;b.intent='gather';b.log.push('Первая оболочка рассыпается. Из росы собирается Сердце роя — оно защищает семя и готовит двойной импульс.');persist();renderBattle();return true}winBattle(false);return true}
 function heroAttack(){const b=state.battle;if(!b||b.over||state.player.energy<1)return;state.player.energy--;const dmg=b.exposed?28:18;b.exposed=false;b.log.push('Влада направляет световой импульс. Эхо теряет '+dmg+' целостности.');if(damageEnemy(dmg))return;persist();foeTurn()}
 function guard(){const b=state.battle;if(!b||b.over)return;b.guard=true;b.log.push('Тора подсказывает безопасное положение. Следующая волна будет слабее.');foeTurn()}
+function recoverEnergy(){const b=state.battle;if(!b||b.over||state.player.energy>=state.player.maxEnergy)return;const gained=Math.min(2,state.player.maxEnergy-state.player.energy);state.player.energy+=gained;b.log.push('Влада собирает рассеянный свет и восстанавливает '+gained+' энергии.');persist();foeTurn()}
 function useCompanionSkill(){const b=state.battle,ally=characters.find(x=>x.id===state.player.companion);if(!b||b.over||!ally?.skillType||state.player.energy<ally.skillCost)return;state.player.energy-=ally.skillCost;if(ally.skillType==='guard'){b.guard=true;b.log.push(ally.name+' создаёт защитный заслон.')}if(ally.skillType==='disrupt'){b.intent='gather';b.log.push(ally.name+' сбивает ритм эха: −14 целостности.');if(damageEnemy(14))return}if(ally.skillType==='heal'){state.player.hp=Math.min(state.player.maxHp,state.player.hp+20);b.log.push(ally.name+' восстанавливает 20 здоровья.')}if(ally.skillType==='expose'){b.exposed=true;b.log.push('Пунь подсветил слабое место. Следующая атака Влады усилена.')}if(ally.skillType==='predict'){b.guard=true;b.intent='gather';b.log.push('Северин предсказал движение эха: следующая волна ослаблена.')}persist();foeTurn()}function calmEcho(){const b=state.battle;if(!b||b.over||state.player.energy<2)return;state.player.energy-=2;b.resolve--;b.log.push('Тора мурлычет знакомую мелодию. Осталось восстановить сигнал: '+b.resolve+'.');if(b.resolve<=0)return winBattle(true);persist();foeTurn()}
 function useBattleItem(id){const entry=state.inventory.find(x=>x.id===id&&x.qty>0);if(!entry||state.battle.over)return;entry.qty--;state.player.hp=Math.min(state.player.maxHp,state.player.hp+25);state.battle.log.push('Влада выпивает мятный настой и восстанавливает силы.');persist();foeTurn()}
 function winBattle(peaceful=false){
