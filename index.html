@@ -388,15 +388,15 @@ function startHarborSecret(){harborStory='secret';harborEpisode=0;renderHarborEp
 
 let harborAudio=null,harborAudioNodes=[],harborMusicTimer=null,harborMuted=false,harborTheme='square',harborNote=0;
 const harborThemes={
-square:{melody:[587.33,493.88,440,493.88,392,440],tempo:4600,chord:[196,246.94,293.66]},
-cottage:{melody:[392,440,523.25,440,349.23,392],tempo:5400,chord:[174.61,220,261.63]},
-garden:{melody:[659.25,587.33,523.25,587.33,493.88,523.25],tempo:3200,chord:[220,261.63,329.63]},
-teahouse:{melody:[493.88,440,392,440,523.25,440],tempo:4300,chord:[196,246.94,329.63]},
-library:{melody:[349.23,392,440,392,329.63,349.23],tempo:6000,chord:[164.81,196,246.94]},
-shore:{melody:[440,392,349.23,392,329.63,349.23],tempo:5100,chord:[146.83,196,220]},
-observatory:{melody:[783.99,659.25,587.33,659.25,523.25,587.33],tempo:5700,chord:[196,246.94,293.66]},
-dawn:{melody:[392,523.25,587.33,659.25,587.33,523.25,440],tempo:5200,chord:[196,246.94,293.66]},
-prologue:{melody:[523.25,493.88,440,392,440,493.88],tempo:4900,chord:[174.61,220,261.63]}
+square:{melody:[392,440,523.25,493.88,440,392],tempo:6200,chord:[130.81,164.81,196,261.63]},
+cottage:{melody:[349.23,392,440,392,349.23,329.63],tempo:7200,chord:[130.81,164.81,196,220]},
+garden:{melody:[440,523.25,587.33,523.25,493.88,440],tempo:5600,chord:[146.83,196,220,293.66]},
+teahouse:{melody:[392,440,493.88,440,392,349.23],tempo:6800,chord:[130.81,164.81,196,246.94]},
+library:{melody:[329.63,392,440,392,349.23,329.63],tempo:7600,chord:[110,146.83,164.81,220]},
+shore:{melody:[329.63,392,440,392,349.23,293.66],tempo:8200,chord:[110,146.83,164.81,196]},
+observatory:{melody:[392,493.88,587.33,493.88,440,392],tempo:7400,chord:[130.81,164.81,196,246.94]},
+dawn:{melody:[392,440,523.25,587.33,523.25,440],tempo:7000,chord:[130.81,164.81,196,261.63]},
+prologue:{melody:[349.23,392,440,493.88,440,392],tempo:6800,chord:[130.81,164.81,196,220]}
 };
 function startHarborMusic(theme){
 harborTheme=harborThemes[theme]?theme:'square';
@@ -406,9 +406,9 @@ if(harborMuted){updateSoundButton();return}
 const cfg=harborThemes[harborTheme],now=harborAudio.currentTime;
 harborAudioNodes.forEach(n=>{try{n.gain.gain.cancelScheduledValues(now);n.gain.gain.setTargetAtTime(0,now,.45);n.osc.stop(now+2)}catch(e){}});
 harborAudioNodes=[];
-cfg.chord.forEach((freq,i)=>{const osc=harborAudio.createOscillator(),gain=harborAudio.createGain(),filter=harborAudio.createBiquadFilter();osc.type=i===0?'triangle':'sine';osc.frequency.value=freq;filter.type='lowpass';filter.frequency.value=720;gain.gain.value=0;osc.connect(filter);filter.connect(gain);gain.connect(harborAudio.destination);osc.start();gain.gain.setTargetAtTime(i===0?.018:.012,now,1.8);harborAudioNodes.push({osc,gain})});
+cfg.chord.forEach((freq,i)=>{const osc=harborAudio.createOscillator(),gain=harborAudio.createGain(),filter=harborAudio.createBiquadFilter();osc.type=i===0?'triangle':'sine';osc.frequency.value=freq;filter.type='lowpass';filter.frequency.value=520;gain.gain.value=0;osc.connect(filter);filter.connect(gain);gain.connect(harborAudio.destination);osc.start();gain.gain.setTargetAtTime(i===0?.009:.006,now,2.8);harborAudioNodes.push({osc,gain})});
 if(harborMusicTimer)clearInterval(harborMusicTimer);harborNote=0;
-harborMusicTimer=setInterval(()=>{if(!harborAudio||harborMuted||harborAudio.state!=='running')return;const notes=harborThemes[harborTheme].melody,frequency=notes[harborNote++%notes.length],o=harborAudio.createOscillator(),g=harborAudio.createGain();o.type='sine';o.frequency.value=frequency;g.gain.setValueAtTime(.0001,harborAudio.currentTime);g.gain.exponentialRampToValueAtTime(.018,harborAudio.currentTime+.12);g.gain.exponentialRampToValueAtTime(.0001,harborAudio.currentTime+3.1);o.connect(g);g.connect(harborAudio.destination);o.start();o.stop(harborAudio.currentTime+3.2)},cfg.tempo);
+harborMusicTimer=setInterval(()=>{if(!harborAudio||harborMuted||harborAudio.state!=='running')return;const notes=harborThemes[harborTheme].melody,frequency=notes[harborNote++%notes.length],o=harborAudio.createOscillator(),g=harborAudio.createGain();o.type='sine';o.frequency.value=frequency;g.gain.setValueAtTime(.0001,harborAudio.currentTime);g.gain.exponentialRampToValueAtTime(.008,harborAudio.currentTime+.45);g.gain.exponentialRampToValueAtTime(.0001,harborAudio.currentTime+4.8);o.connect(g);g.connect(harborAudio.destination);o.start();o.stop(harborAudio.currentTime+4.9)},cfg.tempo);
 updateSoundButton();
 }
 function updateSoundButton(){const b=document.getElementById('soundToggle');if(!b)return;const playing=!harborMuted&&!!harborAudio&&harborAudio.state==='running';b.textContent=harborMuted?'♫ Музыка выключена':playing?'♫ Музыка играет':'♫ Включить музыку';b.setAttribute('aria-pressed',String(playing));b.title=harborMuted?'Включить фоновую музыку':playing?'Выключить фоновую музыку':'Нажми, чтобы разрешить воспроизведение музыки'}
@@ -427,19 +427,24 @@ observatory:'<path d="M120 325V170Q120 45 360 35Q600 45 600 170V325Z" fill="#475
 dawn:'<path d="M0 245Q160 215 320 245T720 230V390H0Z" fill="#e8a77f"/><circle cx="360" cy="170" r="82" fill="#ffe4a9" opacity=".9" class="art-moon"/><path d="M0 280Q160 245 320 280T720 270" fill="none" stroke="#ffe9c4" stroke-width="7" opacity=".75" class="waterline"/><path d="M95 315Q170 255 250 295T430 285Q520 250 630 315V390H95Z" fill="#78618a"/><path d="M275 280L360 210L450 280V345H275Z" fill="#8b617d" stroke="#ffe0bd" stroke-width="5"/><path d="M255 280L360 195L470 280" fill="none" stroke="#ffe6c8" stroke-width="10" stroke-linecap="round"/><rect x="330" y="290" width="48" height="55" rx="8" fill="#ffd69b"/><g fill="#fff3d4" class="art-twinkle"><circle cx="120" cy="95" r="4"/><circle cx="210" cy="65" r="3"/><circle cx="535" cy="75" r="4"/><circle cx="625" cy="135" r="3"/></g>'};
 const palettes={square:['#211c48','#57416f','#ffc4d9'],cottage:['#283052','#5d5a82','#ffcc9e'],garden:['#1c3550','#315d69','#c7ffb9'],teahouse:['#47304f','#80516c','#ffd4a2'],library:['#211c3b','#4a3a5b','#f2cf9a'],shore:['#243b62','#547c91','#ffdfc5'],observatory:['#182142','#333e6b','#d8d1ff'],dawn:['#52365b','#d88780','#ffe6ad']};
 const key=place==='prologue'?['square','shore','teahouse','observatory'][episode]||'square':place,p=palettes[key]||palettes.square;
-return '<svg class="scene-art" viewBox="0 0 720 390" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Иллюстрация: '+key+'"><defs><linearGradient id="harborSky" x2="0" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient><radialGradient id="harborGlow"><stop stop-color="'+p[2]+'" stop-opacity=".8"/><stop offset="1" stop-color="'+p[2]+'" stop-opacity="0"/></radialGradient></defs><rect width="720" height="390" fill="url(#harborSky)"/><circle cx="570" cy="85" r="150" fill="url(#harborGlow)" opacity=".55"/><g fill="#fff5df" class="art-twinkle"><circle cx="60" cy="55" r="3"/><circle cx="165" cy="35" r="2"/><circle cx="310" cy="70" r="3"/><circle cx="460" cy="42" r="2"/><circle cx="660" cy="55" r="3"/><circle cx="620" cy="165" r="2"/></g>'+scenes[key]+'<g transform="translate(610 290)" class="art-moon"><path d="M0 0q25 -32 48 0l-4 42H5Z" fill="#d7b6dc"/><path d="M4 3L0 -22L18 -8L24 -24L42 -7L48 -22L48 4" fill="#e8c8ed"/><circle cx="16" cy="17" r="3" fill="#382a4d"/><circle cx="34" cy="17" r="3" fill="#382a4d"/><path d="M19 27q6 7 12 0" fill="none" stroke="#382a4d" stroke-width="2"/></g></svg>';
+return '<svg class="scene-art" viewBox="0 0 720 390" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Иллюстрация: '+key+'"><defs><linearGradient id="harborSky" x2="0" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient><radialGradient id="harborGlow"><stop stop-color="'+p[2]+'" stop-opacity=".8"/><stop offset="1" stop-color="'+p[2]+'" stop-opacity="0"/></radialGradient></defs><rect width="720" height="390" fill="url(#harborSky)"/><circle cx="570" cy="85" r="150" fill="url(#harborGlow)" opacity=".55"/><g fill="#fff5df" class="art-twinkle"><circle cx="60" cy="55" r="3"/><circle cx="165" cy="35" r="2"/><circle cx="310" cy="70" r="3"/><circle cx="460" cy="42" r="2"/><circle cx="660" cy="55" r="3"/><circle cx="620" cy="165" r="2"/></g>'+scenes[key]+'</svg>';
 }
 
-const harborArtVariants=[
-'<g class="art-twinkle" fill="#d9fff0" opacity=".9"><circle cx="105" cy="118" r="8"/><circle cx="150" cy="92" r="5"/><circle cx="188" cy="137" r="6"/><path d="M105 99v38M86 118h38M150 80v24M138 92h24"/></g>',
-'<g class="waterline" opacity=".8"><path d="M35 325Q95 300 155 325T275 325" fill="none" stroke="#d7efff" stroke-width="4"/><path d="M65 304l72 0-17 20H82Z" fill="#f3d9bd"/><path d="M103 303v-45l30 45" fill="#f6e8d6"/><path d="M102 304v-43" stroke="#8c6b83" stroke-width="3"/></g>',
-'<g class="window-glow"><path d="M65 45Q180 98 290 58" fill="none" stroke="#f4d6aa" stroke-width="3" opacity=".6"/><circle cx="95" cy="58" r="13" fill="#ffd58d"/><circle cx="95" cy="58" r="28" fill="#ffd58d" opacity=".12"/><circle cx="180" cy="78" r="10" fill="#ffd58d"/><circle cx="180" cy="78" r="24" fill="#ffd58d" opacity=".1"/><circle cx="265" cy="65" r="12" fill="#ffd58d"/><circle cx="265" cy="65" r="26" fill="#ffd58d" opacity=".1"/></g>',
-'<g class="art-moon" opacity=".78"><ellipse cx="145" cy="265" rx="58" ry="25" fill="#f4e3ff"/><circle cx="125" cy="245" r="22" fill="#fff1df"/><circle cx="168" cy="245" r="22" fill="#fff1df"/><path d="M113 244q12 -10 23 0M155 244q12 -10 23 0" fill="none" stroke="#987ba9" stroke-width="3"/><path d="M140 255q8 8 16 0" fill="none" stroke="#987ba9" stroke-width="3"/></g>',
-'<g class="art-twinkle" fill="#ffd2ef"><path d="M95 315q-18 -26 0 -46q18 20 0 46Z"/><path d="M145 330q-18 -26 0 -46q18 20 0 46Z"/><path d="M195 312q-18 -26 0 -46q18 20 0 46Z"/></g><g stroke="#9bd9b2" stroke-width="4" fill="none"><path d="M95 330v-18M145 345v-22M195 327v-18"/></g>',
-'<g class="steam" fill="none" stroke="#fff0df" stroke-width="5" stroke-linecap="round" opacity=".75"><path d="M90 190q-25 -30 0 -60t0 -58"/><path d="M145 205q-25 -30 0 -60t0 -58"/><path d="M200 190q-25 -30 0 -60t0 -58"/></g><g fill="#f7d8eb" opacity=".8"><rect x="78" y="215" width="36" height="25" rx="4" transform="rotate(-12 78 215)"/><rect x="138" y="226" width="36" height="25" rx="4" transform="rotate(9 138 226)"/></g>',
-'<g class="art-twinkle" stroke="#e7d8ff" stroke-width="3" fill="none"><path d="M85 80L145 135L220 85L280 150L345 95"/><path d="M145 135L175 205"/><circle cx="85" cy="80" r="7" fill="#fff0c8"/><circle cx="145" cy="135" r="6" fill="#fff0c8"/><circle cx="220" cy="85" r="8" fill="#fff0c8"/><circle cx="280" cy="150" r="6" fill="#fff0c8"/><circle cx="345" cy="95" r="7" fill="#fff0c8"/><circle cx="175" cy="205" r="5" fill="#fff0c8"/></g>'
-];
-function harborArtForChapter(place,episode){const base=harborArt(place,episode);const variant=harborArtVariants[((episode%harborArtVariants.length)+harborArtVariants.length)%harborArtVariants.length];return base.replace('</svg>',variant+'</svg>')}
+function harborArtForChapter(place,episode){
+ const base=harborArt(place,episode);
+ const accents={
+ square:'<g class="art-twinkle" fill="#ffe5b5"><path d="M90 280v-34m-12 17h24M610 250v-28m-10 14h20" stroke="#ffe5b5" stroke-width="3"/><circle cx="90" cy="230" r="5"/><circle cx="610" cy="215" r="4"/></g>',
+ cottage:'<g class="window-glow"><path d="M120 275q28 -40 56 0M150 275q28 -40 56 0" fill="none" stroke="#f8d7a8" stroke-width="5"/><circle cx="165" cy="225" r="20" fill="#ffdca7" opacity=".14"/></g>',
+ garden:'<g class="art-twinkle" fill="none" stroke="#c6efc7" stroke-width="4"><path d="M85 330q-20 -42 8 -70m-8 70q26 -40 42 -56M620 330q-22 -40 2 -72m-2 72q28 -36 43 -52"/><circle cx="92" cy="252" r="9" fill="#f4d2ec"/><circle cx="625" cy="245" r="8" fill="#f4d2ec"/></g>',
+ teahouse:'<g class="steam" fill="none" stroke="#ffe7ce" stroke-width="4" stroke-linecap="round"><path d="M125 290q-18 -25 0 -48t0 -44M175 300q-18 -25 0 -48t0 -44M225 290q-18 -25 0 -48t0 -44"/></g>',
+ library:'<g fill="#f4d9aa" opacity=".8"><path d="M95 300h530" stroke="#d7b4a0" stroke-width="4"/><circle cx="145" cy="275" r="5"/><circle cx="575" cy="275" r="5"/><path d="M145 275v-35m-8 8h16M575 275v-35m-8 8h16" stroke="#f4d9aa" stroke-width="3"/></g>',
+ shore:'<g class="shore-surf" fill="none" stroke="#e6f4f2" stroke-width="4" opacity=".8"><path d="M45 325q45 -20 90 0t90 0M485 330q45 -20 90 0t90 0"/></g>',
+ observatory:'<g class="art-twinkle" fill="none" stroke="#e7d8ff" stroke-width="3"><path d="M95 105l42 35 44 -54 42 46M585 90l35 28 40 -42"/><circle cx="95" cy="105" r="5" fill="#fff0c8"/><circle cx="181" cy="86" r="5" fill="#fff0c8"/><circle cx="620" cy="118" r="5" fill="#fff0c8"/></g>',
+ dawn:'<g fill="#ffe9c4" opacity=".6"><path d="M0 300q180 -40 360 0t360 0" fill="none" stroke="#ffe9c4" stroke-width="3"/><circle cx="105" cy="90" r="4"/><circle cx="615" cy="125" r="5"/></g>'
+ };
+ const key=place==='prologue'?['square','shore','teahouse','observatory'][episode]||'square':place;
+ return base.replace('</svg>',(accents[key]||accents.square)+'</svg>');
+}
 function saveHarborVisit(id){harborVisits[id]=(harborVisits[id]||0)+1;try{localStorage.setItem('toraHarborVisits',JSON.stringify(harborVisits))}catch(e){}}
 function isHarborWritingChoice(label){return !!harborStory&&/(написать|письмо|пожелан|желание|записать|придумать название|чистую страницу|сво[её] послание|оставить слова)/iu.test(String(label))}
 function harborChoiceDestination(label){const value=String(label).toLocaleLowerCase('ru');if(/передать мелодию садовнице/iu.test(value))return'garden';if(/отнести ноты в облачный домик|заглянуть в домик у пристани/iu.test(value))return'cottage';if(/отнести письмо в библиотеку|сохранить письма в библиотеке|вернуться в библиотеку за новой книгой/iu.test(value))return'library';if(/выйти с смотрителем на берег/iu.test(value))return'shore';if(/направить свет на площадь|вернуться на площадь|вернуться в гавань/iu.test(value))return'square';return null}
