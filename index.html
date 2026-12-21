@@ -221,19 +221,19 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 <section class="section universe-section" id="planets"><div class="universe-heading"><div class="eyebrow">твои дороги среди звёзд</div><h2>Карта маленькой вселенной</h2><p class="sub">Каждый огонёк — место, где тебя уже ждёт история. Коснись его, чтобы отправиться туда.</p></div><div id="landingUniverseMap">
 <div class="universe-map-wrap" aria-label="Карта миров">
  <div class="universe-map-viewport">
-  <div class="universe-map" aria-hidden="true">
+  <div class="universe-map">
    <div class="map-island harbor"></div><div class="map-island dawn"></div><div class="map-island garden"></div>
    <svg class="map-route" viewBox="0 0 1000 650" preserveAspectRatio="none"><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none"/><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none"/></svg>
    <span class="map-compass">✧ N</span>
-   <span class="map-stop" style="left:20%;top:49%"><span class="map-pin">🏮</span><small>Площадь фонарей</small></span>
-   <span class="map-stop" style="left:39%;top:23%"><span class="map-pin">☁️</span><small>Домик в облаках</small></span>
-   <span class="map-stop" style="left:49%;top:69%"><span class="map-pin">🌿</span><small>Сад светлячков</small></span>
-   <span class="map-stop" style="left:16%;top:75%"><span class="map-pin">🫖</span><small>Старая чайная</small></span>
-   <span class="map-stop" style="left:56%;top:39%"><span class="map-pin">📚</span><small>Библиотека</small></span>
-   <span class="map-stop" style="left:62%;top:57%"><span class="map-pin">🐚</span><small>Берег ракушек</small></span>
-   <span class="map-stop" style="left:43%;top:87%"><span class="map-pin">🔭</span><small>Обсерватория</small></span>
-   <span class="map-stop world locked" style="left:82%;top:20%"><span class="map-pin">🌅</span><small>Остров Тихий рассвет</small></span>
-   <span class="map-stop world locked" style="left:84%;top:76%"><span class="map-pin">🌸</span><small>Сад желаний</small></span>
+   <button type="button" class="map-stop" style="left:20%;top:49%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('square');document.getElementById('gameClose').focus()"><span class="map-pin">🏮</span><small>Площадь фонарей</small></button>
+   <button type="button" class="map-stop" style="left:39%;top:23%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('cottage');document.getElementById('gameClose').focus()"><span class="map-pin">☁️</span><small>Домик в облаках</small></button>
+   <button type="button" class="map-stop" style="left:49%;top:69%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('garden');document.getElementById('gameClose').focus()"><span class="map-pin">🌿</span><small>Сад светлячков</small></button>
+   <button type="button" class="map-stop" style="left:16%;top:75%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('teahouse');document.getElementById('gameClose').focus()"><span class="map-pin">🫖</span><small>Старая чайная</small></button>
+   <button type="button" class="map-stop" style="left:56%;top:39%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('library');document.getElementById('gameClose').focus()"><span class="map-pin">📚</span><small>Библиотека</small></button>
+   <button type="button" class="map-stop" style="left:62%;top:57%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('shore');document.getElementById('gameClose').focus()"><span class="map-pin">🐚</span><small>Берег ракушек</small></button>
+   <button type="button" class="map-stop" style="left:43%;top:87%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('observatory');document.getElementById('gameClose').focus()"><span class="map-pin">🔭</span><small>Обсерватория</small></button>
+   <button type="button" class="map-stop world locked" style="left:82%;top:20%" onclick="document.getElementById('landingMapHint').textContent='Остров откроется после исследования всех семи мест гавани.'"><span class="map-pin">🌅</span><small>Остров Тихий рассвет</small></button>
+   <button type="button" class="map-stop world locked" style="left:84%;top:76%" onclick="document.getElementById('landingMapHint').textContent='Сад желаний откроется после завершения истории острова Тихий рассвет.'"><span class="map-pin">🌸</span><small>Сад желаний</small></button>
   </div>
  </div>
  <div class="map-caption"><strong>Вселенная Влады</strong><span>✦ Исследуй дороги и открывай миры</span></div>
