@@ -1,0 +1,195 @@
+(()=>{'use strict';
+const SAVE_KEY='tora-rpg-save-v1',OLD_KEY='tora-rpg-save';
+const $=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+const characters=[
+{id:'tora',name:'Тора',role:'Спутница · поддержка и связь',icon:'🐈',bio:'Давняя знакомая Влады. Чувствует колебания света и умеет успокаивать эхо.',skill:'Мурлыканье света'},
+{id:'miron',place:'square',combat:true,skillType:'guard',skillCost:1,name:'Мирон',role:'Хранитель фонарей',icon:'🏮',bio:'Строгий на вид хранитель площади. Защищает тех, кто может потерять дорогу.',skill:'Стена фонарей'},
+{id:'elian',place:'square',combat:true,skillType:'disrupt',skillCost:2,name:'Элиан',role:'Музыкант',icon:'🎻',bio:'Собирает мелодии из звуков гавани и замечает сбившийся ритм.',skill:'Резонанс'},
+{id:'eyra',place:'cottage',name:'Эйра',role:'Хозяйка домика',icon:'☁️',bio:'Создаёт безопасные места для отдыха и восстановления.',skill:'Тихое убежище'},
+{id:'sana',place:'garden',combat:true,skillType:'heal',skillCost:2,name:'Сана',role:'Садовница',icon:'🌱',bio:'Умеет возвращать силы живому и растить защитные побеги.',skill:'Живой росток'},
+{id:'pun',place:'garden',combat:true,skillType:'expose',skillCost:1,name:'Пунь',role:'Светлячок-разведчик',icon:'✨',bio:'Находит скрытые тропы и слабые места.',skill:'Искра поиска'},
+{id:'marta',place:'teahouse',name:'Марта',role:'Хозяйка чайной',icon:'🫖',bio:'Готовит настои и помнит рецепты для трудных дорог.',skill:'Тёплый настой'},
+{id:'livia',place:'library',name:'Ливия',role:'Хранительница библиотеки',icon:'📚',bio:'Читает старые записи и помогает понять природу странных явлений.',skill:'Знание эха'},
+{id:'yan',place:'shore',combat:true,skillType:'guard',skillCost:1,name:'Ян',role:'Смотритель берега',icon:'🌊',bio:'Знает безопасные пути у воды и не торопит путников.',skill:'Приливный шаг'},
+{id:'severin',place:'observatory',combat:true,skillType:'predict',skillCost:1,name:'Северин',role:'Астроном',icon:'🔭',bio:'Предугадывает движение небесных явлений по звёздным картам.',skill:'Предвидение'},
+{id:'iva',place:'square',name:'Ива',role:'Пекарь',icon:'🥖',bio:'Готовит дорожную провизию и умеет делиться запасами.',skill:'Провизия'},
+{id:'ori',place:'square',name:'Ори',role:'Почтальон',icon:'✉️',bio:'Связывает дальние места письмами и доставляет важные вещи.',skill:'Быстрая доставка'},
+{id:'ren',place:'shore',combat:true,skillType:'guard',skillCost:1,name:'Рен',role:'Мастер переправ',icon:'🪵',bio:'Укрепляет мосты и знает цену осторожности.',skill:'Укрепление'},
+{id:'sava',place:'cottage',name:'Сава',role:'Мастер света',icon:'🦋',bio:'Ремонтирует фонари и создаёт инструменты.',skill:'Ремонт света'}
+];
+const items=[
+{id:'tea',name:'Мятный настой',icon:'🍵',type:'Расходник',desc:'Восстанавливает 25 здоровья.',price:4,effect:'heal',amount:25},
+{id:'berry',name:'Ягодная россыпь',icon:'🍓',type:'Расходник',desc:'Восстанавливает 2 энергии.',price:5,effect:'energy',amount:2},
+{id:'charm',name:'Подвеска фонаря',icon:'🏮',type:'Аксессуар',desc:'Памятный знак жителей площади. +5 к максимальному здоровью.',price:9,effect:'maxhp',amount:5},
+{id:'lens',name:'Линза наблюдателя',icon:'🔮',type:'Инструмент',desc:'Помогает замечать намерения эха. Сюжетный инструмент.',price:7,effect:'key',amount:1}
+];
+const places=[
+{id:'square',name:'Площадь фонарей',icon:'🏮',x:19,y:27,unlock:0,desc:'Начало пути. Здесь Мирон следит за огнями.'},
+{id:'cottage',name:'Домик над облаками',icon:'☁️',x:47,y:16,unlock:1,desc:'Тихое место отдыха, где живёт Эйра.'},
+{id:'garden',name:'Ночной сад',icon:'🌱',x:77,y:30,unlock:1,desc:'Сана и Пунь берегут тропы среди цветов-фонариков.'},
+{id:'teahouse',name:'Чайная Марты',icon:'🫖',x:27,y:68,unlock:1,desc:'Здесь готовят настои для дальних дорог.'},
+{id:'library',name:'Библиотека',icon:'📚',x:56,y:76,unlock:1,desc:'Ливия хранит записи о странных огнях.'},
+{id:'shore',name:'Тихий берег',icon:'🌊',x:83,y:72,unlock:2,desc:'Ян и Рен следят за безопасностью переправ.'},
+{id:'observatory',name:'Обсерватория',icon:'🔭',x:65,y:48,unlock:2,desc:'Северин наблюдает за звёздными маршрутами.'}
+];
+const initial=()=>({schemaVersion:1,runId:'run-'+Date.now(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),player:{name:'Влада',level:1,xp:0,hp:100,maxHp:100,energy:5,maxEnergy:5,companion:'tora'},currency:{stars:12},inventory:[{id:'tea',qty:1}],quest:{firstEcho:'available',echoResolved:false},relationships:{tora:2},met:['tora','miron'],visited:['square'],unlocked:['square'],equipped:['tora'],battle:null,chronicle:[],purchases:[],flags:{introSeen:false}});
+let state=load();if(!Array.isArray(state.met))state.met=['tora','miron'];if(!Array.isArray(state.unlocked))state.unlocked=['square'];if(!Array.isArray(state.visited))state.visited=['square'];if(!state.player.companion)state.player.companion='tora';
+function validSave(x){return !!(x&&typeof x==='object'&&x.player&&Number.isFinite(x.player.hp)&&x.currency&&Array.isArray(x.inventory)&&Array.isArray(x.visited))}
+function normalizeSave(x){const base=initial(),out=Object.assign(base,x);out.player=Object.assign(base.player,x.player||{});out.currency=Object.assign(base.currency,x.currency||{});out.quest=Object.assign(base.quest,x.quest||{});out.flags=Object.assign(base.flags,x.flags||{});out.relationships=Object.assign(base.relationships,x.relationships||{});for(const k of ['inventory','met','unlocked','visited','equipped','chronicle','purchases'])out[k]=Array.isArray(x[k])?x[k]:base[k];out.schemaVersion=1;return out}
+function load(){for(const key of [SAVE_KEY,OLD_KEY]){try{const raw=localStorage.getItem(key);if(!raw)continue;const x=JSON.parse(raw);if(validSave(x))return normalizeSave(x);try{localStorage.setItem(SAVE_KEY+'.backup-invalid',raw)}catch(e){}}catch(e){}}return initial()}
+function persist(){state.updatedAt=new Date().toISOString();try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){announce('Браузер не смог сохранить прогресс. Проверь свободное место и настройки приватности.')}}
+function announce(s){const n=document.querySelector('#tora-rpg-status');if(n)n.textContent=s}
+const root=$('div');root.id='tora-rpg-root';root.innerHTML='<header class="rpg-top"><div><div class="rpg-brand">✦ Tora-Universe · RPG</div><small id="tora-rpg-status" class="rpg-muted">Путешествие Влады</small></div><button class="rpg-close" type="button" aria-label="Закрыть игру">✕</button></header><main class="rpg-main"><nav class="rpg-tabs" aria-label="Разделы игры"></nav><section class="rpg-panel" aria-live="polite"></section></main>';
+document.body.append(root);
+const tabs=[['map','🗺️ Карта'],['hero','🌙 Герой'],['people','♡ Персонажи'],['inventory','🎒 Инвентарь'],['battle','⚔️ Испытание'],['shop','🛍️ Магазин'],['journal','📜 Задания']];
+let current='map';
+const nav=root.querySelector('.rpg-tabs'),panel=root.querySelector('.rpg-panel');
+function button(label,fn,primary=false,disabled=false){const b=$('button','rpg-action'+(primary?' primary':''),label);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b}
+function title(h,p){panel.replaceChildren();panel.append($('h2','',h));if(p)panel.append($('p','rpg-muted',p))}
+function bar(label,value,max){const wrap=$('div','rpg-stat');wrap.append($('div','rpg-row',''));wrap.firstChild.append($('span','',label),$('b','',value+' / '+max));const track=$('div','rpg-track'),fill=$('i');fill.style.width=Math.max(0,Math.min(100,value/max*100))+'%';track.append(fill);wrap.append(track);return wrap}
+function open(tab){current=tab;[...nav.children].forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));({map:renderMap,hero:renderHero,people:renderPeople,inventory:renderInventory,battle:renderBattle,shop:renderShop,journal:renderJournal}[tab]||renderMap)()}
+tabs.forEach(([id,label])=>{const b=$('button','',label);b.dataset.tab=id;b.setAttribute('aria-selected',String(id===current));b.onclick=()=>open(id);nav.append(b)});
+root.querySelector('.rpg-close').onclick=()=>root.classList.remove('open');
+const launch=$('button','', '✦ Играть');launch.id='tora-rpg-launch';launch.textContent='⚔ Испытание';launch.type='button';launch.onclick=()=>{root.classList.add('open');open('map')};document.body.append(launch);
+function renderMap(){
+ const chapter=state.quest.gardenEchoResolved?'Глава III · Чай для тех, кто не спит':state.quest.gardenPuzzleSolved?'Глава II · Рой Эха':state.quest.cottageRiddleSolved?'Глава II · Сад, который растёт против карты':state.quest.echoResolved?'Глава I · Дом, который помнит чужой голос':'Пролог · Зов фонаря';
+ const message=state.quest.gardenEchoResolved?'«Семя-память открыло новый маршрут. В его ритме есть что-то знакомое, Влада. Я пока не понимаю почему».':state.quest.gardenPuzzleSolved?'«Сана удерживает защитный круг. Пунь говорит, что рой прячется в корнях. Мы должны защитить семя».':state.quest.cottageRiddleSolved?'«Три искры показали путь в сад. Слышишь? Под землёй будто работает крошечный механизм».':state.quest.echoResolved?'«Эйра ждёт нас в домике над облаками. Она узнала знак на фрагменте, но пока не хочет говорить о нём при всех».':'«Влада, на площади Мирон заметил странность: один из фонарей перестал узнавать дорогу домой. Давай выясним, что сбило его свет».';
+ title('Карта Лунной гавани','Семь мест связаны дорогами и общими огнями. Новые истории открываются постепенно.');
+ const intro=$('article','rpg-card');intro.append($('div','rpg-row',''));intro.firstChild.append($('b','','🐈 Тора рядом'),$('span','rpg-pill',chapter));intro.append($('p','',message));
+ if(!state.quest.echoResolved)intro.append(button(state.quest.firstEcho==='investigate'?'Перейти к испытанию':'Поговорить с Мироном',()=>{if(state.quest.firstEcho!=='investigate')talkToMiron();open('battle')},true));
+ if(state.quest.cottageRiddleSolved&&!state.quest.gardenEchoResolved)intro.append(button('Продолжить в Ночном саду',()=>visit(places.find(p=>p.id==='garden')),true));
+ panel.append(intro);
+ const map=$('div','rpg-map'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','rpg-map-route');
+ const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M19 27 Q34 5 47 16 T77 30 Q89 52 83 72 T56 76 Q40 80 27 68 T19 27');path.setAttribute('fill','none');path.setAttribute('stroke','#e8c9ff');path.setAttribute('stroke-width','0.7');path.setAttribute('stroke-dasharray','2 2');svg.append(path);map.append(svg);
+ places.forEach(p=>{const unlocked=state.unlocked.includes(p.id),point=$('button','rpg-map-point'+(unlocked?'':' locked'));point.style.left=p.x+'%';point.style.top=p.y+'%';point.disabled=!unlocked;point.append($('strong','',p.icon+' '+p.name),$('small','',unlocked?(state.visited.includes(p.id)?'Знакомое место':'Открыто для посещения'):'Путь пока не найден'));point.onclick=()=>visit(p);map.append(point)});
+ panel.append(map);const info=$('div','rpg-card');info.append($('div','rpg-row',''));info.firstChild.append($('b','','⭐ '+state.currency.stars+' звёзд'),$('span','rpg-pill','Уровень '+state.player.level));info.append($('p','rpg-muted','Открыто мест: '+state.unlocked.length+' из '+places.length+'. Следующая история ждёт своего часа.'));panel.append(info);
+}
+function visit(p){
+ if(!state.visited.includes(p.id))state.visited.push(p.id);
+ state.player.location=p.id;
+ characters.filter(ch=>ch.place===p.id).forEach(ch=>{if(!state.met.includes(ch.id))state.met.push(ch.id)});
+ persist();title(p.name,p.desc);
+ panel.append($('p','rpg-muted','Место отмечено на карте. Жители могут появляться в своих историях, когда откроется соответствующая глава.'));
+ if(p.id==='cottage'&&!state.quest.cottageRiddleSolved){
+  const puzzle=$('article','rpg-card');
+  puzzle.append($('span','rpg-pill','Глава I · Дом, который помнит чужой голос'),$('h3','','Три огня в окне'),$('p','', 'Эйра напевает подсказку: «Ночь просыпается луной, на небе вспыхивает звезда, и лишь потом загорается фонарь у двери». Повтори три огня по порядку.'),$('p','rpg-muted','Шаг: '+(state.quest.cottageRiddleStep||0)+' / 3'));
+  puzzle.append(button('🌙 Луна',()=>solveCottageRiddle('moon')),button('⭐ Звезда',()=>solveCottageRiddle('star')),button('🏮 Фонарь',()=>solveCottageRiddle('lantern')));
+  panel.append(puzzle);
+ }else if(p.id==='cottage'){
+  panel.append($('p','rpg-muted','Эйра доверила Владе старую схему. На металлической кромке Торы заметен едва различимый знак — такой же, как на найденном фрагменте.'));
+ }
+ if(p.id==='garden'&&!state.quest.gardenPuzzleSolved){
+  const puzzle=$('article','rpg-card');
+  puzzle.append($('span','rpg-pill','Глава II · Сад, который растёт против карты'),$('h3','','Три искры Пунь'),$('p','', 'Сана замечает, что цветы-фонарики вспыхивают не по сторонам света. Пунь находит подсказку: «Сначала цвет неба перед рассветом, затем первый луч, а последним — свет далёкой звезды». Повтори последовательность.'));
+  const row=$('div','rpg-row');
+  [['blue','🔹 Синий'],['gold','🌟 Золотой'],['silver','✨ Серебряный']].forEach(([v,l])=>row.append(button(l,()=>gardenPuzzle(v))));
+  puzzle.append(row,$('p','rpg-muted','Шаг: '+(state.quest.gardenPuzzleStep||0)+' / 3'));panel.append(puzzle);
+ }else if(p.id==='garden'&&!state.quest.gardenEchoResolved){
+  panel.append($('p','','Сана удерживает защитный круг, а Пунь замечает движение в корнях. Рой Эха собирается вокруг старого семени.'));
+  panel.append(button('⚔ Защитить семя вместе с Саной и Пунем',startGardenBattle,true));
+ }else if(p.id==='garden'){
+  panel.append($('p','rpg-muted','Сад снова светится ровно. Сана передала Владе семя-память: его знак совпадает с символом на металлическом фрагменте.'));
+ }
+ panel.append(button('Вернуться к карте',()=>open('map')));
+}
+function renderHero(){title('Героиня · Влада','Твоё путешествие начинается с простого снаряжения. Тора всегда рядом, а знакомые жители могут присоединяться к отдельным испытаниям.');const grid=$('div','rpg-grid'),card=$('article','rpg-card');card.append($('div','rpg-bigicon','',''));card.lastChild.textContent='🌙';card.append($('h3','',state.player.name+' · уровень '+state.player.level),$('p','rpg-muted','Опыт: '+state.player.xp+' / '+(state.player.level*40)));card.append(bar('Здоровье',state.player.hp,state.player.maxHp),bar('Энергия',state.player.energy,state.player.maxEnergy),$('p','rpg-muted','Тора всегда рядом. Активный помощник в испытаниях: '+(characters.find(x=>x.id===state.player.companion)?.name||'Тора')+'.'));grid.append(card);const c=$('article','rpg-card');c.append($('h3','','Снаряжение'),$('p','rpg-muted','Активный спутник: '+(characters.find(x=>x.id===state.player.companion)?.name||'Тора')));c.append(button('Скачать резервную копию',downloadSave));c.append(button('Отдохнуть в домике · 2 ⭐',()=>{if(state.currency.stars<2){announce('Не хватает звёзд. Выполни задание или найди помощь жителям.');return}state.currency.stars-=2;state.player.hp=state.player.maxHp;state.player.energy=state.player.maxEnergy;persist();renderHero();announce('Влада отдохнула. Силы восстановлены.')},false,state.currency.stars<2));c.append(button('Новая игра…',newGame));grid.append(c);panel.append(grid)}
+function renderPeople(){title('Жители и спутники','У каждого героя своя работа в гавани. Знакомство с ними будет открывать помощь, рецепты и новые пути — не все жители обязаны сражаться.');const grid=$('div','rpg-grid');characters.forEach(ch=>{const card=$('article','rpg-card');card.append($('div','rpg-row',''));card.firstChild.append($('span','rpg-bigicon',''+ch.icon),$('span','rpg-pill',ch.id==='tora'?'Спутница':ch.id==='miron'?'Первое знакомство':'Житель гавани'));card.append($('h3','',ch.name),$('p','rpg-muted',ch.role),$('p','',ch.bio),$('small','rpg-muted','Особый вклад: '+ch.skill));if(ch.id==='tora')card.append(button('Тора всегда рядом',()=>announce('Тора — постоянная спутница и не занимает место активного помощника.'),false,true));else if(state.met.includes(ch.id)&&ch.combat)card.append(button(state.player.companion===ch.id?'Выбран помощником':'Выбрать помощником',()=>selectCompanion(ch.id),state.player.companion!==ch.id));else if(state.met.includes(ch.id))card.append($('small','rpg-muted','Сюжетная поддержка · не боевой спутник'));else card.append($('small','rpg-muted','Знакомство откроется при посещении: '+(places.find(p=>p.id===ch.place)?.name||'позже')));grid.append(card)});panel.append(grid)}
+function selectCompanion(id){const ch=characters.find(x=>x.id===id);if(!ch||!ch.combat||!state.met.includes(id))return;state.player.companion=id;persist();renderPeople();announce(ch.name+' теперь помогает в испытаниях. Тора остаётся рядом.')}function renderInventory(){title('Инвентарь','Предметы имеют ясное назначение. Сюжетные ключи хранятся отдельно и не могут быть случайно проданы или выброшены.');const grid=$('div','rpg-grid');if(!state.inventory.length)grid.append($('div','rpg-empty','Рюкзак пока пуст. Загляни в магазин или выполни задание.'));state.inventory.forEach(entry=>{const it=items.find(x=>x.id===entry.id);if(!it)return;const card=$('article','rpg-card');card.append($('div','rpg-inventory-item',''));card.firstChild.append($('span','',it.icon),$('div','',''));card.firstChild.lastChild.append($('b','',it.name+' × '+entry.qty),$('p','rpg-muted',it.desc));if(it.effect==='heal'||it.effect==='energy')card.append(button('Использовать',()=>useItem(it.id),true,state.player.hp===state.player.maxHp&&it.effect==='heal'||state.player.energy===state.player.maxEnergy&&it.effect==='energy'));grid.append(card)});panel.append(grid);panel.append($('p','rpg-muted','Звёзды: '+state.currency.stars+' ⭐'))}
+function useItem(id){const it=items.find(x=>x.id===id),entry=state.inventory.find(x=>x.id===id);if(!it||!entry||entry.qty<1)return;if(it.effect==='heal')state.player.hp=Math.min(state.player.maxHp,state.player.hp+it.amount);if(it.effect==='energy')state.player.energy=Math.min(state.player.maxEnergy,state.player.energy+it.amount);entry.qty--;state.inventory=state.inventory.filter(x=>x.qty>0);persist();renderInventory();announce(it.name+' использован.')}
+function renderShop(){title('Лавка подготовки','Марта оставила здесь несколько полезных вещей для первой дороги. Цены постоянные; случайных наград и покупок за реальные деньги нет.');const grid=$('div','rpg-grid');items.forEach(it=>{const owned=state.inventory.find(x=>x.id===it.id)?.qty||0;const card=$('article','rpg-card');card.append($('div','rpg-row',''));card.firstChild.append($('span','rpg-bigicon',it.icon),$('span','rpg-pill',it.type));card.append($('h3','',it.name),$('p','rpg-muted',it.desc),$('b','','⭐ '+it.price));card.append(button(owned&&it.effect==='maxhp'?'Уже приобретено':'Купить',()=>buy(it),true,state.currency.stars<it.price||owned>0&&it.effect==='maxhp'));grid.append(card)});panel.append(grid);panel.append($('p','rpg-muted','Баланс: '+state.currency.stars+' ⭐'))}
+function buy(it){if(state.currency.stars<it.price)return announce('Не хватает звёзд.');if(it.effect==='maxhp'&&state.inventory.some(x=>x.id===it.id))return;state.currency.stars-=it.price;const entry=state.inventory.find(x=>x.id===it.id);if(entry)entry.qty++;else state.inventory.push({id:it.id,qty:1});if(it.effect==='maxhp'){state.player.maxHp+=it.amount;state.player.hp+=it.amount}persist();renderShop();announce('Покупка завершена: '+it.name+'.')}
+function renderJournal(){
+ title('Задания и летопись','История развивается по главам. Найденные улики и завершённые испытания остаются в хронике.');
+ const chapters=[
+  {name:'Пролог · Фонарь, который забыл дорогу',desc:'Помочь Мирону восстановить сигнал площади.',done:!!state.quest.echoResolved},
+  {name:'Глава I · Дом, который помнит чужой голос',desc:'Разгадать световую схему Эйры и открыть Ночной сад.',done:!!state.quest.cottageRiddleSolved,open:!!state.quest.echoResolved},
+  {name:'Глава II · Сад, который растёт против карты',desc:'Повторить три искры Пунь, защитить семя-память вместе с Саной.',done:!!state.quest.gardenEchoResolved,open:!!state.quest.cottageRiddleSolved}
+ ];
+ chapters.forEach((c,i)=>{const card=$('article','rpg-card');card.append($('span','rpg-pill',c.done?'Завершено':c.open||i===0?'В процессе':'Пока закрыто'),$('h3','',c.name),$('p','rpg-muted',c.desc));card.append($('p','',c.done?'✓ Глава завершена.':c.open||i===0?'○ Продолжай исследование гавани.':'🔒 Эта история откроется после предыдущей главы.'));panel.append(card)});
+ const log=$('article','rpg-card');log.append($('h3','','Летопись'));
+ (state.chronicle.length?state.chronicle:['Пока здесь только первая страница.']).slice(-12).reverse().forEach(x=>log.append($('p','rpg-muted',x)));
+ panel.append(log);
+}
+function solveCottageRiddle(answer){
+ if(state.quest.cottageRiddleSolved)return;
+ const sequence=['moon','star','lantern'],step=state.quest.cottageRiddleStep||0;
+ if(answer!==sequence[step]){state.quest.cottageRiddleStep=0;persist();visit(places.find(p=>p.id==='cottage'));announce('Огоньки погасли. Эйра тихо повторяет подсказку: луна, звезда, фонарь. Начни последовательность сначала.');return}
+ state.quest.cottageRiddleStep=step+1;
+ if(state.quest.cottageRiddleStep===3){state.quest.cottageRiddleSolved=true;state.quest.chapter=2;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'garden']));state.currency.stars+=3;state.chronicle.push('В домике над облаками Влада разгадала световую схему Эйры. Последовательность луны, звезды и фонаря совпала с символом на металлическом фрагменте. Открыта тропа в Ночной сад.');persist();visit(places.find(p=>p.id==='cottage'));announce('Загадка решена · +3 ⭐ · открыта дорога в Ночной сад.')}
+ else{persist();visit(places.find(p=>p.id==='cottage'));announce('Верно. Следующий огонь загорается в окне.')}
+}
+function gardenPuzzle(answer){
+ if(state.quest.gardenPuzzleSolved)return;
+ const sequence=['blue','gold','silver'],step=state.quest.gardenPuzzleStep||0;
+ if(answer!==sequence[step]){state.quest.gardenPuzzleStep=0;persist();announce('Огоньки погасли и вспыхнули снова. Пунь советует начать с цвета предрассветного неба.');visit(places.find(p=>p.id==='garden'));return}
+ state.quest.gardenPuzzleStep=step+1;
+ if(state.quest.gardenPuzzleStep===3){state.quest.gardenPuzzleSolved=true;state.quest.chapter=3;state.currency.stars+=4;state.chronicle.push('В Ночном саду Влада повторила последовательность трёх искр. Пунь нашёл под корнями семя-память, и из глубины ответил незнакомый механический ритм.');persist();visit(places.find(p=>p.id==='garden'));announce('Загадка решена · +4 ⭐ · найдено семя-память.')}
+ else{persist();visit(places.find(p=>p.id==='garden'));announce('Верно. Следующий огонёк уже просыпается.')}
+}
+function startGardenBattle(){
+ if(!state.quest.gardenPuzzleSolved||state.quest.gardenEchoResolved)return;
+ state.battle={kind:'garden',enemyHp:36,enemyMaxHp:36,phase:1,resolve:2,turn:1,guard:false,intent:'surge',log:['Из-под корней поднимается рой Эха. Сана закрывает семя защитным кругом, а Пунь подсвечивает три мерцающих ядра.','Пунь: «Не бей наугад! Когда рой собирается в плотный шар, его ядро уязвимо».'],over:false};
+ persist();open('battle');
+}
+function talkToMiron(){if(state.quest.firstEcho==='available'){state.quest.firstEcho='investigate';state.flags.introSeen=true;state.chronicle.push('Мирон рассказал о фонаре, который перестал узнавать дорогу. Влада согласилась помочь.');persist();announce('Мирон доверил Владе первое поручение.');}}function startBattle(){if(state.quest.firstEcho!=='investigate')return announce('Сначала поговори с Мироном на площади.');if(state.quest.echoResolved)return announce('Это испытание уже завершено. Новые встречи появятся по мере развития истории.');state.battle={enemyHp:48,enemyMaxHp:48,resolve:2,turn:1,guard:false,intent:'surge',log:['У площади дрогнул фонарь. Из тени отделилось Эхо тропы. Оно не нападает первым — оно пытается заглушить сигнал.'],over:false};persist();open('battle')}
+function renderBattle(){
+ const battleState=state.battle,garden=battleState?.kind==='garden';
+ title(garden?'Ночной сад · Рой Эха':'Испытание · Эхо тропы',garden?'Сражение в две фазы. Сана защищает семя, Пунь отмечает уязвимые ядра.':'Пошаговое столкновение. Противник заранее показывает намерение; можно сражаться или восстановить сигнал мирным путём.');
+ if(!battleState){
+  if(state.quest.echoResolved)panel.append($('div','rpg-empty','✨ Фонарь снова светит. Мирон открыл дорогу к Домику над облаками.'));
+  else if(state.quest.firstEcho==='investigate'){panel.append($('p','rpg-muted','Мирон показал на фонарь. Тора чувствует, что сигнал можно восстановить силой или тихой мелодией.'));
+   panel.append(button('⚔ Начать испытание',startBattle,true));
+  }else panel.append($('p','rpg-muted','Сначала поговори с Мироном на площади.'));
+  panel.append(button('К карте',()=>open('map')));return;
+ }
+ if(garden&&state.quest.gardenEchoResolved){panel.append($('div','rpg-empty','🌱 Семя-память спасено. Сад снова дышит ровно.'));panel.append(button('К карте',()=>open('map')));return}
+ const b=battleState;
+ const arena=$('div','rpg-battle');
+ const hero=$('article','rpg-combatant');
+ hero.append($('div','portrait','🌙'),$('h3','','Влада и Тора'),bar('Здоровье',state.player.hp,state.player.maxHp),bar('Энергия',state.player.energy,state.player.maxEnergy));
+ const enemy=$('article','rpg-combatant');
+ enemy.append($('div','portrait',garden?(b.phase===1?'🌫️':'🌑'):'🌫️'),$('h3','',garden?(b.phase===1?'Рой Эха · оболочка':'Сердце роя · фаза II'):'Эхо тропы'),bar('Целостность',b.enemyHp,b.enemyMaxHp),$('p','rpg-muted','Намерение: '+(b.intent==='surge'?(garden&&b.phase===2?'Готовит двойной импульс':'Готовит сильную волну'):'Собирает туман')));
+ arena.append(hero,enemy);panel.append(arena);
+ if(b.over){
+  panel.append($('div','rpg-empty',b.result==='defeat'?'Влада отступила. Тора, Сана и Пунь укрыли семя и помогли восстановить силы. Прогресс загадки сохранён.':'Испытание завершено. Награда добавлена в летопись.'));
+  if(b.result==='defeat')panel.append(button('Попробовать снова',garden?startGardenBattle:startBattle,true));
+  panel.append(button('Вернуться на карту',()=>open('map')));return;
+ }
+ const actions=$('div','');
+ actions.append(button('✦ Световой импульс · 1 энергия',()=>heroAttack(),true,state.player.energy<1),button('🐈 Успокоить эхо · 2 энергии',()=>calmEcho(),false,state.player.energy<2),button('✨ Собрать свет · +2 энергии',()=>recoverEnergy(),false,state.player.energy>=state.player.maxEnergy),button('🛡️ Защититься',()=>guard()),button('🍵 Настой',()=>useBattleItem('tea'),false,!state.inventory.some(x=>x.id==='tea'&&x.qty>0)));
+ const ally=characters.find(x=>x.id===state.player.companion);
+ if(ally&&ally.skillType)actions.append(button('✧ '+ally.skill+' · '+ally.skillCost+' энергии',useCompanionSkill,false,state.player.energy<ally.skillCost));
+ panel.append(actions);
+ const log=$('div','rpg-log');b.log.slice(-7).forEach(x=>log.append($('p','',x)));panel.append(log);
+}
+function foeTurn(){const b=state.battle;if(!b||b.over)return;const damage=b.intent==='surge'?(b.guard?(b.kind==='garden'&&b.phase===2?7:5):(b.kind==='garden'&&b.phase===2?16:12)):(b.guard?2:6);b.guard=false;state.player.hp=Math.max(0,state.player.hp-damage);b.log.push((b.intent==='surge'?'Эхо выпускает импульс: ':'Эхо касается света: ')+damage+' урона.');if(state.player.hp<=0){b.over=true;b.result='defeat';b.log.push('Влада отступает. Спутники укрывают семя; можно восстановиться и повторить бой.');state.player.hp=Math.max(1,Math.ceil(state.player.maxHp*.55));state.player.energy=state.player.maxEnergy}else{b.intent=b.intent==='surge'?'gather':'surge';b.log.push(b.intent==='surge'?'Эхо собирает туман и готовит сильную волну.':'Сигнал выравнивается; следующая помеха будет слабее.')}b.turn++;persist();renderBattle()}
+function damageEnemy(amount){const b=state.battle;if(!b||b.over)return false;b.enemyHp=Math.max(0,b.enemyHp-amount);if(b.enemyHp>0)return false;if(b.kind==='garden'&&b.phase===1){b.phase=2;b.enemyHp=30;b.enemyMaxHp=30;b.intent='gather';b.log.push('Первая оболочка рассыпается. Из росы собирается Сердце роя — оно защищает семя и готовит двойной импульс.');persist();renderBattle();return true}winBattle(false);return true}
+function heroAttack(){const b=state.battle;if(!b||b.over||state.player.energy<1)return;state.player.energy--;const dmg=b.exposed?28:18;b.exposed=false;b.log.push('Влада направляет световой импульс. Эхо теряет '+dmg+' целостности.');if(damageEnemy(dmg))return;persist();foeTurn()}
+function guard(){const b=state.battle;if(!b||b.over)return;b.guard=true;b.log.push('Тора подсказывает безопасное положение. Следующая волна будет слабее.');foeTurn()}
+function recoverEnergy(){const b=state.battle;if(!b||b.over||state.player.energy>=state.player.maxEnergy)return;const gained=Math.min(2,state.player.maxEnergy-state.player.energy);state.player.energy+=gained;b.log.push('Влада собирает рассеянный свет и восстанавливает '+gained+' энергии.');persist();foeTurn()}
+function useCompanionSkill(){const b=state.battle,ally=characters.find(x=>x.id===state.player.companion);if(!b||b.over||!ally?.skillType||state.player.energy<ally.skillCost)return;state.player.energy-=ally.skillCost;if(ally.skillType==='guard'){b.guard=true;b.log.push(ally.name+' создаёт защитный заслон.')}if(ally.skillType==='disrupt'){b.intent='gather';b.log.push(ally.name+' сбивает ритм эха: −14 целостности.');if(damageEnemy(14))return}if(ally.skillType==='heal'){state.player.hp=Math.min(state.player.maxHp,state.player.hp+20);b.log.push(ally.name+' восстанавливает 20 здоровья.')}if(ally.skillType==='expose'){b.exposed=true;b.log.push('Пунь подсветил слабое место. Следующая атака Влады усилена.')}if(ally.skillType==='predict'){b.guard=true;b.intent='gather';b.log.push('Северин предсказал движение эха: следующая волна ослаблена.')}persist();foeTurn()}function calmEcho(){const b=state.battle;if(!b||b.over||state.player.energy<2)return;state.player.energy-=2;b.resolve--;b.log.push('Тора мурлычет знакомую мелодию. Осталось восстановить сигнал: '+b.resolve+'.');if(b.resolve<=0)return winBattle(true);persist();foeTurn()}
+function useBattleItem(id){const entry=state.inventory.find(x=>x.id===id&&x.qty>0);if(!entry||state.battle.over)return;entry.qty--;state.player.hp=Math.min(state.player.maxHp,state.player.hp+25);state.battle.log.push('Влада выпивает мятный настой и восстанавливает силы.');persist();foeTurn()}
+function winBattle(peaceful=false){
+ const b=state.battle;b.over=true;b.enemyHp=0;
+ if(b.kind==='garden'){
+  state.quest.gardenEchoResolved=true;state.quest.chapter=4;
+  state.unlocked=Array.from(new Set([...(state.unlocked||[]),'teahouse']));
+  state.currency.stars+=10;state.player.xp+=40;
+  state.player.energy=state.player.maxEnergy;state.player.hp=Math.min(state.player.maxHp,state.player.hp+25);
+  state.chronicle.push(peaceful?'Влада, Тора, Сана и Пунь успокоили рой и спасли семя-память.':'Влада, Тора, Сана и Пунь победили Сердце роя и спасли семя-память. В его сердцевине звучал механический ритм.');
+  b.log.push('Семя-память раскрывается. Внутри — фрагмент звёздного маршрута и короткий механический сигнал, похожий на сердцебиение.');
+ }else{
+  state.quest.echoResolved=true;state.quest.firstEcho='complete';
+  state.unlocked=Array.from(new Set([...(state.unlocked||[]),'square','cottage']));
+  state.currency.stars+=8;state.player.xp+=30;
+  state.chronicle.push(peaceful?'Влада и Тора восстановили сигнал, успокоив Эхо тропы.':'Влада защитила фонарь и восстановила сигнал.');
+  b.log.push(peaceful?'Эхо растворяется в мягком свете. Фонарь снова узнаёт дорогу.':'Эхо отступает. Фонарь снова узнаёт дорогу.');
+ }
+ if(state.player.xp>=state.player.level*40){state.player.xp-=state.player.level*40;state.player.level++;state.player.maxHp+=10;state.player.hp=state.player.maxHp;state.player.maxEnergy++;state.player.energy=state.player.maxEnergy}
+ b.result='victory';persist();renderBattle();
+ announce(b.kind==='garden'?'Рой рассеян · +10 ⭐ · +40 опыта. Открыта Чайная Марты.':'Испытание завершено · +8 ⭐ · +30 опыта. Открыт Домик над облаками.');
+}
+function downloadSave(){try{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=$('a');a.href=url;a.download='tora-rpg-save-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);announce('Резервная копия сохранения подготовлена.')}catch(e){announce('Не удалось подготовить копию сохранения.')}}
+function newGame(){if(!confirm('Начать новое прохождение? Текущая RPG-сохранёнка будет скачана резервной копией и заменена. Память Торы и старые истории гавани не затрагиваются.'))return;try{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=$('a');a.href=url;a.download='tora-rpg-save-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}catch(e){}state=initial();persist();open('map');announce('Новое прохождение началось. Личная память Торы сохранена.')}
+renderMap();
+})();
