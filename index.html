@@ -147,7 +147,7 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 .universe-section{padding:clamp(16px,3vw,28px);margin-top:12px;background:radial-gradient(ellipse at 50% 0%,#a78bd52b,transparent 58%),linear-gradient(145deg,#ffffff0b,#ffffff03);border-color:#e8d9ff30;box-shadow:0 18px 55px #07051845}
 .universe-heading{text-align:center;max-width:620px;margin:0 auto 15px}.universe-heading .eyebrow{color:#e8c9ff}.universe-heading h2{font-size:clamp(1.9rem,5vw,2.7rem);text-shadow:0 0 28px #d8b8ff55}.universe-heading .sub{margin:8px auto 0;max-width:480px}
 .universe-map-wrap{margin:0;border-radius:28px;border:1px solid #e8d8ff88;background:radial-gradient(ellipse at 18% 20%,#bca4e633,transparent 32%),radial-gradient(ellipse at 82% 76%,#82c8c433,transparent 34%),linear-gradient(150deg,#100f2b,#211b43 48%,#10182f);box-shadow:inset 0 0 70px #c5a5ff12,0 22px 65px #07061599}
-.universe-map-viewport{height:clamp(390px,58vw,610px);min-height:390px;background:radial-gradient(ellipse at 18% 22%,#bca4e633,transparent 32%),radial-gradient(ellipse at 82% 78%,#8bcac533,transparent 34%),radial-gradient(ellipse at 52% 48%,#373064 0,#211c46 48%,#0b1026 100%);touch-action:pan-y}
+.universe-map-viewport{height:clamp(390px,58vw,610px);min-height:390px;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 18% 22%,#bca4e633,transparent 32%),radial-gradient(ellipse at 82% 78%,#8bcac533,transparent 34%),radial-gradient(ellipse at 52% 48%,#373064 0,#211c46 48%,#0b1026 100%);touch-action:pan-y}
 .universe-map{background:transparent;will-change:auto}.universe-map-viewport.dragging .universe-map{will-change:transform}
 .universe-map:before{opacity:.68;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#d9c6ff 1px,transparent 1.5px),radial-gradient(#ffd9ec 1px,transparent 1.5px);background-size:47px 47px,83px 83px,131px 131px;background-position:4px 8px,19px 31px,43px 17px}
 .universe-map:after{content:"";position:absolute;inset:-12%;pointer-events:none;opacity:.45;background:radial-gradient(ellipse at 32% 38%,#e0b7ff20,transparent 25%),radial-gradient(ellipse at 75% 55%,#a8e8e020,transparent 22%)}
@@ -157,10 +157,10 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 .map-island.harbor{background:radial-gradient(ellipse at 38% 25%,#fff7 0,transparent 28%),linear-gradient(145deg,#d9c2e9,#9e9bc9 48%,#667e9d 82%,#4c587b)}
 .map-island.dawn{background:radial-gradient(ellipse at 40% 24%,#fff9 0,transparent 30%),linear-gradient(145deg,#ffe4d5,#d5b9d8 55%,#8b91b6)}
 .map-island.garden{background:radial-gradient(ellipse at 40% 22%,#fff9 0,transparent 30%),linear-gradient(145deg,#d9f0cf,#9cccb8 58%,#668e9b)}
-.map-route{z-index:2;filter:drop-shadow(0 0 8px #f4d8ffbb)}.map-route path:first-child{stroke:#fff0c9;stroke-width:6;stroke-dasharray:2 17;animation:stardustRoute 26s linear infinite}.map-route path:last-child{stroke:#bce6e3;stroke-width:2;opacity:.95}
+.map-route{z-index:2;filter:none}.map-route path:first-child{stroke:#fff0c9;stroke-width:6;stroke-dasharray:2 17;animation:stardustRoute 26s linear infinite}.map-route path:last-child{stroke:#bce6e3;stroke-width:2;opacity:.95}
 @keyframes stardustRoute{to{stroke-dashoffset:-190}}
-.map-stop{z-index:4;gap:5px}.map-stop .map-pin{width:42px;height:42px;border:1px solid #fff;background:radial-gradient(circle at 30% 25%,#d9c7ef,#8876ae 48%,#38365f);box-shadow:0 0 0 5px #fff2,0 0 22px #d8c0ff88;font-size:20px;backdrop-filter:blur(8px)}
-.map-stop small{background:linear-gradient(135deg,#17152feF,#292044ef);border:1px solid #ffffff66;border-radius:12px;padding:5px 8px;color:#fff;text-shadow:0 1px 5px #100b26;font-size:clamp(9px,1.8vw,12px);box-shadow:0 4px 12px #08071877;backdrop-filter:blur(8px)}
+.map-stop{z-index:4;gap:5px}.map-stop .map-pin{width:42px;height:42px;border:1px solid #fff;background:radial-gradient(circle at 30% 25%,#d9c7ef,#8876ae 48%,#38365f);box-shadow:0 0 0 5px #fff2,0 0 22px #d8c0ff88;font-size:20px;backdrop-filter:none}
+.map-stop small{background:linear-gradient(135deg,#17152feF,#292044ef);border:1px solid #ffffff66;border-radius:12px;padding:5px 8px;color:#fff;text-shadow:0 1px 5px #100b26;font-size:clamp(9px,1.8vw,12px);box-shadow:0 4px 12px #08071877;backdrop-filter:none}
 .map-stop.visited .map-pin{background:radial-gradient(circle at 30% 25%,#fff1c8,#e0ad79 55%,#806080);border-color:#fff1c8;box-shadow:0 0 0 5px #ffe6b533,0 0 24px #ffe4a9cc}
 .map-stop.world .map-pin{width:54px;height:54px;background:radial-gradient(circle at 30% 25%,#fff0e8,#c69dcf 48%,#6b6397);border:2px solid #fff;box-shadow:0 0 0 7px #f4dcff22,0 0 32px #e9c8ffbb;font-size:27px}
 .map-stop.world small{font-size:clamp(10px,2vw,13px);padding:5px 9px}
@@ -1204,16 +1204,17 @@ function renderUniverseMap(container,visitedPlaces,nextWorldUnlocked){
  addWorld('garden-world',84,76,'🌿','Сад желаний',nextWorldUnlocked,startNextWorld,'Сад желаний откроется после завершения последней главы острова Тихий рассвет.');
  viewport.append(map);
  let scale=1,tx=0,ty=0,drag=null,moved=false;
- try{const saved=JSON.parse(localStorage.getItem('toraUniverseMapView')||'null');if(saved&&Number.isFinite(saved.scale)){scale=Math.max(.85,Math.min(1.8,saved.scale));tx=Number(saved.tx)||0;ty=Number(saved.ty)||0}}catch(e){}
- const persistView=()=>{try{localStorage.setItem('toraUniverseMapView',JSON.stringify({scale,tx,ty}))}catch(e){}};const apply=()=>{map.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')'};
+ const clampMap=()=>{const maxX=Math.max(0,viewport.clientWidth*(scale-1)/2),maxY=Math.max(0,viewport.clientHeight*(scale-1)/2);tx=Math.max(-maxX,Math.min(maxX,tx));ty=Math.max(-maxY,Math.min(maxY,ty))};
+ try{const saved=JSON.parse(localStorage.getItem('toraUniverseMapView')||'null');if(saved&&Number.isFinite(saved.scale)){scale=Math.max(1,Math.min(1.5,saved.scale));tx=Number(saved.tx)||0;ty=Number(saved.ty)||0}}catch(e){}
+ const persistView=()=>{try{localStorage.setItem('toraUniverseMapView',JSON.stringify({scale,tx,ty}))}catch(e){}};const apply=()=>{clampMap();map.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+scale+')'};
  apply();
  let moveFrame=0;
  viewport.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,tx,ty,id:e.pointerId};moved=false;viewport.setPointerCapture(e.pointerId)});
  viewport.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;viewport.classList.add('dragging')}tx=drag.tx+dx;ty=drag.ty+dy;if(!moveFrame)moveFrame=requestAnimationFrame(()=>{moveFrame=0;apply()})});
  const endDrag=e=>{if(drag&&drag.id===e.pointerId){drag=null;if(moveFrame){cancelAnimationFrame(moveFrame);moveFrame=0}apply();viewport.classList.remove('dragging');if(moved)persistView()}};viewport.addEventListener('pointerup',endDrag);viewport.addEventListener('pointercancel',endDrag);
  const controls=document.createElement('div');controls.className='map-controls';
- const zoomIn=document.createElement('button');zoomIn.type='button';zoomIn.textContent='+';zoomIn.setAttribute('aria-label','Приблизить карту');zoomIn.onclick=()=>{scale=Math.min(1.8,scale+.15);apply();persistView()};
- const zoomOut=document.createElement('button');zoomOut.type='button';zoomOut.textContent='−';zoomOut.setAttribute('aria-label','Отдалить карту');zoomOut.onclick=()=>{scale=Math.max(.85,scale-.15);apply();persistView()};
+ const zoomIn=document.createElement('button');zoomIn.type='button';zoomIn.textContent='+';zoomIn.setAttribute('aria-label','Приблизить карту');zoomIn.onclick=()=>{scale=Math.min(1.5,scale+.15);apply();persistView()};
+ const zoomOut=document.createElement('button');zoomOut.type='button';zoomOut.textContent='−';zoomOut.setAttribute('aria-label','Отдалить карту');zoomOut.onclick=()=>{scale=Math.max(1,scale-.15);apply();persistView()};
  const reset=document.createElement('button');reset.type='button';reset.textContent='↺';reset.setAttribute('aria-label','Вернуть исходный вид карты');reset.onclick=()=>{scale=1;tx=0;ty=0;apply();persistView()};
  controls.append(zoomOut,zoomIn,reset);viewport.append(controls);wrap.append(viewport);
  const caption=document.createElement('div');caption.className='map-caption';caption.innerHTML='<strong>Вселенная Влады</strong><span>✦ Исследуй дороги и открывай миры</span>';wrap.append(caption);
