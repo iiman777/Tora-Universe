@@ -1,0 +1,26 @@
+name: Tora persona and memory checks
+
+on:
+  push:
+    branches:
+      - assistant/tora-persona-foundation-20261222
+    paths:
+      - "worker/**"
+      - "preview/index.html"
+      - "preview/tora-memory.js"
+      - "tora-memory.js"
+      - "tests/tora-persona-contract.test.mjs"
+      - ".github/workflows/tora-persona-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/tora-persona-contract.test.mjs
