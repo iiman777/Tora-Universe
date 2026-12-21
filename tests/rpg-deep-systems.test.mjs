@@ -51,4 +51,5 @@ test('shoreline chapter offers three distinct persistent choices and gates the n
   assert.match(game, /shoreClueFound/);
   assert.match(game, /'observatory'/);
   assert.match(game, /function startShoreBattle\(\)/);
+  assert.match(game, /shore\?startShoreBattle:startBattle/);
 });
