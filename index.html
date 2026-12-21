@@ -1043,14 +1043,31 @@ const harborDuoScenes={
 ,'miron-severin':{title:'Мирон и Северин: карта должна встречаться с землёй',scene:'observatory',text:'Мирон привык доверять фонарям: если путь освещён, значит его можно пройти. Северин доверяет расчётам, но однажды заметил, что точная звезда не гарантирует целую доску на мосту. Они долго спорили, кто должен первым менять карту. Теперь Мирон приносит записи о реальных дорогах, а Северин — наблюдения о небе и погоде. Вместе они понимают: надёжный путь появляется, когда измерения проверяют опытом, а опыт не отвергает новые данные. Они договариваются сверять карту перед каждым большим переходом.',choices:[['🗺️ Соединить наблюдения и опыт','Мирон добавляет отметки о фонарях, Северин — условия видимости. Карта становится честнее и полезнее.'],['🔭 Устроить совместную проверку маршрута','Они выходят к мосту вместе и впервые спорят не о том, кто прав, а о том, что ещё нужно проверить.']]}
 };
 
+// Не замкнутые пары, а пересекающаяся сеть отношений всего сообщества.
 const harborSocialPairs=[
-{a:'miron',b:'iva',scene:'miron-iva'},
-{a:'yan',b:'ren',scene:'yan-ren'},
-{a:'pun',b:'elian',scene:'pun-elian'},
-{a:'sana',b:'sava',scene:'sana-sava'},
-{a:'marta',b:'eyra',scene:'marta-eyra'},
-{a:'livia',b:'ori',scene:'livia-ori'},
-{a:'miron',b:'severin',scene:'miron-severin'}
+{a:'miron',b:'iva',scene:'miron-iva',kind:'совместная работа'},
+{a:'yan',b:'ren',scene:'yan-ren',kind:'доверие и безопасность'},
+{a:'pun',b:'elian',scene:'pun-elian',kind:'музыка и сигналы'},
+{a:'sana',b:'sava',scene:'sana-sava',kind:'сад и мастерство'},
+{a:'marta',b:'eyra',scene:'marta-eyra',kind:'забота и личные границы'},
+{a:'livia',b:'ori',scene:'livia-ori',kind:'письма и доверие'},
+{a:'miron',b:'severin',scene:'miron-severin',kind:'опыт и наблюдения'},
+{a:'miron',b:'ori',kind:'городские новости'},
+{a:'miron',b:'ren',kind:'порядок и безопасность'},
+{a:'iva',b:'elian',kind:'площадь и музыка'},
+{a:'iva',b:'marta',kind:'взаимопомощь'},
+{a:'elian',b:'livia',kind:'истории и вдохновение'},
+{a:'pun',b:'sana',kind:'огоньки в саду'},
+{a:'pun',b:'ori',kind:'весточки и ориентиры'},
+{a:'sana',b:'eyra',kind:'тихие места'},
+{a:'sana',b:'yan',kind:'берег и растения'},
+{a:'sava',b:'yan',kind:'фонари у воды'},
+{a:'marta',b:'ori',kind:'гости и новости'},
+{a:'eyra',b:'livia',kind:'тишина и книги'},
+{a:'livia',b:'severin',kind:'карты и архивы'},
+{a:'yan',b:'miron',kind:'дежурства гавани'},
+{a:'ren',b:'severin',kind:'измерения и расчёты'},
+{a:'sava',b:'pun',kind:'световые сигналы'}
 ];
 function harborSocialPairStats(a,b){const events=[...harborRelationshipEvents(a),...harborRelationshipEvents(b)];const score=Math.max(-6,Math.min(6,events.reduce((sum,e)=>sum+Math.sign(Number(e.delta)||0),0)));return{score,positive:events.filter(e=>e.delta>0).length,negative:events.filter(e=>e.delta<0).length,events}}
 function harborSocialPairsFor(id){return harborSocialPairs.filter(p=>p.a===id||p.b===id)}
@@ -1060,8 +1077,28 @@ function harborSocialRipple(id,delta){return harborSocialPairsFor(id).map(pair=>
 function harborEndingProfile(){const people=harborCharacters.map(c=>({c,r:harborRelationshipStats(c.id)}));const trusted=people.filter(x=>x.r.score>=4),strained=people.filter(x=>x.r.score<=-4);const pairs=harborSocialPairs.map(p=>({...p,r:harborSocialPairStats(p.a,p.b)}));const strong=pairs.filter(p=>p.r.score>=2),frayed=pairs.filter(p=>p.r.score<=-2);const total=people.reduce((n,x)=>n+x.r.score,0);const name=p=>harborCharacters.find(c=>c.id===p.a)?.name+' и '+harborCharacters.find(c=>c.id===p.b)?.name;let kind='balanced';if(trusted.length>=5&&strong.length>=4&&strained.length<=2)kind='together';else if(strained.length>=4||frayed.length>=3||total<=-8)kind='repair';return{kind,trusted:trusted.length,strained:strained.length,strong:strong.length,frayed:frayed.length,total,strongNames:strong.slice(0,3).map(name),frayedNames:frayed.slice(0,3).map(name),trustedName:trusted[0]?.c.name||'жители гавани',strainedName:strained[0]?.c.name||'те, кому пока нужно время'}}
 function harborFinaleEpisode(){const p=harborEndingProfile();if(p.kind==='together')return{title:'Гавань, которая научилась делить свет',scene:'arrival',text:'Когда карта наконец раскрылась полностью, Влада увидела не одну золотую дорогу, а сеть маршрутов, которые жители проложили вместе. '+p.trustedName+' и другие, кому удалось довериться, больше не ждут, что кто-то один решит всё за них. '+(p.strongNames.length?'Особенно заметно изменились отношения: '+p.strongNames.join('; ')+'. ':'')+'Мирон распределил ночные смены, Ива перестала забывать о собственном отдыхе, Ян и Рен сверяют безопасность, Пунь и Элиан слушают свет и музыку друг друга. Ливия и Ори берегут чужие письма, Сана и Сава не скрывают трещины и периоды покоя, Марта и Эйра умеют закрыть двери, когда им нужно время. Северин оставил на карте место для будущих исправлений. Гавань не стала идеальной. Она стала местом, где можно попросить о помощи, не теряя достоинства, и не соглашаться, не становясь врагом. Тора посмотрела на Владу: «Ты не собрала всех в один голос. Ты помогла им услышать друг друга».',choices:[['✨ Оставить на карте знак общей ответственности','Влада отмечает не победу, а договорённость: никто больше не обязан нести весь свет в одиночку.'],['🌙 Сохранить свободное место для новых историй','Карта остаётся открытой. Каждый житель может однажды выбрать новый путь.']]};if(p.kind==='repair')return{title:'Свет, которому ещё предстоит вернуться',scene:'observatory',text:'Карта раскрылась, но некоторые её линии остались тонкими и прерывистыми. Не все разговоры закончились примирением. '+(p.frayedNames.length?'Особенно непросто пока '+p.frayedNames.join('; ')+'. ':'')+p.strainedName+' и другие жители, которым было больно, не обязаны сразу снова доверять. Влада увидела, что исправить карту легче, чем восстановить отношения: для этого нужны не красивые обещания, а последовательные действия. Мирон оставил фонари включёнными, но передал часть ключей тем, кто готов разделить ответственность. Ливия сохранила закрытые письма, Ян и Рен отметили опасные участки, а Северин записал не только верные наблюдения, но и ошибки. Тора не назвала это поражением. «Иногда хороший финал — не когда все обнялись, а когда никто больше не делает вид, будто ничего не случилось. Теперь у вас есть честная точка, с которой можно продолжить».',choices:[['🕯️ Начать восстановление с одного честного разговора','Влада выбирает не торопить тех, кому нужно время. На карте появляется маленький огонёк терпения.'],['📖 Сохранить нерешённые вопросы открытыми','Ни одна история не объявлена законченной насильно. Жители смогут вернуться к разговору, когда будут готовы.']]};return{title:'Карта, на которой остаются разные дороги',scene:'shore',text:'Когда карта раскрылась, на ней нашлось место и для согласия, и для разногласий. Кто-то стал ближе, кто-то пока предпочитает держать дистанцию. '+(p.strongNames.length?'Уже появились прочные союзы: '+p.strongNames.join('; ')+'. ':'')+(p.frayedNames.length?'А '+p.frayedNames.join('; ')+' ещё предстоит научиться слышать друг друга. ':'')+'Влада поняла: нельзя измерить отношения одной цифрой. Мирон и Ива по-разному смотрят на отдых, Ян и Рен — на риск, Ливия и Ори — на границы чужих историй. Но теперь их различия не спрятаны под красивой легендой. Каждый знает, где нужна помощь, где требуется пауза, а где честнее признать ошибку. Тора сложила карту, не закрывая её последнюю страницу. «Это не конец, в котором всё решено, — сказала она. — Это конец первой большой главы. Дальше у каждого будет возможность выбрать, что делать с тем, что уже произошло».',choices:[['🗺️ Оставить на карте все разные маршруты','На карте рядом остаются несколько дорог. Ни одна не объявлена единственно правильной.'],['🤝 Предложить жителям самим выбрать следующий общий шаг','Влада не назначает примирение. Она открывает место для разговора, если каждый захочет прийти.']]}}
 function harborPersonalEpisode(key){if(key.startsWith('duo:')){const ids=key.slice(4).split('-'),d=harborDuoScenes[ids.join('-')];if(!d)return null;const r=harborSocialPairStats(ids[0],ids[1]);const state=r.score>=3?'Их связь уже достаточно крепкая, чтобы говорить откровенно.':r.score<=-2?'Они пришли к разговору не без напряжения: прежние решения оставили след, и им придётся услышать друг друга.':'Они только учатся действовать сообща; ни один не уверен, что другой поймёт его с первого раза.';return{...d,text:d.text+' '+state}}const c=harborCharacters.find(x=>x.id===key),v=harborPersonalScenes[key];return c&&v?{title:c.name+' · '+v.title,scene:c.place,text:v.text+'\n\n'+harborCharacterVoices[key],choices:v.choices}:null}
-function startHarborPersonal(key){if(key.startsWith('duo:')){const ids=key.slice(4).split('-'),pair=harborSocialPairs.find(p=>(p.a===ids[0]&&p.b===ids[1])||(p.a===ids[1]&&p.b===ids[0]));if(!pair||harborSocialPairStats(pair.a,pair.b).score<2)return}else if(harborRelationshipStats(key).score<4)return;harborStory='personal';harborCurrent=key;harborEpisode=0;renderHarborEpisode()}
-function renderHarborBondStories(target){const section=document.createElement('section');section.className='harbor-bond-section';const h=document.createElement('h4');h.textContent='Истории, которые открываются доверием';section.append(h);const p=document.createElement('p');p.textContent='Личные главы появляются, когда Влада заслуживает доверие героя. Но её поступки меняют и отношения между жителями: партнёр замечает, как с близким ему человеком обращаются, а их собственные решения меняются.';section.append(p);const list=document.createElement('div');list.className='harbor-bond-list';let count=0;harborCharacters.forEach(c=>{const r=harborRelationshipStats(c.id);if(r.score>=4){count++;list.append(makeHarborButton(c.icon+' Личная история: '+c.name+' · доверие +'+r.score,()=>startHarborPersonal(c.id),'harbor-bond-button'))}});harborSocialPairs.forEach(pair=>{const r=harborSocialPairStats(pair.a,pair.b),ca=harborCharacters.find(c=>c.id===pair.a),cb=harborCharacters.find(c=>c.id===pair.b);const row=document.createElement('div');row.className='harbor-bond-row';const label=document.createElement('b');label.textContent=ca.name+' ↔ '+cb.name;const status=document.createElement('small');status.textContent='Связь '+(r.score>0?'+':'')+r.score+' · '+(r.score>=2?'готовы к общей главе':r.score<=-2?'между ними напряжение':'отношения ещё складываются');row.append(label,status);if(r.score>=2){count++;row.append(makeHarborButton('Открыть общую историю →',()=>startHarborPersonal('duo:'+pair.a+'-'+pair.b),'harbor-bond-button'))}list.append(row)});if(!count){const empty=document.createElement('p');empty.textContent='Пока ни одна личная глава не открыта. Выборы влияют не только на доверие к Владе, но и на отношения жителей друг с другом.';list.prepend(empty)}section.append(list);target.append(section)}
+function startHarborPersonal(key){if(key.startsWith('duo:')){const ids=key.slice(4).split('-'),pair=harborSocialPairs.find(p=>(p.a===ids[0]&&p.b===ids[1])||(p.a===ids[1]&&p.b===ids[0]));if(!pair||!pair.scene||!harborDuoScenes[ids.join('-')]||harborSocialPairStats(pair.a,pair.b).score<2)return}else if(harborRelationshipStats(key).score<4)return;harborStory='personal';harborCurrent=key;harborEpisode=0;renderHarborEpisode()}
+function renderHarborBondStories(target){
+const section=document.createElement('section');section.className='harbor-bond-section';
+const h=document.createElement('h4');h.textContent='Истории и связи всего сообщества';section.append(h);
+const p=document.createElement('p');p.textContent='Здесь нет закрытых пар: каждый житель связан с несколькими людьми. Личные главы посвящены отдельному герою, а общие истории открывают только некоторые особые пересечения этой большой сети.';section.append(p);
+const list=document.createElement('div');list.className='harbor-bond-list';let count=0;
+harborCharacters.forEach(c=>{
+const own=harborRelationshipStats(c.id),links=harborSocialPairsFor(c.id);
+const row=document.createElement('div');row.className='harbor-bond-row';
+const label=document.createElement('b');label.textContent=c.icon+' '+c.name+' · '+c.role;row.append(label);
+const names=links.map(pair=>{const other=harborSocialPartner(c.id,pair),r=harborSocialPairStats(pair.a,pair.b);return other?other.name+' ('+(r.score>0?'+':'')+r.score+')':''}).filter(Boolean);
+const network=document.createElement('small');network.textContent='Связан с: '+names.join(' · ');row.append(network);
+if(own.score>=4){count++;row.append(makeHarborButton('Личная история '+c.name+' →',()=>startHarborPersonal(c.id),'harbor-bond-button'))}
+links.filter(pair=>pair.scene&&harborDuoScenes[pair.a+'-'+pair.b]&&harborSocialPairStats(pair.a,pair.b).score>=2).forEach(pair=>{
+const other=harborSocialPartner(c.id,pair);if(pair.a!==c.id)return;
+count++;row.append(makeHarborButton('Общая глава: '+c.name+' и '+other.name+' →',()=>startHarborPersonal('duo:'+pair.a+'-'+pair.b),'harbor-bond-button'));
+});
+list.append(row);
+});
+if(!count){const empty=document.createElement('p');empty.textContent='Пока личные и общие главы ещё не открыты. Но все жители уже связаны общей жизнью гавани, и решения Влады постепенно меняют эти отношения.';list.prepend(empty)}
+section.append(list);target.append(section)
+}
 
 
 /* Второй мир открывается после финала острова Тихий рассвет. */
