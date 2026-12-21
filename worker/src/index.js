@@ -105,10 +105,10 @@ export default {
     // not authentication; the UI currently selects "vlada" or "dima".
     if (url.pathname === "/memory") {
       if (!env.TORA_DB) return json({ error: "Memory storage is not configured." }, 503, origin);
-      const profile = (url.searchParams.get("profile") || "vlada").toLowerCase();
-      if (!["vlada", "dima"].includes(profile)) return json({ error: "Invalid memory profile." }, 400, origin);
       try {
         if (request.method === "GET") {
+          const profile = (url.searchParams.get("profile") || "vlada").toLowerCase();
+          if (!["vlada", "dima"].includes(profile)) return json({ error: "Invalid memory profile." }, 400, origin);
           const result = await env.TORA_DB.prepare(
             "SELECT id, text, source, created_at AS createdAt, updated_at AS updatedAt FROM tora_memories WHERE profile = ? ORDER BY updated_at DESC LIMIT 200"
           ).bind(profile).all();
@@ -119,6 +119,8 @@ export default {
             return json({ error: "Content-Type must be application/json." }, 415, origin);
           }
           const body = await request.json();
+          const profile = typeof body?.profile === "string" ? body.profile.toLowerCase() : "vlada";
+          if (!["vlada", "dima"].includes(profile)) return json({ error: "Invalid memory profile." }, 400, origin);
           const action = body?.action;
           const text = typeof body?.text === "string" ? body.text.trim().slice(0, 500) : "";
           if (!text) return json({ error: "Memory text is required." }, 400, origin);
