@@ -1311,7 +1311,7 @@ function renderUniverseMap(container,visitedPlaces,nextWorldUnlocked){
   if(placeDone(id)){const badge=document.createElement('em');badge.className='map-visit-count';badge.textContent=episodes?episodes+' ✦':'✓';badge.setAttribute('aria-label',episodes+' выборов');b.append(badge)}
   b.onclick=()=>openFromMap(()=>openHarborPlace(id));map.append(b)
  });
- const addWorld=(id,x,y,icon,label,unlocked,action,lockedText,progress)=>=>{
+ const addWorld=(id,x,y,icon,label,unlocked,action,lockedText,progress)=>{
   const b=document.createElement('button');b.type='button';b.className='map-stop world'+(unlocked?'':' locked');
   b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',unlocked?'Открыть мир: '+label+' · '+progress:label+' закрыт');
   b.innerHTML='<span class="map-pin">'+icon+'</span><small>'+label+(unlocked?'':' · 🔒')+'</small><em class="map-world-progress">'+progress+'</em>';
