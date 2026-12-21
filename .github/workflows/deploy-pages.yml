@@ -4,8 +4,11 @@ on:
   push:
     branches:
       - feature/tora-universe-night-one
+      - feature/tora-universe-rpg
     paths:
       - "index.html"
+      - "rpg-game.js"
+      - "rpg-game.css"
       - "assets/**"
       - "docs/**"
       - ".github/workflows/deploy-pages.yml"
