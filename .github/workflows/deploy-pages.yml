@@ -7,6 +7,10 @@ on:
     paths:
       - "index.html"
       - "assets/**"
+      - "preview/**"
+      - "rpg-game.js"
+      - "rpg-game.css"
+      - "tora-memory.js"
       - "docs/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
