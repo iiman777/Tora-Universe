@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Pages publish marker: source branch feature/tora-universe-night-one -->
-<html lang="ru">
+<html lang="ru" class="maintenance-mode">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17112f"><meta name="description" content="Маленькая вселенная, созданная для Влады."><meta name="tora-api-endpoint" content="https://tora-universe-ai.dvorcoveduard8.workers.dev/">
@@ -173,11 +173,40 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 @media(max-width:480px){.universe-section{padding:15px 11px}.universe-map-viewport{height:440px;min-height:440px}.map-island.harbor{left:0;top:10%;width:70%;height:77%}.map-island.dawn{right:1%;top:4%;width:31%;height:27%}.map-island.garden{right:0;bottom:4%;width:32%;height:31%}.map-stop .map-pin{width:34px;height:34px;font-size:17px}.map-stop.world .map-pin{width:44px;height:44px}.map-stop small{max-width:84px;font-size:9px}.map-stop.world small{max-width:94px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.map-route path:first-child,.map-landmark{animation:none!important}}
 
+
+/* Временная бережная заглушка: весь исходный мир сохранён, но пока не запускается. */
+html.maintenance-mode,html.maintenance-mode body{min-height:100%;height:100%;overflow:hidden}
+html.maintenance-mode body{background:radial-gradient(ellipse at 50% 35%,#49366f 0,#21183e 48%,#0b0a1d 100%)}
+html.maintenance-mode body>main,html.maintenance-mode body>.glow{visibility:hidden;pointer-events:none}
+#tora-maintenance{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;padding:28px 20px max(28px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,#4c3970a8 0,transparent 55%),linear-gradient(160deg,#17132eeb,#0c1027f5);isolation:isolate}
+#tora-maintenance:before,#tora-maintenance:after{content:"";position:absolute;pointer-events:none;border-radius:50%;filter:blur(2px)}
+#tora-maintenance:before{width:min(72vw,520px);aspect-ratio:1;left:-24%;top:-35%;background:radial-gradient(circle,#d49bff22,transparent 68%)}
+#tora-maintenance:after{width:min(75vw,560px);aspect-ratio:1;right:-30%;bottom:-45%;background:radial-gradient(circle,#ffb9dc1c,transparent 68%)}
+.tora-maintenance-card{position:relative;z-index:1;width:min(540px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:clamp(24px,6vw,42px);border:1px solid #e8d6ff30;border-radius:30px;background:linear-gradient(145deg,#ffffff12,#ffffff06);box-shadow:0 24px 90px #03051366,inset 0 1px #fff2;backdrop-filter:blur(16px)}
+.maintenance-tora{display:block;width:clamp(132px,34vw,190px);height:auto;filter:drop-shadow(0 12px 28px #dcaaff55);animation:maintenanceFloat 4s ease-in-out infinite}
+@keyframes maintenanceFloat{50%{transform:translateY(-8px)}}
+.tora-maintenance-name{margin:0;color:#f5c5e3;font:400 1rem Georgia,serif;letter-spacing:.16em;text-transform:uppercase}
+.tora-maintenance-message{position:relative;margin:4px 0 0;padding:20px 22px;border:1px solid #ffffff25;border-radius:22px;background:#ffffff0d;color:#fff4ff;font:400 clamp(1.25rem,4.4vw,1.8rem)/1.55 Georgia,serif;text-wrap:pretty}
+.tora-maintenance-message:before{content:"";position:absolute;top:-8px;left:calc(50% - 8px);width:15px;height:15px;transform:rotate(45deg);border-left:1px solid #ffffff25;border-top:1px solid #ffffff25;background:#28213f}
+.tora-maintenance-stars{margin:4px 0 0;color:#cbbce5;font-size:.78rem;letter-spacing:.12em}
+@media(prefers-reduced-motion:reduce){.maintenance-tora{animation:none}}
 </style>
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';const resetLanding=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)};resetLanding();window.addEventListener('pageshow',()=>{resetLanding();requestAnimationFrame(()=>requestAnimationFrame(resetLanding))});window.addEventListener('load',resetLanding);</script>
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div>
+<section id="tora-maintenance" role="status" aria-live="polite" aria-label="Сообщение от Торы"><div class="tora-maintenance-card"><svg class="maintenance-tora" id="maintenanceTora" role="img" aria-label="Погладить Тору" viewBox="0 0 220 210" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0fb"/><stop offset="1" stop-color="#c9baff"/></linearGradient><radialGradient id="belly"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#f4dafa" stop-opacity=".2"/></radialGradient></defs>
+<path d="M53 75 47 24 Q45 12 57 20 L91 48 Q111 39 132 48 L163 20 Q176 11 174 29 L168 78 Q187 103 179 143 Q170 184 112 185 Q51 184 41 143 Q31 104 53 75Z" fill="url(#fur)" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+<path d="M56 49 58 31 80 51M143 51 164 30 161 53" fill="#e9b5e9" opacity=".8"/>
+<ellipse cx="110" cy="133" rx="45" ry="38" fill="url(#belly)"/>
+<ellipse cx="82" cy="101" rx="8" ry="12" fill="#8064a9"/><ellipse cx="139" cy="101" rx="8" ry="12" fill="#8064a9"/><circle cx="84" cy="97" r="3" fill="white"/><circle cx="141" cy="97" r="3" fill="white"/>
+<path d="M105 115 Q110 121 116 115 Q111 128 105 115" fill="#e78dbd"/><path d="M110 125 Q103 134 96 127 M110 125 Q117 134 124 127" fill="none" stroke="#997aa9" stroke-width="2" stroke-linecap="round"/>
+<path d="M65 120 31 114 M65 130 29 132 M155 120 189 114 M155 130 191 132" stroke="#a88db9" stroke-width="2" stroke-linecap="round"/>
+<path d="M100 54 Q110 38 120 54" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M111 42 116 31 122 44" fill="#ffd1eb"/>
+<circle cx="45" cy="63" r="3" fill="#fff"/><circle cx="176" cy="72" r="4" fill="#fff"/><path d="M32 79l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#f7c4e7"/>
+</svg><p class="tora-maintenance-name">Тора</p><p class="tora-maintenance-message">«Упс, я тоже много ошибалась в жизни, но стоит идти дальше»</p><p class="tora-maintenance-stars">✦ я буду здесь ✦</p></div></section>
+
 <main>
 <header class="top"><span>✦ личная галактика</span><span class="pill" id="starWallet" aria-live="polite">⭐ Звёзды: 0</span><button class="pill" id="profileButton" type="button">Влада</button></header>
 <section class="profile-panel" id="profilePanel" hidden aria-labelledby="profileTitle">
@@ -207,6 +236,8 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 </main>
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog"><button class="close" id="close" aria-label="Закрыть">×</button><h3 id="dialogTitle">Маленький секрет</h3><p id="dialogText"></p><button class="primary tiny" id="ok">Обнять вселенную ♡</button></div></div>
 <script>
+if(!document.documentElement.classList.contains('maintenance-mode')){
+
 const sky=document.getElementById('sky');for(let i=0;i<95;i++){const s=document.createElement('i');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.setProperty('--d',(2+Math.random()*4)+'s');s.style.animationDelay=(-Math.random()*5)+'s';sky.append(s)}
 const $=id=>document.getElementById(id),overlay=$('overlay');
 function show(title,body){$('dialogTitle').textContent=title;$('dialogText').textContent=body;overlay.classList.add('show')}
@@ -1321,4 +1352,6 @@ $('profileButton').setAttribute('aria-expanded','false');$('profileButton').addE
 function renderLandingUniverseMap(){const target=$('landingUniverseMap');if(!target)return;target.replaceChildren();const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;renderUniverseMap(target,visited,isDawnIslandComplete())}
 renderLandingUniverseMap();
 
+
+}
 </script></body></html>
