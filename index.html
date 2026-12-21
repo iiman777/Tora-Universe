@@ -3,8 +3,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17112f"><meta name="description" content="Маленькая вселенная, созданная для Влады."><meta name="tora-api-endpoint" content="https://tora-universe-ai.dvorcoveduard8.workers.dev/">
-<title>Вселенная Влады ✦</title>
+<meta name="theme-color" content="#17112f"><meta name="description" content="Тёплый уголок, где Влада может поговорить с Торой."><meta name="tora-api-endpoint" content="https://tora-universe-ai.dvorcoveduard8.workers.dev/">
+<title>Тора рядом ♡</title>
 <style>
 :root{color-scheme:dark;--ink:#fff7ff;--muted:#d6c9eb;--pink:#ffb6dc;--lilac:#c9b5ff;--glass:rgba(39,26,70,.62)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 5%,#47336e 0,#21183e 38%,#100d24 100%);color:var(--ink);font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
@@ -303,6 +303,39 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
 .map-legend{padding-bottom:15px;background:#30234c}
 #tora-rpg-launch{background:linear-gradient(120deg,#f7c5df,#ffe3b0);box-shadow:0 10px 34px #050817aa,0 0 22px #e9b9ff55}
 @media(max-width:480px){.universe-map-viewport{height:430px;min-height:430px}.map-stop .map-pin{width:40px;height:40px}.map-stop.world .map-pin{width:48px;height:48px}.map-stop small{max-width:98px;font-size:10px}}
+
+/* Режим «Только Тора»: остальные разделы остаются в исходниках, но не показываются на главном экране. */
+.sky,.glow,header.top,.profile-panel,.hero,#planets,#first-meeting,#quiz,main>footer,.game-overlay,#overlay{display:none!important}
+body{background:radial-gradient(ellipse at 50% 0%,#3b2b58 0,#211a35 48%,#100d1c 100%)}
+main{width:100%;max-width:780px;min-height:100dvh;margin:0 auto;padding:clamp(14px,3vw,30px);display:flex;align-items:center;justify-content:center}
+#tora{width:100%;min-height:calc(100dvh - clamp(28px,6vw,60px));margin:0;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+#tora h2{text-align:center;font-size:clamp(1.9rem,5vw,2.5rem);margin:0}
+#tora>.sub{text-align:center;margin:0 auto 4px;max-width:540px}
+#tora .pet-area{grid-template-columns:minmax(135px,190px) minmax(0,1fr);gap:clamp(12px,3vw,24px)}
+#tora .cat-wrap{min-height:180px}
+#tora .cat{width:min(170px,100%)}
+#toraChat{display:flex;flex-direction:column;min-height:clamp(290px,42dvh,440px);margin-top:4px}
+#toraChat .tora-chat-log{flex:1;min-height:130px;max-height:clamp(150px,34dvh,330px)}
+#toraChat .tora-chat-compose{margin-top:4px}
+#toraChat .tora-chat-head{flex-wrap:wrap}
+@media(max-width:620px){
+ main{padding:10px}
+ #tora{min-height:calc(100dvh - 20px);padding:18px 14px;gap:9px}
+ #tora .pet-area{grid-template-columns:1fr;gap:4px}
+ #tora .cat-wrap{min-height:112px}
+ #tora .cat{width:112px}
+ #tora .speech{padding:13px 15px}
+ #tora .actions{margin-top:9px}
+ #toraChat{min-height:min(56dvh,520px);padding:12px}
+ #toraChat .tora-chat-log{max-height:none;min-height:120px}
+}
+@media(max-height:680px){
+ #tora{gap:7px;padding-top:12px;padding-bottom:12px}
+ #tora .cat-wrap{min-height:95px}
+ #tora .cat{width:95px}
+ #toraChat{min-height:245px}
+}
+
 </style></head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div>
@@ -315,7 +348,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
  <div id="profileSummary" class="profile-summary"></div><div id="profileLocations" class="profile-block"></div><div id="profileMissions" class="profile-block"></div><div id="profilePeople" class="profile-block"></div>
 </section>
 <section class="hero" id="home"><div class="eyebrow">где-то среди миллиарда звёзд</div><h1>Твоя маленькая<br>вселенная</h1><p>Я создал эту маленькую вселенную для тебя. Здесь можно выдохнуть, улыбнуться, помечтать и хотя бы ненадолго оставить весь шум за пределами этого мира. И главное — помнить, как сильно ты дорога мне.</p><button class="primary" id="enter">Начать наше путешествие ✨</button></section>
-<section class="section" id="tora"><h2>А это Тора — твоя звёздная подруга</h2><p class="sub">Она живёт среди звёзд, обожает новые истории и очень рада, что ты наконец заглянула.</p>
+<section class="section" id="tora"><h2>Тора рядом ♡</h2><p class="sub">Без спешки и лишнего шума. Можно просто побыть рядом, поговорить или помолчать вместе.</p>
 <div class="pet-area"><div class="cat-wrap"><svg class="cat" id="cat" role="button" tabindex="0" aria-label="Погладить Тору" viewBox="0 0 220 210" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0fb"/><stop offset="1" stop-color="#c9baff"/></linearGradient><radialGradient id="belly"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#f4dafa" stop-opacity=".2"/></radialGradient></defs>
 <path d="M53 75 47 24 Q45 12 57 20 L91 48 Q111 39 132 48 L163 20 Q176 11 174 29 L168 78 Q187 103 179 143 Q170 184 112 185 Q51 184 41 143 Q31 104 53 75Z" fill="url(#fur)" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
@@ -326,8 +359,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
 <path d="M65 120 31 114 M65 130 29 132 M155 120 189 114 M155 130 191 132" stroke="#a88db9" stroke-width="2" stroke-linecap="round"/>
 <path d="M100 54 Q110 38 120 54" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M111 42 116 31 122 44" fill="#ffd1eb"/>
 <circle cx="45" cy="63" r="3" fill="#fff"/><circle cx="176" cy="72" r="4" fill="#fff"/><path d="M32 79l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#f7c4e7"/>
-</svg></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада! Наконец-то ты здесь! Я Тора — хранительница этой маленькой галактики. Я приготовила для тебя кое-что особенное. Ну что, отправимся смотреть? ✨</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
-<div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Можно поговорить с Торой ✨</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="1200" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></form></div></section>
+</svg></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада. Я тут, рядом. Устраивайся поудобнее и рассказывай, что у тебя на душе. Я слушаю. ♡</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
+<div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Ваш разговор с Торой</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="1200" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></form></div></section>
 <section class="section universe-section" id="planets"><div class="universe-heading"><div class="eyebrow">твои дороги среди звёзд</div><h2>Карта маленькой вселенной</h2><p class="sub">Каждый огонёк — место, где тебя уже ждёт история. Коснись его, чтобы отправиться туда.</p></div><div id="landingUniverseMap">
 <div class="universe-map-wrap" aria-label="Карта миров">
  <div class="universe-map-viewport">
