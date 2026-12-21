@@ -192,6 +192,7 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 }
 </style>
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';const resetLanding=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)};resetLanding();window.addEventListener('pageshow',()=>{resetLanding();requestAnimationFrame(()=>requestAnimationFrame(resetLanding))});window.addEventListener('load',resetLanding);</script>
+<link rel="stylesheet" href="/rpg-game.css?v=world-art-1">
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div>
@@ -224,13 +225,13 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
    <div class="map-island harbor"></div><div class="map-island dawn"></div><div class="map-island garden"></div>
    <svg class="map-route" viewBox="0 0 1000 650" preserveAspectRatio="none"><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none"/><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none"/></svg>
    <span class="map-compass">✧ N</span>
-   <span class="map-stop" style="left:20%;top:49%"><span class="map-pin">🏮</span><small>Площадь фонарей</small></span>
-   <span class="map-stop" style="left:39%;top:23%"><span class="map-pin">☁️</span><small>Домик в облаках</small></span>
-   <span class="map-stop" style="left:49%;top:69%"><span class="map-pin">🌿</span><small>Сад светлячков</small></span>
-   <span class="map-stop" style="left:16%;top:75%"><span class="map-pin">🫖</span><small>Старая чайная</small></span>
-   <span class="map-stop" style="left:56%;top:39%"><span class="map-pin">📚</span><small>Библиотека</small></span>
-   <span class="map-stop" style="left:62%;top:57%"><span class="map-pin">🐚</span><small>Берег ракушек</small></span>
-   <span class="map-stop" style="left:43%;top:87%"><span class="map-pin">🔭</span><small>Обсерватория</small></span>
+   <span role="button" tabindex="0" data-place="square" class="map-stop style="left:20%;top:49%"><span class="map-pin">🏮</span><small>Площадь фонарей</small></span>
+   <span role="button" tabindex="0" data-place="cottage" class="map-stop style="left:39%;top:23%"><span class="map-pin">☁️</span><small>Домик в облаках</small></span>
+   <span role="button" tabindex="0" data-place="garden" class="map-stop style="left:49%;top:69%"><span class="map-pin">🌿</span><small>Сад светлячков</small></span>
+   <span role="button" tabindex="0" data-place="teahouse" class="map-stop style="left:16%;top:75%"><span class="map-pin">🫖</span><small>Старая чайная</small></span>
+   <span role="button" tabindex="0" data-place="library" class="map-stop style="left:56%;top:39%"><span class="map-pin">📚</span><small>Библиотека</small></span>
+   <span role="button" tabindex="0" data-place="shore" class="map-stop style="left:62%;top:57%"><span class="map-pin">🐚</span><small>Берег ракушек</small></span>
+   <span role="button" tabindex="0" data-place="observatory" class="map-stop style="left:43%;top:87%"><span class="map-pin">🔭</span><small>Обсерватория</small></span>
    <span class="map-stop world locked" style="left:82%;top:20%"><span class="map-pin">🌅</span><small>Остров Тихий рассвет</small></span>
    <span class="map-stop world locked" style="left:84%;top:76%"><span class="map-pin">🌸</span><small>Сад желаний</small></span>
   </div>
@@ -239,6 +240,9 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
  <div class="map-legend"><span>🟡 Исследованное место</span><span>🔒 Пока закрыто</span><span>✧ Новый путь впереди</span></div>
 </div>
 </div><p class="universe-footnote" id="landingMapHint" aria-live="polite">Знакомые места будут загораться мягким золотым светом, а новые миры откроются по мере путешествия.</p></section>
+<script>
+(()=>{const openFallback=(node)=>{const id=node&&node.dataset&&node.dataset.place;if(!id)return;const game=document.getElementById('moonGame');if(game)game.classList.add('show');if(typeof window.openHarborPlace==='function')window.openHarborPlace(id);else if(typeof window.openMoon==='function')window.openMoon()};document.addEventListener('click',e=>{const node=e.target.closest('#landingUniverseMap .map-stop[data-place]');if(node&&!node.matches('button'))openFallback(node)});document.addEventListener('keydown',e=>{const node=e.target.closest('#landingUniverseMap .map-stop[data-place]');if(node&&!node.matches('button')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openFallback(node)}})})();
+</script>
 <section class="section" id="first-meeting"><h2>С одного сообщения началась целая история 💌</h2><p class="sub">Иногда всё большое начинается с самого простого. Ваша история началась с обычного сообщения — и ответа, который я до сих пор помню.</p><div class="speech">Однажды я написал тебе и предложил просто пообщаться. А ты ответила так, что эти слова хочется сохранить навсегда:<br><br><strong>«В общении ничего страшного)))»</strong><br><br>Тогда мы ещё не знали, сколько всего может вырасти из одного короткого сообщения. А теперь у этой истории уже есть своя маленькая вселенная.</div></section>
 <section class="section" id="quiz"><h2>Продолжение следует ✨</h2><p class="sub">Жду, что ещё вспомнить :) Эта вселенная будет расти вместе с новыми историями, встречами и маленькими подробностями о тебе.</p><div class="speech" style="text-align:center;font-family:Georgia,serif;font-size:1.15rem;color:#ffd2e9">«Самое интересное мы ещё только вспомним» ♡</div><div hidden><div id="quizCard"><strong id="quizProgress"></strong><p id="quizQuestion"></p><div id="quizOptions"></div><p id="quizFeedback"></p></div></div></section>
 <footer>Для тебя — с теплом, нежностью и щепоткой звёздной пыли ✦</footer>
@@ -1368,9 +1372,9 @@ function renderVladaProfile(){
 }
 function closeVladaProfile(){$('profilePanel').hidden=true;$('profileButton').setAttribute('aria-expanded','false')}
 $('profileButton').setAttribute('aria-expanded','false');$('profileButton').addEventListener('click',()=>{$('profilePanel').hidden?renderVladaProfile():closeVladaProfile()});$('profileClose').addEventListener('click',closeVladaProfile);
-function renderLandingUniverseMap(){const target=$('landingUniverseMap');if(!target)return;const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;try{const staging=document.createElement('div');staging.id='landingUniverseMap';renderUniverseMap(staging,visited,isDawnIslandComplete());if(staging.children.length)target.replaceChildren(...staging.children)}catch(error){console.error('Не удалось обновить карту Вселенной:',error)}}
+function renderLandingUniverseMap(){const target=$('landingUniverseMap');if(!target)return;try{const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;const staging=document.createElement('div');staging.id='landingUniverseMap';renderUniverseMap(staging,visited,isDawnIslandComplete());if(staging.children.length)target.replaceChildren(...staging.children)}catch(error){console.error('Не удалось обновить карту Вселенной:',error);const hint=$('landingMapHint');if(hint)hint.textContent='Карта сохранена в безопасном режиме. Нажми на любую отмеченную локацию, чтобы продолжить.'}}
 renderLandingUniverseMap();
 
 
 
-</script></body></html>
+</script><script src="/rpg-game.js?v=world-art-1" defer></script></body></html>
