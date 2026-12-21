@@ -42,3 +42,13 @@ test('campaign plan has fourteen chapters and persistent branching consequences'
   assert.match(campaign, /Отложенный:/);
   assert.match(campaign, /Финальный:/);
 });
+
+test('shoreline chapter offers three distinct persistent choices and gates the next location', () => {
+  assert.match(game, /chooseShoreRoute\('open_signal'\)/);
+  assert.match(game, /chooseShoreRoute\('quiet_beacon'\)/);
+  assert.match(game, /chooseShoreRoute\('rescue_capsule'\)/);
+  assert.match(game, /recordStoryChoice\('chapter-v-shore-route',choice,5\)/);
+  assert.match(game, /shoreClueFound/);
+  assert.match(game, /'observatory'/);
+  assert.match(game, /function startShoreBattle\(\)/);
+});
