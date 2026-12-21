@@ -36,3 +36,20 @@ test('memory capture accepts normal Russian spacing after explicit save phrases'
 test('root and preview memory modules remain byte-for-byte identical', () => {
   assert.equal(rootMemory, memory);
 });
+
+test('D1-backed memory API is wired to the Worker binding', async () => {
+  const config = await readFile(new URL('../worker/wrangler.toml', import.meta.url), 'utf8');
+  const schema = await readFile(new URL('../worker/migrations/0001_tora_memories.sql', import.meta.url), 'utf8');
+  assert.match(worker, /url\\.pathname === "\\/memory"/);
+  assert.match(worker, /env\\.TORA_DB/);
+  assert.match(config, /binding = "TORA_DB"/);
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS tora_memories/);
+  assert.match(schema, /UNIQUE \\(profile, text\\)/);
+});
+
+test('memory profiles are separated in local storage and sent to the Worker', () => {
+  assert.match(memory, /DB_NAME_PREFIX='tora-universe-memory-'/);
+  assert.match(memory, /function setProfile\\(profile\\)/);
+  assert.match(memory, /activeProfile=next/);
+  assert.match(worker, /body\\.profile/);
+});
