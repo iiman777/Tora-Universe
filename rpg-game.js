@@ -72,8 +72,8 @@ function visit(p){
  panel.append($('p','rpg-muted','Место отмечено на карте. Жители могут появляться в своих историях, когда откроется соответствующая глава.'));
  if(p.id==='cottage'&&!state.quest.cottageRiddleSolved){
   const puzzle=$('article','rpg-card');
-  puzzle.append($('span','rpg-pill','Глава I · Дом, который помнит чужой голос'),$('h3','','Три огня в окне'),$('p','', 'Эйра показывает старую световую схему. На стекле три знака: луна, звезда и фонарь. Какой знак вспыхнул последним?'));
-  puzzle.append(button('Луна',()=>solveCottageRiddle('moon')),button('Звезда',()=>solveCottageRiddle('star')),button('Фонарь',()=>solveCottageRiddle('lantern')));
+  puzzle.append($('span','rpg-pill','Глава I · Дом, который помнит чужой голос'),$('h3','','Три огня в окне'),$('p','', 'Эйра напевает подсказку: «Ночь просыпается луной, на небе вспыхивает звезда, и лишь потом загорается фонарь у двери». Повтори три огня по порядку.'),$('p','rpg-muted','Шаг: '+(state.quest.cottageRiddleStep||0)+' / 3'));
+  puzzle.append(button('🌙 Луна',()=>solveCottageRiddle('moon')),button('⭐ Звезда',()=>solveCottageRiddle('star')),button('🏮 Фонарь',()=>solveCottageRiddle('lantern')));
   panel.append(puzzle);
  }else if(p.id==='cottage'){
   panel.append($('p','rpg-muted','Эйра доверила Владе старую схему. На металлической кромке Торы заметен едва различимый знак — такой же, как на найденном фрагменте.'));
@@ -110,7 +110,14 @@ function renderJournal(){
  (state.chronicle.length?state.chronicle:['Пока здесь только первая страница.']).slice(-12).reverse().forEach(x=>log.append($('p','rpg-muted',x)));
  panel.append(log);
 }
-function solveCottageRiddle(answer){if(state.quest.cottageRiddleSolved)return;if(answer!=='lantern'){announce('Схема не совпала. Эйра предлагает присмотреться к последнему огню. Попробуй ещё раз.');return}state.quest.cottageRiddleSolved=true;state.quest.chapter=2;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'garden']));state.currency.stars+=3;state.chronicle.push('В домике над облаками Влада разгадала световую схему Эйры. Последний огонь совпал с символом на металлическом фрагменте. Открыта тропа в Ночной сад.');persist();visit(places.find(p=>p.id==='cottage'));announce('Загадка решена · +3 ⭐ · открыта дорога в Ночной сад.')}
+function solveCottageRiddle(answer){
+ if(state.quest.cottageRiddleSolved)return;
+ const sequence=['moon','star','lantern'],step=state.quest.cottageRiddleStep||0;
+ if(answer!==sequence[step]){state.quest.cottageRiddleStep=0;persist();visit(places.find(p=>p.id==='cottage'));announce('Огоньки погасли. Эйра тихо повторяет подсказку: луна, звезда, фонарь. Начни последовательность сначала.');return}
+ state.quest.cottageRiddleStep=step+1;
+ if(state.quest.cottageRiddleStep===3){state.quest.cottageRiddleSolved=true;state.quest.chapter=2;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'garden']));state.currency.stars+=3;state.chronicle.push('В домике над облаками Влада разгадала световую схему Эйры. Последовательность луны, звезды и фонаря совпала с символом на металлическом фрагменте. Открыта тропа в Ночной сад.');persist();visit(places.find(p=>p.id==='cottage'));announce('Загадка решена · +3 ⭐ · открыта дорога в Ночной сад.')}
+ else{persist();visit(places.find(p=>p.id==='cottage'));announce('Верно. Следующий огонь загорается в окне.')}
+}
 function gardenPuzzle(answer){
  if(state.quest.gardenPuzzleSolved)return;
  const sequence=['blue','gold','silver'],step=state.quest.gardenPuzzleStep||0;
