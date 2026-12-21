@@ -166,42 +166,6 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 @media(max-width:480px){.universe-section{padding:15px 11px}.universe-map-viewport{height:440px;min-height:440px}.map-island.harbor{left:0;top:10%;width:70%;height:77%}.map-island.dawn{right:1%;top:4%;width:31%;height:27%}.map-island.garden{right:0;bottom:4%;width:32%;height:31%}.map-stop .map-pin{width:34px;height:34px;font-size:17px}.map-stop.world .map-pin{width:44px;height:44px}.map-stop small{max-width:84px;font-size:9px}.map-stop.world small{max-width:94px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.map-route path:first-child,.map-landmark{animation:none!important}}
 
-/* Сюжетная иллюстрация карты: все детали нарисованы как часть мира, не как декоративные карточки. */
-.universe-map-wrap{border:1px solid #d9c9ed66;background:linear-gradient(145deg,#17172f,#20213f 58%,#171d38);box-shadow:0 24px 70px #080718aa,inset 0 0 55px #b8a5e60a}
-.universe-map-viewport{height:clamp(420px,64vw,690px);min-height:420px;background:#171a38;touch-action:pan-y}
-.universe-map{background:transparent;overflow:visible}
-.map-artwork{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.map-art-title{font:700 15px Georgia,serif;letter-spacing:3px;fill:#fff0df;paint-order:stroke;stroke:#25203e;stroke-width:4px;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #17152d)}
-.map-art-small{font:11px Georgia,serif;letter-spacing:1px;fill:#f4e7e9;paint-order:stroke;stroke:#302544;stroke-width:3px;stroke-linejoin:round}
-.map-art-lock{font:italic 13px Georgia,serif;letter-spacing:1px;fill:#fff9f3;paint-order:stroke;stroke:#6c6880;stroke-width:3px}
-.map-bond{fill:none;stroke-width:2.4;stroke-dasharray:3 7;opacity:.72;filter:drop-shadow(0 0 3px currentColor);animation:bondDrift 24s linear infinite}
-.map-bond.bond-warm{stroke-width:3.2;opacity:.9}.map-bond.bond-tense{stroke-dasharray:1 7;opacity:.8}.map-bond.bond-forming{opacity:.52}
-@keyframes bondDrift{to{stroke-dashoffset:-120}}
-.map-character{pointer-events:none;filter:drop-shadow(0 2px 5px #17152d)}.map-character.has-story{filter:drop-shadow(0 0 7px #f4d9a8)}
-.map-stop{gap:4px;min-width:52px;padding:3px 4px;z-index:6}
-.map-stop .map-pin{width:39px;height:39px;background:linear-gradient(145deg,#83799e,#3b3c64);border:1.5px solid #f6e8ed;box-shadow:0 0 0 4px #fff1,0 5px 16px #0a1028aa,0 0 16px #d6c4f766}
-.map-stop small{background:#211b3bdc;border:1px solid #fff4;color:#fff6f1;border-radius:10px;padding:4px 7px;box-shadow:0 4px 12px #08071866;backdrop-filter:blur(7px);max-width:108px;text-align:center}
-.map-stop.visited .map-pin{background:linear-gradient(145deg,#f3d9a8,#a77f9d);border-color:#fff1ca;box-shadow:0 0 0 5px #ffe6b522,0 0 24px #ffe4a9aa}
-.map-visit-count{position:absolute;right:-3px;top:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#f8e4b7;color:#42314d;font:700 9px/17px system-ui;text-align:center;box-shadow:0 0 10px #ffe4a9}
-.map-stop.world .map-pin{width:52px;height:52px;background:linear-gradient(145deg,#f1d3e6,#9d8bc0);border:2px solid #fff0e8;box-shadow:0 0 0 7px #f4dcff15,0 0 34px #e9c8ff99}
-.map-stop.world small{max-width:120px}.map-world-progress{font:700 9px/1.2 system-ui;color:#fff2d6;text-shadow:0 1px 5px #15122d}
-.map-stop.locked{opacity:.75;filter:saturate(.55)}.map-stop.locked .map-pin{background:linear-gradient(145deg,#88829b,#41445f);border-style:dashed}
-.map-route{display:none}
-.map-caption{background:#13152f;color:#e8dff8;align-items:flex-start;flex-direction:column;gap:4px;padding:13px 15px}
-.map-caption strong{color:#ffe2ed;font:600 1rem Georgia,serif}.map-caption span{color:#d9cce9;line-height:1.4}
-.map-legend{background:#13152f;color:#cfc4df;padding:0 15px 14px;font-size:.7rem}
-.map-legend span{white-space:normal}
-.universe-footnote{max-width:570px}
-@media(max-width:480px){
- .universe-map-viewport{height:480px;min-height:480px}
- .map-art-title{font-size:17px;letter-spacing:2px}.map-art-small{font-size:13px}
- .map-stop .map-pin{width:34px;height:34px;font-size:17px}
- .map-stop.world .map-pin{width:43px;height:43px}
- .map-stop small{max-width:82px;font-size:9px;padding:3px 5px}
- .map-stop.world small{max-width:96px;font-size:10px}
- .map-world-progress{font-size:8px}
-}
-@media(prefers-reduced-motion:reduce){.map-bond{animation:none!important}}
 </style>
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';const resetLanding=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)};resetLanding();window.addEventListener('pageshow',()=>{resetLanding();requestAnimationFrame(()=>requestAnimationFrame(resetLanding))});window.addEventListener('load',resetLanding);</script>
 </head>
@@ -1215,137 +1179,32 @@ function startNextWorld(){if(!isDawnIslandComplete())return;if(nextWorldProgress
 function finishNextWorld(){const v=nextWorldProgress.values;const mood=v.care>=v.curiosity&&v.care>=v.hope?'заботы':v.curiosity>=v.hope?'открытий':'надежды';gameProgress.textContent='Сад желаний · первая история завершена';gameTitle.textContent='Цветок, который умеет продолжаться';gameArt.className='game-art scene-dawn';gameArt.innerHTML=nextWorldArt('dawn',5);startHarborMusic('dawn');gameText.textContent='Первый цветок раскрылся в саду. В нём смешались забота, любопытство и надежда — но сильнее всего сейчас звучит '+mood+'. Хранительница не назвала это итоговой оценкой. «Цветок не обязан цвести одинаково каждый день. Ты можешь вернуться и выбрать другой путь, когда захочешь». На карте рядом с гаванью и островом Тихий рассвет закрепился новый зелёный знак. За ним видны ещё не исследованные тропы: этот мир только начинает расти.';gameHint.textContent='Открыта первая глава второго мира. История сохранена на этом устройстве.';gameChoices.innerHTML='';gameChoices.append(makeHarborButton('🌿 Вернуться в Сад желаний',()=>{nextWorldProgress.episode=0;persistNextWorld();renderNextWorld()},'primary tiny'));gameChoices.append(makeHarborButton('🏮 Вернуться в Лунную гавань',showHarborHub,'soft tiny harbor-back'));scrollHarborToStory()}
 
 function renderUniverseMap(container,visitedPlaces,nextWorldUnlocked){
- const isLanding=container.id==='landingUniverseMap';
- const openFromMap=action=>{if(isLanding){moonGame.classList.add('show');action();$('gameClose').focus()}else action()};
- const wrap=document.createElement('section');wrap.className='universe-map-wrap';wrap.setAttribute('aria-label','Иллюстрированная карта трёх миров');
+ const isLanding=container.id==='landingUniverseMap';const openFromMap=action=>{if(isLanding){moonGame.classList.add('show');action();$('gameClose').focus()}else action()};
+ const wrap=document.createElement('section');wrap.className='universe-map-wrap';wrap.setAttribute('aria-label','Интерактивная карта миров');
  const viewport=document.createElement('div');viewport.className='universe-map-viewport';viewport.setAttribute('aria-label','Перемещай карту пальцем или мышью. Кнопками плюс и минус можно изменить масштаб.');
  const map=document.createElement('div');map.className='universe-map';
- const placePoints={square:[205,315],cottage:[390,150],garden:[475,450],teahouse:[155,490],library:[565,255],shore:[630,370],observatory:[430,565]};
- const characterPoints={miron:[165,285],elian:[250,305],iva:[190,365],ori:[270,390],eyra:[385,105],sava:[460,165],sana:[445,420],pun:[520,480],marta:[125,515],livia:[570,220],yan:[665,350],ren:[590,420],severin:[425,600]};
- const placeDone=id=>Number(harborVisits[id]||0)>0;
- const visited=harborPlaces.filter(p=>placeDone(p.id)).length;
- const placeChoices=id=>harborChoiceHistory.filter(x=>x.story==='place'&&x.place===id).length;
- const dawnDone=isDawnIslandComplete();
- const dawnChoices=harborChoiceHistory.filter(x=>x.story==='dawn'&&!x.mini).length;
- const gardenChoices=harborChoiceHistory.filter(x=>x.story==='nextworld').length;
- const gardenEpisode=Math.max(0,Math.min(nextWorldEpisodes.length,Number(nextWorldProgress.episode)||0));
- const traits=nextWorldProgress.values||{care:0,curiosity:0,hope:0};
- const traitKey=traits.care>=traits.curiosity&&traits.care>=traits.hope?'care':traits.curiosity>=traits.hope?'curiosity':'hope';
- const flowerColor={care:'#ffe3a2',curiosity:'#b8d8ff',hope:'#f6c0e8'}[traitKey];
- const relationshipLines=harborSocialPairs.map(pair=>{
-  const stats=harborSocialPairStats(pair.a,pair.b),a=characterPoints[pair.a],b=characterPoints[pair.b];
-  if(!a||!b||!stats.events.length)return'';
-  const color=stats.score>=2?'#ffe3a0':stats.score<=-2?'#eaa4c1':'#c6c5e8';
-  const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-((pair.a.charCodeAt(0)+pair.b.charCodeAt(0))%2?18:-18);
-  return '<path class="map-bond '+(stats.score>=2?'bond-warm':stats.score<=-2?'bond-tense':'bond-forming')+'" d="M'+a[0]+' '+a[1]+' Q'+mx+' '+my+' '+b[0]+' '+b[1]+'" stroke="'+color+'" data-score="'+stats.score+'"><title>'+harborCharacters.find(c=>c.id===pair.a).name+' — '+harborCharacters.find(c=>c.id===pair.b).name+': '+(stats.score>0?'+':'')+stats.score+'</title></path>'
- }).join('');
- const characterNodes=harborCharacters.map(c=>{
-  const point=characterPoints[c.id],r=harborRelationshipStats(c.id),seen=placeDone(c.place)||r.events.length>0;
-  const tone=r.score>=4?'#ffe5a7':r.score<=-4?'#e8a4c0':r.score>0?'#d9e8c2':r.score<0?'#d8b7c8':'#d7d4ee';
-  return '<g class="map-character '+(r.events.length?'has-story':'')+'" transform="translate('+point[0]+' '+point[1]+')" opacity="'+(seen?'.96':'.28')+'"><circle r="13" fill="#171a37" stroke="'+tone+'" stroke-width="'+(r.events.length?3:1.5)+'"/><circle r="8" fill="'+tone+'" opacity=".22"/><text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">'+c.name.slice(0,1)+'</text><title>'+c.name+' · '+c.role+' · доверие '+(r.score>0?'+':'')+r.score+'</title></g>'
- }).join('');
- const islandGlow=visited>=7?'1':'.45';
- const gardenOpacity=nextWorldUnlocked?'1':'.52';
- const secretBeacon=visited>=3?'<g class="secret-beacon"><path d="M675 475L675 430L691 430L691 475Z" fill="#8a7a9c" stroke="#f8d7ba" stroke-width="2"/><path d="M670 430L683 415L696 430Z" fill="#f3c9b0"/><path d="M683 420L625 392L683 438L740 392Z" fill="#ffe2ae" opacity=".17" class="beacon-ray"/><circle cx="683" cy="429" r="5" fill="#ffe4ae" class="art-twinkle"/><text x="683" y="492" text-anchor="middle" class="map-art-small">старый маяк</text></g>':'';
- const svg='<svg class="map-artwork" viewBox="0 0 1000 650" preserveAspectRatio="none" role="img" aria-label="Лунная гавань, остров Тихий рассвет и Сад желаний — карта, меняющаяся вместе с историей">'+
- '<defs>'+
- '<linearGradient id="spaceSea" x2="0" y2="1"><stop stop-color="#161a3c"/><stop offset=".55" stop-color="#222448"/><stop offset="1" stop-color="#18243d"/></linearGradient>'+
- '<linearGradient id="harborLand" x2=".8" y2="1"><stop stop-color="#b9c9b0"/><stop offset=".42" stop-color="#829e9b"/><stop offset="1" stop-color="#526f83"/></linearGradient>'+
- '<linearGradient id="dawnLand" x2=".8" y2="1"><stop stop-color="#f8dfc0"/><stop offset=".55" stop-color="#c9a9bd"/><stop offset="1" stop-color="#78849e"/></linearGradient>'+
- '<linearGradient id="gardenLand" x2=".8" y2="1"><stop stop-color="#e0eab9"/><stop offset=".55" stop-color="#a9cda6"/><stop offset="1" stop-color="#638f8b"/></linearGradient>'+
- '<radialGradient id="seaGlow"><stop stop-color="#b8a9e7" stop-opacity=".24"/><stop offset="1" stop-color="#b8a9e7" stop-opacity="0"/></radialGradient>'+
- '<filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
- '<filter id="smallGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
- '</defs>'+
- '<rect width="1000" height="650" fill="url(#spaceSea)"/><ellipse cx="350" cy="315" rx="390" ry="310" fill="url(#seaGlow)"/><ellipse cx="820" cy="180" rx="160" ry="130" fill="url(#seaGlow)"/><ellipse cx="830" cy="500" rx="180" ry="150" fill="url(#seaGlow)"/>'+
- '<g class="map-stars" fill="#fff5df">'+Array.from({length:74},(_,i)=>'<circle cx="'+((i*137+31)%990+5)+'" cy="'+((i*83+19)%630+8)+'" r="'+(i%9===0?2.2:i%3===0?1.4:.75)+'" opacity="'+(i%4===0?'.9':'.48')+'"/>').join('')+'</g>'+
- '<g class="map-nebula"><path d="M35 140Q150 20 290 120T520 110Q390 245 245 210T35 140Z" fill="#c6a9e8" opacity=".055"/><path d="M520 600Q680 430 850 570T990 470Q900 650 690 640Z" fill="#b5d7d2" opacity=".06"/></g>'+
- /* Main harbor: coastline, cliffs and inner walking paths. */+
- '<path d="M45 320Q54 220 145 155Q215 77 310 96Q385 40 477 103Q580 98 645 180Q705 245 682 350Q704 435 628 505Q565 585 455 590Q350 640 258 580Q145 595 92 500Q24 425 45 320Z" fill="#d5d0dc" opacity=".22" transform="translate(0 10)"/>'+
- '<path d="M42 310Q54 210 145 155Q215 77 310 96Q385 40 477 103Q580 98 645 180Q705 245 682 350Q704 435 628 505Q565 585 455 590Q350 640 258 580Q145 595 92 500Q24 425 42 310Z" fill="url(#harborLand)" stroke="#f0d9df" stroke-width="5"/>'+
- '<path d="M75 310Q90 220 165 175Q230 115 315 125Q390 75 470 130Q560 120 615 195Q665 255 650 350Q670 425 605 480Q540 555 450 555Q350 600 275 550Q165 560 120 480Q60 415 75 310Z" fill="none" stroke="#f8e6d0" stroke-opacity=".55" stroke-width="3" stroke-dasharray="4 10"/>'+
- '<g class="map-hills" fill="#557a78" opacity=".55"><path d="M95 260Q120 170 205 180Q265 155 290 235Q235 285 95 260Z"/><path d="M455 145Q535 130 590 215Q555 270 475 240Z"/><path d="M300 520Q370 450 440 515Q420 570 335 570Z"/></g>'+
- '<g class="map-paths" fill="none" stroke="#f4e3c9" stroke-linecap="round"><path d="M205 315Q270 255 390 150Q470 195 565 255Q600 305 630 370Q560 420 475 450Q335 500 155 490" stroke-width="9" opacity=".55"/><path d="M205 315Q260 365 155 490M205 315Q320 365 475 450M390 150Q410 300 475 450M565 255Q500 365 430 565M630 370Q560 460 430 565" stroke-width="4" stroke-dasharray="2 13" opacity=".8"/></g>'+
- '<g class="map-river"><path d="M520 115Q500 195 535 250T510 365Q490 430 535 515" fill="none" stroke="#b8d9e5" stroke-width="11" opacity=".42"/><path d="M520 115Q500 195 535 250T510 365Q490 430 535 515" fill="none" stroke="#eff4ee" stroke-width="2" stroke-dasharray="2 12" opacity=".7"/></g>'+
- /* Square of quiet lanterns: fountain, lantern poles and surrounding roofs. */+
- '<g class="map-building"><path d="M130 285L165 250L200 285V330H130Z" fill="#78617e" stroke="#f4d7cf" stroke-width="3"/><path d="M125 285L165 245L205 285" fill="none" stroke="#f5d9c8" stroke-width="5"/><rect x="150" y="300" width="13" height="20" fill="#ffe5ae"/><path d="M245 265L275 232L305 265V310H245Z" fill="#8a718d" stroke="#f4d7cf" stroke-width="3"/><path d="M240 265L275 228L310 265" fill="none" stroke="#f5d9c8" stroke-width="5"/><rect x="260" y="278" width="12" height="20" fill="#ffe5ae"/><ellipse cx="207" cy="340" rx="46" ry="23" fill="#587c8a" stroke="#e9e2d5" stroke-width="4"/><ellipse cx="207" cy="335" rx="28" ry="12" fill="#b7d9d9" opacity=".8"/><path d="M207 326Q194 306 207 296Q220 306 207 326Z" fill="#fff0ca" filter="url(#smallGlow)"/>'+
- '<g class="map-lanterns" opacity="'+(placeDone('square')?1:.52)+'"><path d="M115 340V285M300 340V300" stroke="#695a78" stroke-width="4"/><path d="M106 286H124L120 300H110Z M291 300H309L305 314H295Z" fill="#ffdda3" stroke="#fff1d2" stroke-width="2"/><circle cx="115" cy="293" r="17" fill="#ffe4a8" opacity=".24" filter="url(#softGlow)"/><circle cx="300" cy="307" r="17" fill="#ffe4a8" opacity=".24" filter="url(#softGlow)"/></g></g>'+
- /* Cloud cottage and moth glass workshop. */+
- '<g class="map-building"><path d="M330 150Q305 124 330 110Q350 90 370 112Q390 85 414 111Q445 105 452 132Q465 156 435 165H335Q315 165 330 150Z" fill="#e7e5ef" opacity=".85"/><path d="M350 145L395 108L442 145V181H350Z" fill="#866d91" stroke="#fff0df" stroke-width="3"/><path d="M340 145L395 100L452 145" fill="none" stroke="#fff0df" stroke-width="5" stroke-linecap="round"/><rect x="385" y="151" width="20" height="30" rx="5" fill="#ffdda7"/><circle cx="375" cy="145" r="7" fill="#ffe7bd"/><path d="M455 170L474 150L493 170V193H455Z" fill="#668a83" stroke="#e4f2dc" stroke-width="2"/><path d="M452 170L474 145L497 170" fill="none" stroke="#e4f2dc" stroke-width="3"/></g>'+
- /* Night garden with lantern flowers and firefly trail. */+
- '<g class="map-garden"><path d="M385 430Q415 395 465 408Q525 390 555 438Q530 485 480 490Q420 490 385 430Z" fill="#476f69" opacity=".65"/>'+Array.from({length:11},(_,i)=>{const x=390+(i*37)%155,y=405+(i*29)%80;return '<path d="M'+x+' '+(y+28)+'q-8 -25 2 -38" fill="none" stroke="#47795f" stroke-width="4"/><circle cx="'+x+'" cy="'+y+'" r="'+(5+i%3*2)+'" fill="'+(placeDone('garden')?'#ffe8b1':'#c9efbd')+'" stroke="#f5f0d8" stroke-width="1.5" opacity=".9"/>'}).join('')+'<path d="M405 470Q470 430 530 470" fill="none" stroke="#e3e3b8" stroke-width="3" stroke-dasharray="3 8"/></g>'+
- /* Teahouse and round window. */+
- '<g class="map-building"><path d="M90 480Q155 425 220 480V525H90Z" fill="#7c5e7c" stroke="#f0d5df" stroke-width="3"/><path d="M82 480L155 430L228 480" fill="none" stroke="#f4d9d9" stroke-width="6"/><circle cx="155" cy="480" r="25" fill="#34405c" stroke="#f4d9df" stroke-width="6"/><path d="M138 483Q155 455 172 483Q155 505 138 483Z" fill="#e4c4d5"/><path d="M155 520v25" stroke="#f0d5df" stroke-width="5"/><path d="M185 455q18 -17 25 0" fill="none" stroke="#ffe8d1" stroke-width="3" opacity=".7"/></g>'+
- /* Library of forgotten stories. */+
- '<g class="map-building"><path d="M520 250Q520 200 565 200Q610 200 610 250V300H520Z" fill="#51456a" stroke="#ead5e1" stroke-width="4"/><path d="M532 250Q532 215 565 215Q598 215 598 250V290H532Z" fill="#27304c" stroke="#d7bdd2" stroke-width="3"/><g stroke="#e5c4ba" stroke-width="4"><path d="M543 242v42M555 230v54M569 232v52M582 238v46"/></g><g fill="#e7c99e"><rect x="539" y="253" width="8" height="22"/><rect x="551" y="245" width="8" height="30"/><rect x="565" y="248" width="8" height="27"/><rect x="579" y="252" width="8" height="23"/></g></g>'+
- /* Glass-shell shore, pier and bridge. */+
- '<g class="map-shore"><path d="M600 345Q650 330 680 370Q660 420 610 420Q590 390 600 345Z" fill="#6d9aa2" stroke="#d5e6e5" stroke-width="3"/><path d="M625 380Q650 340 670 380Q650 420 625 380Z" fill="#e9d8df" stroke="#fff3e7" stroke-width="3"/><path d="M642 370Q650 380 652 392" stroke="#9e8ba6" stroke-width="3" fill="none"/><path d="M620 430L695 460M620 440L695 470" stroke="#9a7e83" stroke-width="7"/><path d="M630 420v35M680 435v35" stroke="#f0d9c8" stroke-width="4"/></g>'+
- /* Observatory dome and star telescope. */+
- '<g class="map-building"><path d="M365 565V535Q365 490 430 490Q495 490 495 535V565Z" fill="#596b86" stroke="#f1d8e6" stroke-width="4"/><path d="M385 535Q385 505 430 505Q475 505 475 535" fill="#a9b5ca" stroke="#f1d8e6" stroke-width="3"/><path d="M430 535L475 480" stroke="#f9e9d2" stroke-width="9" stroke-linecap="round"/><circle cx="475" cy="480" r="8" fill="#ffe5b1" filter="url(#smallGlow)"/><path d="M405 565v12M455 565v12" stroke="#ead5df" stroke-width="5"/></g>'+
- secretBeacon+
- /* Dawn island: lighthouse keeper, sunrise, dock and lantern workshop. */+
- '<path d="M730 185Q720 105 780 72Q830 35 895 85Q965 115 956 190Q962 255 890 285Q815 310 760 265Q710 235 730 185Z" fill="#c5b4c8" opacity=".2" transform="translate(0 8)"/><path d="M730 185Q720 105 780 72Q830 35 895 85Q965 115 956 190Q962 255 890 285Q815 310 760 265Q710 235 730 185Z" fill="url(#dawnLand)" stroke="#ffe9d6" stroke-width="4" opacity="'+islandGlow+'"/>'+
- '<g class="map-dawn-detail" opacity="'+(visited>=7?1:.42)+'"><circle cx="845" cy="150" r="52" fill="#ffe4b2" opacity=".25"/><circle cx="845" cy="150" r="29" fill="#ffe6b7" opacity=".75"/><path d="M755 235Q835 205 930 235" fill="none" stroke="#fff1dc" stroke-width="6" opacity=".65"/><path d="M775 220V160L795 135L815 160V220Z" fill="#9d7189" stroke="#fff0dc" stroke-width="3"/><path d="M770 160L795 140L820 160" fill="none" stroke="#fff0dc" stroke-width="4"/><rect x="789" y="180" width="13" height="25" fill="#ffe0a4"/><path d="M860 230V175L884 150L908 175V230Z" fill="#8b718b" stroke="#fff0dc" stroke-width="3"/><path d="M855 175L884 148L913 175" fill="none" stroke="#fff0dc" stroke-width="4"/><rect x="875" y="190" width="18" height="24" fill="#ffe0a4"/><path d="M805 250L875 265L925 250" fill="none" stroke="#8a6c85" stroke-width="7"/><path d="M790 260L790 285M815 260L815 285M840 265L840 290" stroke="#f5d8c8" stroke-width="4"/>'+
- '<g class="map-lighthouse" filter="url(#softGlow)"><path d="M910 170L925 170L932 235H903Z" fill="#f5e4d3" stroke="#876e8b" stroke-width="3"/><path d="M905 170L918 145L931 170Z" fill="#c28c9a"/><rect x="908" y="177" width="18" height="12" fill="#ffe7ad"/><path d="M918 175L850 115L935 160L990 115Z" fill="#fff1bf" opacity=".18"/></g></g>'+
- (dawnDone?'<g class="map-dawn-awake" filter="url(#softGlow)"><path d="M918 175L820 115L955 155L995 105Z" fill="#fff1c1" opacity=".2"/><circle cx="918" cy="176" r="9" fill="#fff0b5"/></g>':'<g class="map-locked-fog"><ellipse cx="845" cy="185" rx="110" ry="75" fill="#d9d9eb" opacity=".32"/><text x="845" y="195" text-anchor="middle" class="map-art-lock">туман хранит остров</text></g>')+
- /* Garden world: greenhouse, reflecting pond, bridge and the first flower. */+
- '<path d="M730 485Q740 405 810 395Q885 365 946 425Q990 475 960 555Q940 625 855 625Q770 635 730 565Q705 525 730 485Z" fill="#c6ddc1" opacity=".2" transform="translate(0 8)"/><path d="M730 485Q740 405 810 395Q885 365 946 425Q990 475 960 555Q940 625 855 625Q770 635 730 565Q705 525 730 485Z" fill="url(#gardenLand)" stroke="#e7f2d5" stroke-width="4" opacity="'+gardenOpacity+'"/>'+
- '<g class="map-garden-world" opacity="'+(nextWorldUnlocked?1:.3)+'"><path d="M760 480Q790 420 835 480V520H760Z" fill="#6f8f82" stroke="#f2e7d4" stroke-width="3"/><path d="M765 480Q790 430 830 480" fill="none" stroke="#e9f4df" stroke-width="4"/><path d="M855 470Q890 440 920 470Q945 500 915 520Q880 540 855 510Q840 490 855 470Z" fill="#6e9fa0" stroke="#e7f0dc" stroke-width="4"/><path d="M855 500Q900 485 930 505" fill="none" stroke="#d9eff0" stroke-width="3"/><path d="M820 530Q855 510 880 535" fill="none" stroke="#e8e4c8" stroke-width="6" stroke-linecap="round"/><path d="M820 530L815 550M840 525L838 545M860 525L863 545" stroke="#987d78" stroke-width="4"/><g class="map-first-flower" transform="translate(900 555)" filter="url(#softGlow)"><path d="M0 22V-2" stroke="#426d55" stroke-width="5"/><path d="M0 12Q-28 0 -18 -14Q-2 -18 0 0Q5 -25 22 -16Q30 2 0 12Z" fill="'+flowerColor+'" stroke="#fff0dc" stroke-width="2"/><circle cy="-3" r="5" fill="#fff2c9"/><path d="M0 20Q-18 10 -24 22Q-8 32 0 20Q12 10 23 23Q12 32 0 20Z" fill="#77aa79"/></g></g>'+
- (nextWorldUnlocked?'<g class="map-garden-awake" filter="url(#softGlow)"><circle cx="900" cy="552" r="24" fill="'+flowerColor+'" opacity=".17"/><path d="M900 540Q860 500 850 525M900 540Q930 495 945 520" fill="none" stroke="'+flowerColor+'" stroke-width="4" opacity=".8"/></g>':'<g class="map-locked-fog"><ellipse cx="850" cy="515" rx="115" ry="85" fill="#d9e5d7" opacity=".38"/><text x="850" y="520" text-anchor="middle" class="map-art-lock">семя ещё спит</text></g>')+
- /* Journey paths connect places and worlds; brightness grows with progress. */+
- '<path class="map-world-route" d="M640 360Q710 315 745 225M655 390Q735 420 755 485" fill="none" stroke="#ffe6c0" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round" opacity=".65"/>'+
- '<path class="map-world-route-glow" d="M640 360Q710 315 745 225M655 390Q735 420 755 485" fill="none" stroke="#f6d5f0" stroke-width="11" opacity="'+(visited>=7?'.35':'.08')+'" filter="url(#softGlow)"/>'+
- relationshipLines+characterNodes+
- '<g class="map-art-labels"><text x="345" y="65" text-anchor="middle" class="map-art-title">ЛУННАЯ ГАВАНЬ</text><text x="845" y="55" text-anchor="middle" class="map-art-title">ТИХИЙ РАССВЕТ</text><text x="850" y="385" text-anchor="middle" class="map-art-title">САД ЖЕЛАНИЙ</text><text x="345" y="625" text-anchor="middle" class="map-art-small">семь голосов · одна общая история</text></g>'+
- '<g class="map-state-lights" filter="url(#smallGlow)"><circle cx="205" cy="315" r="'+(placeDone('square')?9:4)+'" fill="#ffe4ae" opacity="'+(placeDone('square')?'.95':'.35')+'"/><circle cx="390" cy="150" r="'+(placeDone('cottage')?8:3)+'" fill="#ffe4ae" opacity="'+(placeDone('cottage')?'.95':'.3')+'"/><circle cx="475" cy="450" r="'+(placeDone('garden')?8:3)+'" fill="#d5f3c5" opacity="'+(placeDone('garden')?'.95':'.3')+'"/></g>'+
- '</svg>';
- map.innerHTML=svg;
+ map.innerHTML='<div class="map-island harbor" aria-hidden="true"></div><div class="map-island dawn" aria-hidden="true"></div><div class="map-island garden" aria-hidden="true"></div><span class="map-landmark" style="left:9%;top:17%">🌲</span><span class="map-landmark" style="left:29%;top:12%">🌳</span><span class="map-landmark" style="left:10%;top:61%">🌲</span><span class="map-landmark" style="left:54%;top:75%">🌲</span><span class="map-landmark" style="left:71%;top:12%">🌙</span><span class="map-landmark" style="left:75%;top:87%">🌸</span><span class="map-compass">✧ N</span><svg class="map-route" viewBox="0 0 1000 650" preserveAspectRatio="none" aria-hidden="true"><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none" stroke="#f8e6b6" stroke-width="9" stroke-linecap="round" stroke-dasharray="3 18" opacity=".85"/><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none" stroke="#47665b" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 13"/></svg>';
  const points=[['square',20,49],['cottage',39,23],['garden',49,69],['teahouse',16,75],['library',56,39],['shore',62,57],['observatory',43,87]];
- points.forEach(([id,x,y])=>{
-  const p=harborPlaces.find(v=>v.id===id);if(!p)return;
-  const b=document.createElement('button');b.type='button';b.className='map-stop'+(placeDone(id)?' visited':'');
-  b.style.left=x+'%';b.style.top=y+'%';
-  const episodes=placeChoices(id);
-  b.setAttribute('aria-label','Открыть локацию: '+p.name+(placeDone(id)?' · исследовано, выборов '+episodes:''));
-  b.innerHTML='<span class="map-pin">'+p.icon+'</span><small>'+({square:'Площадь фонарей',cottage:'Домик в облаках',garden:'Сад светлячков',teahouse:'Старая чайная',library:'Библиотека',shore:'Берег ракушек',observatory:'Обсерватория'}[id]||p.name)+'</small>';
-  if(placeDone(id)){const badge=document.createElement('em');badge.className='map-visit-count';badge.textContent=episodes?episodes+' ✦':'✓';badge.setAttribute('aria-label',episodes+' выборов');b.append(badge)}
-  b.onclick=()=>openFromMap(()=>openHarborPlace(id));map.append(b)
- });
- const addWorld=(id,x,y,icon,label,unlocked,action,lockedText,progress)=>{
-  const b=document.createElement('button');b.type='button';b.className='map-stop world'+(unlocked?'':' locked');
-  b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',unlocked?'Открыть мир: '+label+' · '+progress:label+' закрыт');
-  b.innerHTML='<span class="map-pin">'+icon+'</span><small>'+label+(unlocked?'':' · 🔒')+'</small><em class="map-world-progress">'+progress+'</em>';
-  b.onclick=()=>{if(unlocked)openFromMap(action);else if(isLanding){$('landingMapHint').textContent=lockedText}else gameHint.textContent=lockedText};map.append(b)
- };
- addWorld('dawn',82,27,'🌅','Остров Тихий рассвет',visited>=7,startHarborDawnIsland,'Остров Тихий рассвет откроется, когда будут исследованы все семь мест гавани.',dawnDone?'История завершена':visited>=7?'Можно исследовать':visited+'/7 мест');
- addWorld('garden-world',84,79,'🌿','Сад желаний',nextWorldUnlocked,startNextWorld,'Сад желаний откроется после завершения последней главы острова Тихий рассвет.',gardenEpisode+'/'+nextWorldEpisodes.length+' глав');
+ points.forEach(([id,x,y])=>{const p=harborPlaces.find(v=>v.id===id);if(!p)return;const b=document.createElement('button');b.type='button';b.className='map-stop'+(Number(harborVisits[id]||0)>0?' visited':'');b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label','Открыть локацию: '+p.name+(Number(harborVisits[id]||0)>0?' · исследовано':''));b.innerHTML='<span class="map-pin">'+p.icon+'</span><small>'+({square:'Площадь фонарей',cottage:'Домик в облаках',garden:'Сад светлячков',teahouse:'Старая чайная',library:'Библиотека',shore:'Берег ракушек',observatory:'Обсерватория'}[id]||p.name)+'</small>';b.onclick=()=>openFromMap(()=>openHarborPlace(id));map.append(b)});
+ const addWorld=(id,x,y,icon,label,unlocked,action,lockedText)=>{const b=document.createElement('button');b.type='button';b.className='map-stop world'+(unlocked?'':' locked');b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',unlocked?'Открыть мир: '+label:label+' закрыт');b.innerHTML='<span class="map-pin">'+icon+'</span><small>'+label+(unlocked?'':' · 🔒')+'</small>';b.onclick=()=>{if(unlocked)openFromMap(action);else if(isLanding){$('landingMapHint').textContent=lockedText}else gameHint.textContent=lockedText};map.append(b)};
+ addWorld('dawn',82,20,'🌅','Остров Тихий рассвет',visitedPlaces>=7,startHarborDawnIsland,'Остров Тихий рассвет откроется, когда будут исследованы все семь мест гавани.');
+ addWorld('garden-world',84,76,'🌿','Сад желаний',nextWorldUnlocked,startNextWorld,'Сад желаний откроется после завершения последней главы острова Тихий рассвет.');
  viewport.append(map);
- let scale=1,tx=0,ty=0,drag=null;
+ let scale=1,tx=0,ty=0,drag=null,moved=false;
  try{const saved=JSON.parse(localStorage.getItem('toraUniverseMapView')||'null');if(saved&&Number.isFinite(saved.scale)){scale=Math.max(.85,Math.min(1.8,saved.scale));tx=Number(saved.tx)||0;ty=Number(saved.ty)||0}}catch(e){}
  const apply=()=>{map.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';try{localStorage.setItem('toraUniverseMapView',JSON.stringify({scale,tx,ty}))}catch(e){}};
  apply();
- viewport.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,tx,ty,id:e.pointerId};viewport.classList.add('dragging');viewport.setPointerCapture(e.pointerId)});
- viewport.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;tx=drag.tx+(e.clientX-drag.x);ty=drag.ty+(e.clientY-drag.y);apply()});
- const endDrag=e=>{if(drag&&drag.id===e.pointerId){drag=null;viewport.classList.remove('dragging')}};
- viewport.addEventListener('pointerup',endDrag);viewport.addEventListener('pointercancel',endDrag);
+ viewport.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,tx,ty,id:e.pointerId};moved=false;viewport.setPointerCapture(e.pointerId)});
+ viewport.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;tx=drag.tx+dx;ty=drag.ty+dy;apply()});
+ const endDrag=e=>{if(drag&&drag.id===e.pointerId){drag=null}};viewport.addEventListener('pointerup',endDrag);viewport.addEventListener('pointercancel',endDrag);
  const controls=document.createElement('div');controls.className='map-controls';
  const zoomIn=document.createElement('button');zoomIn.type='button';zoomIn.textContent='+';zoomIn.setAttribute('aria-label','Приблизить карту');zoomIn.onclick=()=>{scale=Math.min(1.8,scale+.15);apply()};
  const zoomOut=document.createElement('button');zoomOut.type='button';zoomOut.textContent='−';zoomOut.setAttribute('aria-label','Отдалить карту');zoomOut.onclick=()=>{scale=Math.max(.85,scale-.15);apply()};
  const reset=document.createElement('button');reset.type='button';reset.textContent='↺';reset.setAttribute('aria-label','Вернуть исходный вид карты');reset.onclick=()=>{scale=1;tx=0;ty=0;apply()};
  controls.append(zoomOut,zoomIn,reset);viewport.append(controls);wrap.append(viewport);
- const caption=document.createElement('div');caption.className='map-caption';
- const title=document.createElement('strong');title.textContent='Вселенная Влады · '+visited+'/7 мест гавани';
- const detail=document.createElement('span');
- const last=harborChoiceHistory[harborChoiceHistory.length-1];
- const prologueCount=harborChoiceHistory.filter(x=>x.story==='prologue').length;
- const status=nextWorldUnlocked?'Три мира связаны твоими решениями':visited>=7?'Остров Тихий рассвет открылся':visited>=3?'У старого маяка появился огонь':prologueCount?'Большая история уже оставила следы':'Каждая прогулка зажигает новый огонёк';
- detail.textContent=last?'Последний след: '+last.title:status;
- caption.append(title,detail);wrap.append(caption);
- const legend=document.createElement('div');legend.className='map-legend';
- legend.innerHTML='<span>✦ исследованные места</span><span>линии жителей меняются от решений</span><span>туман скрывает ещё закрытые миры</span>';
- wrap.append(legend);container.append(wrap)
+ const caption=document.createElement('div');caption.className='map-caption';caption.innerHTML='<strong>Вселенная Влады</strong><span>✦ Исследуй дороги и открывай миры</span>';wrap.append(caption);
+ const legend=document.createElement('div');legend.className='map-legend';legend.innerHTML='<span>🟡 Исследованное место</span><span>🔒 Пока закрыто</span><span>✧ Новый путь впереди</span>';wrap.append(legend);container.append(wrap)
 }
-
 function showHarborHub(){harborPendingContinuation=null;persistHarborContinuation();harborCurrent=null;harborStory=null;gameProgress.textContent='Лунная гавань · твой мир';gameTitle.textContent='Куда сегодня отправимся?';gameArt.className='game-art scene-arrival';gameArt.innerHTML=harborArt('square',0);startHarborMusic('square');const visitedPlaces=Object.values(harborVisits).filter(n=>n>0).length;gameText.textContent='С возвращением на площадь тихих фонарей! Здесь никто не смотрит на часы и не торопит тебя. Можно продолжить большую сказку, заглянуть в любимое место или просто посидеть у фонтана, слушая вечерний город.'+'\n\n'+(visitedPlaces>=7?'Семь дорог уже знакомы тебе. На карте появился остров Тихий рассвет — место, которое выросло из историй всех жителей.':visitedPlaces>=3?'На карте всё яснее проступает общий рисунок. Ещё '+(7-visitedPlaces)+' '+(7-visitedPlaces===1?'место':'места')+' ждут знакомства, и тогда откроется дорога на остров Тихий рассвет.':'Каждая прогулка оставляет на карте тёплый огонёк. Познакомься с разными уголками гавани — однажды их истории соединятся.');gameHint.textContent='Исследовано мест: '+visitedPlaces+' из 7 · '+(visitedPlaces>=7?'Остров Тихий рассвет открыт ✨':'Путешествуй в своём темпе · новые места ждут');gameArt.classList.toggle('harbor-awake',visitedPlaces>=3);gameChoices.innerHTML='';gameChoices.append(makeHarborButton('💌 Начать большую сказку',()=>startHarborPrologue(),'primary tiny'));if(harborSavedProgress&&harborSavedProgress.title)gameChoices.append(makeHarborButton('✨ Продолжить: '+storyForVlada(harborSavedProgress.title),resumeHarborProgress,'soft tiny harbor-back'));renderUniverseMap(gameChoices,visitedPlaces,isDawnIslandComplete());renderHarborCharacterBlock(gameChoices);renderHarborBondStories(gameChoices);gameChoices.append(makeHarborButton(harborWalletText(),()=>{gameHint.textContent='Звёзды появляются за добрые решения и маленькие хорошие поступки в историях. Возвращение на ход назад стоит '+HARBOR_REWIND_COST+' ⭐, а новое начало большой сказки — '+HARBOR_RESTART_COST+' ⭐.'},'soft tiny harbor-back'));gameChoices.append(makeHarborButton('📚 Открыть книгу тихих воспоминаний · '+harborMemories.length,renderHarborJournal,'soft tiny harbor-back'));if(Object.values(harborVisits).filter(n=>n>0).length>=3)gameChoices.append(makeHarborButton('🔦 Тайная комната старого маяка',startHarborSecret,'primary tiny'));if(Object.values(harborVisits).filter(n=>n>0).length>=7)gameChoices.append(makeHarborButton('🌅 Остров Тихий рассвет · большая история',startHarborDawnIsland,'primary tiny'));const nextWorldUnlocked=isDawnIslandComplete();const nextWorldButton=makeHarborButton(nextWorldUnlocked?'🌿 Следующий мир: Сад желаний':'🔒 Следующий мир: Сад желаний · сначала остров Тихий рассвет',nextWorldUnlocked?startNextWorld:()=>{gameHint.textContent='Сад желаний откроется после последней главы острова Тихий рассвет. Ничего не нужно проходить на скорость.'},nextWorldUnlocked?'primary tiny':'soft tiny harbor-back');nextWorldButton.disabled=!nextWorldUnlocked;nextWorldButton.style.opacity=nextWorldUnlocked?'1':'.58';gameChoices.append(nextWorldButton);if(nextWorldProgress.episode>0&&nextWorldProgress.episode<nextWorldEpisodes.length&&nextWorldUnlocked)gameChoices.append(makeHarborButton('✨ Продолжить Сад желаний · глава '+(nextWorldProgress.episode+1),renderNextWorld,'soft tiny harbor-back'));gameChoices.append(makeHarborButton('📖 Продолжить сказку о маяке',startMoonTale,'soft tiny harbor-back'));scrollHarborToStory()}
 function startHarborPrologue(){harborPendingContinuation=null;persistHarborContinuation();harborStory='prologue';harborEpisode=0;renderHarborEpisode()}
 function openHarborPlace(id){const p=harborPlaces.find(x=>x.id===id);if(!p)return;harborPendingContinuation=null;persistHarborContinuation();harborCurrent=id;harborStory='place';harborEpisode=0;saveHarborVisit(id);renderHarborEpisode()}
