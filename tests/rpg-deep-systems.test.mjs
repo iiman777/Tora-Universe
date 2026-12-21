@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const game = await readFile(new URL('../preview/rpg-game.js', import.meta.url), 'utf8');
 const campaign = await readFile(new URL('../docs/MAIN-STORY-CAMPAIGN.md', import.meta.url), 'utf8');
+const review = await readFile(new URL('../docs/CAMPAIGN-DESIGN-REVIEW.md', import.meta.url), 'utf8');
 
 test('RPG script parses after companion-system changes', () => {
   assert.doesNotThrow(() => new Function(game));
@@ -54,4 +55,28 @@ test('shoreline chapter offers three distinct persistent choices and gates the n
   assert.match(game, /function resolveShoreRelationship\(id,answer\)/);
   assert.match(game, /completeRelationshipRepair\(id\)/);
   assert.match(game, /shore\?startShoreBattle:startBattle/);
+});
+
+
+test('Shore choices describe actions without labeling risk, safety, or rescue outcomes', () => {
+  assert.match(game, /Поднять маяк до предела/);
+  assert.match(game, /Погасить огни и остаться у обломков/);
+  assert.match(game, /Разобрать обшивку там, откуда доносится стук/);
+  assert.doesNotMatch(game, /Открытый сигнал — рискнуть ради дальнего ответа/);
+  assert.doesNotMatch(game, /Тихий маяк — действовать осторожно/);
+  assert.match(game, /Сигнал дрожит\. В нём есть пауза/);
+});
+
+test('Severin passive waits for the first strong attack, not only turn one', () => {
+  assert.match(game, /id==='severin'&&b\?\.intent==='surge'&&!b\.severinForecastUsed/);
+  assert.doesNotMatch(game, /id==='severin'&&b\?\.turn===1/);
+});
+
+test('campaign review defines 18 chapters, optional star gates, opaque choices and local expertise', () => {
+  assert.match(review, /18 сюжетных глав/);
+  assert.match(review, /Ворота Отголосков — 18 ⭐/);
+  assert.match(review, /Приливные ворота — 32 ⭐/);
+  assert.match(review, /Астральные ворота — 48 ⭐/);
+  assert.match(review, /Никакого всезнающего системного текста/);
+  assert.match(review, /личную линию/);
 });
