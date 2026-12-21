@@ -73,7 +73,7 @@ test('teahouse chapter advances the story without revealing the central twist ea
   assert.match(source, /function openTeaLetter\(\)/);
   assert.match(source, /state\.quest\.teaLetterFound=true/);
   assert.match(source, /Глава IV · Архив невозможных воспоминаний/);
-  assert.match(source, /Полное объяснение происхождения Торы пока скрыто/);
+  assert.match(source, /Это ещё не ответ — только след/);
 });
 
 test('chapter IV connects the archive riddle, guardian encounter and log to the next location', () => {
