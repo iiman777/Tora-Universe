@@ -806,3 +806,14 @@
 - Preserved map locations, world unlocks, story state, and desktop styling.
 - Commit: `97686bf6090d088ab0970485f537bd167a6319d8`.
 - Validation: both inline JavaScript blocks parsed successfully with the V8 syntax check. This is not a real iPhone/Android performance test; user confirmation on devices is still required.
+
+
+## AI integration investigation and deployment repair — 2026-12-21
+- Confirmed frontend chat code exists and meta endpoint points to `https://tora-universe-ai.dvorcoveduard8.workers.dev/`.
+- Confirmed `worker/wrangler.toml` declares Workers AI binding `AI`; Worker source calls `@cf/zai-org/glm-4.7-flash` and includes origin checks, input bounds and best-effort per-IP throttling.
+- Inspected historical Cloudflare deployment run `50692373857`: deploy failed with Cloudflare API `Authentication error [code: 10000]` against existing Worker `tora-universe-ai`. GitHub Actions has the two secret names, but the token permissions/scope are insufficient; live AI is not yet deployed.
+- Added public GET `/health` diagnostic response reporting Worker status, model and whether `env.AI.run` binding is present. No credentials or conversation data are exposed.
+- Updated Workers AI generation parameter to `max_completion_tokens` and pinned Wrangler `4.176.0` in deploy workflow.
+- Model remains `@cf/zai-org/glm-4.7-flash`; Cloudflare documents it as available on Workers Free. Free allocation is 10,000 Neurons/day; usage beyond that is billed on Workers Paid. Do not promise unlimited free usage.
+- Next blocker/action: replace GitHub secret `CLOUDFLARE_API_TOKEN` with a token scoped to Workers Editor for existing Worker `tora-universe-ai` (or Workers product scope), with Account Settings Read if required by Wrangler. Never paste token into chat. Then re-run Deploy Tora AI Worker and verify `/health` plus an actual chat response.
+- Changes committed to `feature/tora-universe-night-one`; `main` untouched.
