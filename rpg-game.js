@@ -41,7 +41,7 @@ function announce(s){const n=document.querySelector('#tora-rpg-status');if(n)n.t
 const root=$('div');root.id='tora-rpg-root';root.innerHTML='<header class="rpg-top"><div><div class="rpg-brand">✦ Tora-Universe · RPG</div><small id="tora-rpg-status" class="rpg-muted">Путешествие Влады</small></div><button class="rpg-close" type="button" aria-label="Закрыть игру">✕</button></header><main class="rpg-main"><nav class="rpg-tabs" aria-label="Разделы игры"></nav><section class="rpg-panel" aria-live="polite"></section></main>';
 document.body.append(root);
 const tabs=[['map','🗺️ Карта'],['hero','🌙 Герой'],['people','♡ Персонажи'],['inventory','🎒 Инвентарь'],['battle','⚔️ Испытание'],['shop','🛍️ Магазин'],['journal','📜 Задания']];
-let current='battle';
+let current='map';
 const nav=root.querySelector('.rpg-tabs'),panel=root.querySelector('.rpg-panel');
 function button(label,fn,primary=false,disabled=false){const b=$('button','rpg-action'+(primary?' primary':''),label);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b}
 function title(h,p){panel.replaceChildren();panel.append($('h2','',h));if(p)panel.append($('p','rpg-muted',p))}
