@@ -36,7 +36,7 @@ test('garden puzzle and two-phase boss are connected to progression', () => {
 test('defeat state exposes a retry path and restores combat resources', () => {
   assert.match(source, /b\.result='defeat'/);
   assert.match(source, /state\.player\.energy=state\.player\.maxEnergy/);
-  assert.match(source, /button\('Попробовать снова',garden\?startGardenBattle:startBattle,true\)/);
+  assert.match(source, /button\('Попробовать снова',garden\?startGardenBattle:archive\?startArchiveBattle:startBattle,true\)/);
 });
 
 test('story journal and map reflect chapter progress', () => {
@@ -74,4 +74,17 @@ test('teahouse chapter advances the story without revealing the central twist ea
   assert.match(source, /state\.quest\.teaLetterFound=true/);
   assert.match(source, /Глава IV · Архив невозможных воспоминаний/);
   assert.match(source, /Полное объяснение происхождения Торы пока скрыто/);
+});
+
+test('chapter IV connects the archive riddle, guardian encounter and log to the next location', () => {
+  assert.match(source, /function solveArchiveRiddle\(answer\)/);
+  assert.match(source, /\['low','high','high','low'\]/);
+  assert.match(source, /function startArchiveBattle\(\)/);
+  assert.match(source, /kind:'archive'/);
+  assert.match(source, /state\.quest\.archiveGuardianResolved=true/);
+  assert.match(source, /function openArchiveLog\(\)/);
+  assert.match(source, /state\.quest\.archiveLogFound=true/);
+  assert.match(source, /'shore'\]\)/);
+  assert.match(source, /id:'elian',place:'library'/);
+  assert.match(source, /archive\?startArchiveBattle/);
 });
