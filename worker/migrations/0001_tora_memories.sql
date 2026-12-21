@@ -1,7 +1,7 @@
 -- Tora persistent memory. Profiles are application-level partitions, not authentication.
 CREATE TABLE IF NOT EXISTS tora_memories (
   id TEXT PRIMARY KEY,
-  profile TEXT NOT NULL CHECK (profile IN ('vlada', 'dima')),
+  profile TEXT NOT NULL CHECK (profile IN ('vlada', 'dima', 'shared')),
   text TEXT NOT NULL,
   source TEXT NOT NULL DEFAULT 'explicit',
   created_at INTEGER NOT NULL,
