@@ -819,3 +819,5 @@
 - Changes committed to `feature/tora-universe-night-one`; `main` untouched.
 
 - Follow-up CI diagnosis: Wrangler 4.176.0 did not receive `CLOUDFLARE_ACCOUNT_ID` in the action environment; pinned the known non-secret account ID `0365c74e09a22ac19a034ee14ed4192b` directly in `worker/wrangler.toml` and removed the redundant accountId secret input. Only `CLOUDFLARE_API_TOKEN` remains required as a GitHub secret. The next deploy run will isolate whether the token's Workers Editor scope is sufficient.
+
+- Exact result from Wrangler 4.176.0 deployment run `50827934929`: Cloudflare recognizes a User API Token associated with the account email, but warns that configured account ID `0365c74e09a22ac19a034ee14ed4192b` does not match any authenticated account; deployment then fails with API authentication error 10000. Root blocker is the token's account access/scope (or account membership), not frontend code or model ID. New token must explicitly have Workers Editor for this account/Worker; replace GitHub secret `CLOUDFLARE_API_TOKEN` after creation.
