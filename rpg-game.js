@@ -230,7 +230,7 @@ function renderBattle(){
  arena.append(hero,enemy);panel.append(arena);
  if(b.over){
   panel.append($('div','rpg-empty',b.result==='defeat'?'Влада отступила. Тора, Сана и Пунь укрыли семя и помогли восстановить силы. Прогресс загадки сохранён.':'Испытание завершено. Награда добавлена в летопись.'));
-  if(b.result==='defeat')panel.append(button('Попробовать снова',garden?startGardenBattle:startBattle,true));
+  if(b.result==='defeat')panel.append(button('Попробовать снова',garden?startGardenBattle:archive?startArchiveBattle:startBattle,true));
   panel.append(button('Вернуться на карту',()=>open('map')));return;
  }
  const actions=$('div','');
