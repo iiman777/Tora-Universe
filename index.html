@@ -190,15 +190,126 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
  .section,.harbor-character-section,.harbor-character-card,.tora-chat{backdrop-filter:none!important}
  .hero h1{ text-shadow:0 0 18px #d6a5ff50}
 }
+
+/* HOME WORLD ART DIRECTION — unified storybook universe */
+:root{--ink:#f8f2ff;--muted:#c9c4e3;--pink:#ffc2e4;--lilac:#c9b8ff;--gold:#f4d8a4;--line:#d9c8ff30;--panel:rgba(17,22,52,.72)}
+html{scroll-padding-top:92px}
+body{background:
+ radial-gradient(ellipse at 50% -12%,#7660a966 0,transparent 42%),
+ radial-gradient(ellipse at 8% 30%,#bb83cf20 0,transparent 32%),
+ radial-gradient(ellipse at 92% 64%,#6a9bd21c 0,transparent 36%),
+ linear-gradient(160deg,#080d25 0%,#171632 44%,#0a142d 100%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#fff 1px,transparent 1.4px),radial-gradient(#d9c7ff 1px,transparent 1.5px);background-size:83px 83px,137px 137px;background-position:11px 9px,52px 41px;mask-image:linear-gradient(to bottom,#000,transparent 92%)}
+.glow{width:62vw;height:62vw;top:15%;left:18%;background:#a78bfa;opacity:.09;filter:blur(100px)}
+main{max-width:1180px;padding:24px clamp(14px,3vw,34px) 86px}
+.top{position:sticky;top:10px;z-index:6;display:flex;gap:18px;align-items:center;padding:11px 14px;margin:0 auto 18px;border:1px solid #e6d7ff32;border-radius:20px;background:linear-gradient(110deg,#0d142de8,#292044e8 52%,#111a35e8);box-shadow:0 12px 40px #03081777,inset 0 1px #fff2;backdrop-filter:blur(20px);letter-spacing:normal;text-transform:none}
+.site-brand{display:inline-flex;align-items:center;gap:8px;color:#ffe0ef;text-decoration:none;font:400 1.05rem Georgia,serif;white-space:nowrap;text-shadow:0 0 18px #e6bfff66}
+.site-brand:first-letter{color:#f5d5a5}
+.site-nav{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,28px);flex:1}
+.site-nav a{color:#d8d1ed;text-decoration:none;font-size:.86rem;transition:color .18s,text-shadow .18s}
+.site-nav a:hover,.site-nav a:focus-visible{color:#ffe0ef;text-shadow:0 0 14px #efb8ff}
+.site-tools{display:flex;align-items:center;gap:8px}
+.top .pill{border:1px solid #e4d4ff38;background:linear-gradient(145deg,#ffffff12,#ffffff06);color:#f5eaff;padding:8px 12px;font-size:.78rem;letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(480px,68vh,690px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:clamp(44px,8vw,100px) clamp(24px,7vw,88px);margin:18px 0 34px;border:1px solid #e4d1ff55;border-radius:36px;background:
+ radial-gradient(ellipse at 76% 34%,#b49bdf38 0,transparent 24%),
+ radial-gradient(ellipse at 80% 75%,#7eb8d52c 0,transparent 33%),
+ linear-gradient(110deg,#111a37f5 0%,#252044df 58%,#34274cbb 100%);
+ box-shadow:0 32px 90px #02081799,inset 0 1px #fff3}
+.hero:before{content:"";position:absolute;z-index:-1;width:clamp(220px,34vw,440px);aspect-ratio:1;right:clamp(-40px,7vw,100px);top:50%;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff5df 0 2%,#f4dfd5 3% 7%,#c9b8d7 8% 22%,#827ba9 43%,#4a527d 60%,#222d52 68%,transparent 70%);box-shadow:0 0 0 1px #fff2,0 0 42px #d8c1ff44,0 0 130px #b19bff33;opacity:.86}
+.hero:after{content:"";position:absolute;z-index:-1;right:0;bottom:-20%;width:70%;height:65%;background:radial-gradient(ellipse,#d8b8ff26,transparent 66%);filter:blur(24px)}
+.hero .eyebrow{font-size:.72rem;color:#f2c8e6;letter-spacing:.24em}
+.hero h1{max-width:700px;font-size:clamp(3.2rem,8vw,6.6rem);letter-spacing:-.045em;line-height:.98;margin:22px 0;text-shadow:0 8px 44px #050719,0 0 36px #d8b4ff66}
+.hero p{max-width:540px;margin:0 0 30px;color:#e0d9f1;font-size:clamp(1rem,1.5vw,1.12rem);line-height:1.85}
+.hero .primary{padding:15px 25px;background:linear-gradient(110deg,#ffd3e8,#d2baff 58%,#a7d8ed);box-shadow:0 10px 32px #c59df955,0 0 0 5px #ead6ff12;color:#241934}
+.section{position:relative;isolation:isolate;overflow:hidden;margin:26px 0;padding:clamp(22px,3.8vw,42px);border:1px solid #d9caff35;border-radius:28px;background:linear-gradient(145deg,#171b39df,#17172fe8 56%,#101b34e8);backdrop-filter:blur(18px);box-shadow:0 20px 58px #02081766,inset 0 1px #fff2}
+.section:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 100% 0,#c6a1ff12,transparent 34%),radial-gradient(ellipse at 0 100%,#7bd4e610,transparent 35%)}
+.section h2{color:#ffe2f0;font-size:clamp(1.7rem,3.8vw,2.45rem);letter-spacing:-.02em;text-shadow:0 0 24px #d8a9ff30}
+.section .sub{max-width:760px;color:#c9c5e1;font-size:.98rem;line-height:1.75}
+#tora{border-color:#e4caff55;background:radial-gradient(ellipse at 16% 40%,#bd9bd51b,transparent 42%),linear-gradient(145deg,#1d1b3deF,#111a34f2)}
+.pet-area{grid-template-columns:minmax(180px,270px) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.cat-wrap{min-height:250px;border:1px solid #e7d6ff24;border-radius:26px;background:radial-gradient(ellipse at 50% 62%,#d4b5ff22,transparent 63%),linear-gradient(145deg,#ffffff0b,#ffffff02)}
+.cat{width:clamp(145px,18vw,205px);filter:drop-shadow(0 14px 28px #d4a9ff70)}
+.speech{border:1px solid #e4d2ff3d;border-radius:20px;background:linear-gradient(145deg,#282449e8,#171a36e8);box-shadow:inset 0 1px #fff2,0 12px 28px #05071644;color:#eee8fa}
+.speech strong{color:#ffd2e8}
+.actions{gap:10px}
+.soft{background:linear-gradient(145deg,#ffffff16,#ffffff09);border:1px solid #e5d6ff3d;color:#f8efff}
+.primary,.soft{min-height:42px}
+.tora-chat{border:1px solid #d9caff45;border-radius:24px;background:linear-gradient(145deg,#151b39f2,#1e1938f2);box-shadow:0 18px 42px #03081766}
+.tora-chat-log{scrollbar-color:#77649d transparent}
+.tora-message.pet{background:linear-gradient(120deg,#ffffff12,#c7a6ff0b);border-color:#e5d5ff28}
+.tora-message.guest{background:linear-gradient(120deg,#a77bdc44,#d38bbd33);border-color:#e6c6ff55}
+.tora-chat-compose textarea{border-color:#e4d4ff44;background:#0b1129;min-height:54px}
+.tora-chat-compose textarea:focus{outline:2px solid #c9b5ff;outline-offset:2px}
+.tora-memory-panel{border-color:#e3d3ff40;background:#0d142be8}
+.universe-section{padding:clamp(18px,3vw,32px);background:linear-gradient(145deg,#151b39f2,#171632f2 54%,#101b34f2)}
+.universe-heading{text-align:center;padding:8px 10px 14px}
+.universe-heading .eyebrow{color:#e9c2e9}
+.universe-heading .sub{margin-left:auto;margin-right:auto}
+#landingUniverseMap{border-radius:24px}
+.universe-footnote{color:#c8c2e0;line-height:1.65;text-align:center;padding:0 12px}
+#first-meeting .speech{padding:clamp(22px,4vw,38px);font:1.04rem/1.95 Georgia,serif;color:#e9e1f4}
+#first-meeting .speech strong{font-size:1.2rem;color:#ffe0ef;text-shadow:0 0 18px #eab9ff55}
+#quiz .speech{border-color:#e8c9ff55;background:radial-gradient(ellipse at 50% 0,#c18ce52a,transparent 70%),linear-gradient(145deg,#292148,#151b37);padding:24px}
+footer{margin-top:42px;padding:30px 12px 8px;border-top:1px solid #e3d2ff24;color:#c6b8dd;font:italic 1rem Georgia,serif;letter-spacing:.03em}
+button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3px}
+@media(max-width:720px){
+ main{padding:12px 12px 60px}
+ .top{top:6px;gap:8px;padding:9px 10px;border-radius:16px;flex-wrap:wrap}
+ .site-brand{font-size:.95rem;flex:1}
+ .site-nav{order:3;flex-basis:100%;justify-content:space-around;border-top:1px solid #ffffff17;padding-top:8px}
+ .site-nav a{font-size:.78rem}
+ .site-tools{gap:5px}
+ .top .pill{padding:7px 9px;font-size:.72rem}
+ .hero{min-height:560px;align-items:flex-start;justify-content:flex-end;padding:34px 23px 42px;border-radius:26px;background:linear-gradient(180deg,#10162b50 0%,#10162bdc 54%,#171733f5 100%),radial-gradient(ellipse at 76% 24%,#b49bdf42,transparent 38%),linear-gradient(135deg,#141b39,#33264b)}
+ .hero:before{width:min(72vw,330px);right:50%;top:26%;transform:translate(50%,-20%)}
+ .hero:after{width:100%;height:50%;bottom:-10%}
+ .hero h1{font-size:clamp(3.15rem,14vw,5rem);margin:15px 0}
+ .hero p{font-size:.96rem;line-height:1.7}
+ .section{margin:18px 0;padding:21px 17px;border-radius:22px}
+ .pet-area{grid-template-columns:1fr;gap:15px}
+ .cat-wrap{min-height:185px}
+ .cat{width:150px}
+ .speech{padding:15px}
+ .tora-chat{padding:13px}
+ .tora-chat-head{align-items:flex-start;flex-wrap:wrap}
+ .tora-chat-compose{grid-template-columns:1fr}
+ .tora-chat-compose button{justify-self:end}
+}
+@media(max-width:380px){.site-brand span{font-size:.84rem}.top .pill{font-size:.68rem}.hero{min-height:525px}}
+@media(prefers-reduced-motion:reduce){.hero:before{animation:none!important}}
+
 </style>
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';const resetLanding=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)};resetLanding();window.addEventListener('pageshow',()=>{resetLanding();requestAnimationFrame(()=>requestAnimationFrame(resetLanding))});window.addEventListener('load',resetLanding);</script>
-</head>
+<link rel="stylesheet" href="rpg-game.css?v=1">
+<style>
+/* World art direction v1: richer moonlit landscape */
+.universe-map-wrap{border-color:#bca9f0aa;background:#090e27;box-shadow:0 28px 80px #050716c9,0 0 42px #8c6bdb20}
+.universe-map-viewport{height:clamp(390px,66vw,620px);min-height:390px;background:radial-gradient(ellipse at 52% 48%,#6a5a91 0,#35416f 29%,#19264d 61%,#080f28 100%)}
+.universe-map{background:radial-gradient(ellipse at 48% 42%,#54618a 0,#283b67 42%,#0a1634 100%);background-image:radial-gradient(ellipse at 48% 42%,#6a6797aa 0,transparent 55%),radial-gradient(ellipse at 15% 78%,#e0a6d422 0,transparent 28%),radial-gradient(ellipse at 84% 20%,#f3d9b722 0,transparent 24%),radial-gradient(#fff 1px,transparent 1.6px);background-size:auto,auto,auto,47px 47px}
+.map-island{border:1px solid #f8e7ffb8;box-shadow:inset 0 9px 22px #fff5,inset 0 -24px 35px #06152fbb,0 22px 35px #030817dd,0 0 22px #bda8ff22}
+.map-island:before{inset:4%;background:radial-gradient(ellipse at 25% 24%,#f9d5b9aa 0 5%,transparent 18%),radial-gradient(ellipse at 76% 65%,#a7f1df66 0 7%,transparent 23%),radial-gradient(ellipse at 48% 52%,#f1b6e833 0 13%,transparent 34%),linear-gradient(135deg,#d9c6f044,#0a1c3922);box-shadow:inset 0 0 0 1px #fff4}
+.map-island:after{left:6%;right:6%;bottom:-5%;height:25%;background:linear-gradient(180deg,#9aa6d2,#49577f 52%,#142747);box-shadow:0 -7px 22px #d9c6ff66}
+.map-island.harbor{background:linear-gradient(145deg,#c1a8b7 0%,#8193b3 18%,#496b8c 56%,#263d64 100%)}
+.map-island.dawn{background:linear-gradient(145deg,#f1d7bc,#a4abc0 48%,#536b8e)}
+.map-island.garden{background:linear-gradient(145deg,#d3c3cf,#8fb8aa 50%,#416e7a)}
+.map-stop{min-width:62px;padding:6px;gap:5px;text-shadow:0 2px 9px #080d28}
+.map-stop .map-pin{width:44px;height:44px;border:1px solid #fff0d9;background:radial-gradient(circle at 30% 24%,#e8c5e8,#8b75ad 43%,#3b3b67 78%);box-shadow:0 5px 18px #050b20cc,0 0 23px #d9b8ff55;font-size:21px}
+.map-stop small{max-width:118px;padding:5px 8px;border-color:#f8e2ff66;background:linear-gradient(135deg,#17172ff2,#252448f2);font-size:clamp(10px,1.8vw,12px);box-shadow:0 5px 16px #050b20bb}
+.map-stop.visited .map-pin{background:radial-gradient(circle at 30% 24%,#fff0c1,#d5a96f 48%,#79516a);box-shadow:0 0 24px #ffd78bcc}
+.map-stop.world .map-pin{width:54px;height:54px;background:radial-gradient(circle at 30% 24%,#ffe4c7,#b17db6 52%,#4c4678)}
+.map-stop:focus-visible{outline:2px solid #fff0c1;outline-offset:4px;border-radius:16px}
+.map-caption{padding:14px 16px;background:linear-gradient(110deg,#16142f,#30234c);font-size:.84rem}
+.map-caption strong{font-size:1.08rem;color:#ffe0ef}
+.map-legend{padding-bottom:15px;background:#30234c}
+#tora-rpg-launch{background:linear-gradient(120deg,#f7c5df,#ffe3b0);box-shadow:0 10px 34px #050817aa,0 0 22px #e9b9ff55}
+@media(max-width:480px){.universe-map-viewport{height:430px;min-height:430px}.map-stop .map-pin{width:40px;height:40px}.map-stop.world .map-pin{width:48px;height:48px}.map-stop small{max-width:98px;font-size:10px}}
+</style></head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div>
 
 
 <main>
-<header class="top"><span>✦ личная галактика</span><span class="pill" id="starWallet" aria-live="polite">⭐ Звёзды: 0</span><button class="pill" id="profileButton" type="button">Влада</button></header>
+<header class="top"><a class="site-brand" href="#home" aria-label="На главную">✦ <span>Вселенная Влады</span></a><nav class="site-nav" aria-label="Основная навигация"><a href="#tora">Тора</a><a href="#planets">Миры</a><a href="#first-meeting">Наша история</a></nav><div class="site-tools"><span class="pill" id="starWallet" aria-live="polite">⭐ Звёзды: 0</span><button class="pill" id="profileButton" type="button">Летопись</button></div></header>
 <section class="profile-panel" id="profilePanel" hidden aria-labelledby="profileTitle">
  <div class="profile-panel-head"><div><h2 id="profileTitle">История Влады в этой вселенной</h2><p>Каждая встреча и каждый выбор оставляют здесь свой след.</p></div><button class="soft tiny" id="profileClose" type="button" aria-label="Закрыть летопись">Закрыть</button></div>
  <div id="profileSummary" class="profile-summary"></div><div id="profileLocations" class="profile-block"></div><div id="profileMissions" class="profile-block"></div><div id="profilePeople" class="profile-block"></div>
@@ -220,19 +331,19 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 <section class="section universe-section" id="planets"><div class="universe-heading"><div class="eyebrow">твои дороги среди звёзд</div><h2>Карта маленькой вселенной</h2><p class="sub">Каждый огонёк — место, где тебя уже ждёт история. Коснись его, чтобы отправиться туда.</p></div><div id="landingUniverseMap">
 <div class="universe-map-wrap" aria-label="Карта миров">
  <div class="universe-map-viewport">
-  <div class="universe-map" aria-hidden="true">
+  <div class="universe-map">
    <div class="map-island harbor"></div><div class="map-island dawn"></div><div class="map-island garden"></div>
    <svg class="map-route" viewBox="0 0 1000 650" preserveAspectRatio="none"><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none"/><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none"/></svg>
    <span class="map-compass">✧ N</span>
-   <span class="map-stop" style="left:20%;top:49%"><span class="map-pin">🏮</span><small>Площадь фонарей</small></span>
-   <span class="map-stop" style="left:39%;top:23%"><span class="map-pin">☁️</span><small>Домик в облаках</small></span>
-   <span class="map-stop" style="left:49%;top:69%"><span class="map-pin">🌿</span><small>Сад светлячков</small></span>
-   <span class="map-stop" style="left:16%;top:75%"><span class="map-pin">🫖</span><small>Старая чайная</small></span>
-   <span class="map-stop" style="left:56%;top:39%"><span class="map-pin">📚</span><small>Библиотека</small></span>
-   <span class="map-stop" style="left:62%;top:57%"><span class="map-pin">🐚</span><small>Берег ракушек</small></span>
-   <span class="map-stop" style="left:43%;top:87%"><span class="map-pin">🔭</span><small>Обсерватория</small></span>
-   <span class="map-stop world locked" style="left:82%;top:20%"><span class="map-pin">🌅</span><small>Остров Тихий рассвет</small></span>
-   <span class="map-stop world locked" style="left:84%;top:76%"><span class="map-pin">🌸</span><small>Сад желаний</small></span>
+   <button type="button" class="map-stop" style="left:20%;top:49%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('square');document.getElementById('gameClose').focus()"><span class="map-pin">🏮</span><small>Площадь фонарей</small></button>
+   <button type="button" class="map-stop" style="left:39%;top:23%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('cottage');document.getElementById('gameClose').focus()"><span class="map-pin">☁️</span><small>Домик в облаках</small></button>
+   <button type="button" class="map-stop" style="left:49%;top:69%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('garden');document.getElementById('gameClose').focus()"><span class="map-pin">🌿</span><small>Сад светлячков</small></button>
+   <button type="button" class="map-stop" style="left:16%;top:75%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('teahouse');document.getElementById('gameClose').focus()"><span class="map-pin">🫖</span><small>Старая чайная</small></button>
+   <button type="button" class="map-stop" style="left:56%;top:39%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('library');document.getElementById('gameClose').focus()"><span class="map-pin">📚</span><small>Библиотека</small></button>
+   <button type="button" class="map-stop" style="left:62%;top:57%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('shore');document.getElementById('gameClose').focus()"><span class="map-pin">🐚</span><small>Берег ракушек</small></button>
+   <button type="button" class="map-stop" style="left:43%;top:87%" onclick="document.getElementById('moonGame').classList.add('show');openHarborPlace('observatory');document.getElementById('gameClose').focus()"><span class="map-pin">🔭</span><small>Обсерватория</small></button>
+   <button type="button" class="map-stop world locked" style="left:82%;top:20%" onclick="document.getElementById('landingMapHint').textContent='Остров откроется после исследования всех семи мест гавани.'"><span class="map-pin">🌅</span><small>Остров Тихий рассвет</small></button>
+   <button type="button" class="map-stop world locked" style="left:84%;top:76%" onclick="document.getElementById('landingMapHint').textContent='Сад желаний откроется после завершения истории острова Тихий рассвет.'"><span class="map-pin">🌸</span><small>Сад желаний</small></button>
   </div>
  </div>
  <div class="map-caption"><strong>Вселенная Влады</strong><span>✦ Исследуй дороги и открывай миры</span></div>
@@ -1368,9 +1479,9 @@ function renderVladaProfile(){
 }
 function closeVladaProfile(){$('profilePanel').hidden=true;$('profileButton').setAttribute('aria-expanded','false')}
 $('profileButton').setAttribute('aria-expanded','false');$('profileButton').addEventListener('click',()=>{$('profilePanel').hidden?renderVladaProfile():closeVladaProfile()});$('profileClose').addEventListener('click',closeVladaProfile);
-function renderLandingUniverseMap(){const target=$('landingUniverseMap');if(!target)return;const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;try{const staging=document.createElement('div');staging.id='landingUniverseMap';renderUniverseMap(staging,visited,isDawnIslandComplete());if(staging.children.length)target.replaceChildren(...staging.children)}catch(error){console.error('Не удалось обновить карту Вселенной:',error)}}
+function renderLandingUniverseMap(){const target=$('landingUniverseMap');if(!target)return;try{const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;const staging=document.createElement('div');staging.id='landingUniverseMap';renderUniverseMap(staging,visited,isDawnIslandComplete());if(staging.children.length)target.replaceChildren(...staging.children)}catch(error){console.error('Не удалось обновить карту Вселенной:',error);const hint=$('landingMapHint');if(hint)hint.textContent='Карта сохранена в безопасном режиме. Нажми на любую отмеченную локацию, чтобы продолжить.'}}
 renderLandingUniverseMap();
 
 
 
-</script></body></html>
+</script><script src="rpg-game.js?v=1" defer></script></body></html>
