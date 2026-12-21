@@ -138,10 +138,24 @@ export default {
         messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
         max_completion_tokens: MAX_OUTPUT_TOKENS,
         temperature: 0.75,
+        // GLM-4.7 is a reasoning model; disable hidden reasoning for short chat replies.
+        chat_template_kwargs: { enable_thinking: false },
       });
-      const reply = typeof result?.response === "string" ? result.response.trim() : "";
+      // GLM-4.7 returns OpenAI-compatible chat completions (choices[].message.content).
+      // Keep the legacy response field as a compatibility fallback for other Workers AI models.
+      const content = result?.choices?.[0]?.message?.content ?? result?.response;
+      const reply = typeof content === "string"
+        ? content.trim()
+        : Array.isArray(content)
+          ? content.map(part => typeof part === "string" ? part : part?.text || "").join("").trim()
+          : "";
       if (!reply) {
-        return json({ error: "Модель пока не смогла сформулировать ответ. Попробуй ещё раз." }, 502, origin);
+        const finishReason = result?.choices?.[0]?.finish_reason;
+        return json({
+          error: finishReason
+            ? `Модель завершила ответ без текста (причина: ${String(finishReason).slice(0, 40)}).`
+            : "Модель вернула пустой ответ. Попробуй ещё раз.",
+        }, 502, origin);
       }
       return json({ reply: reply.slice(0, 2_400) }, 200, origin);
     } catch (error) {
