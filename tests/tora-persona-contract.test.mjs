@@ -29,8 +29,8 @@ test('Tora persona protects emotional boundaries and avoids manipulative jealous
 });
 
 test('memory capture accepts normal Russian spacing after explicit save phrases', () => {
-  assert.match(memory, /не забудь\\)\\\\s\*\[,:-\]\?\\\\s\*/);
-  assert.match(rootMemory, /не забудь\\)\\\\s\*\[,:-\]\?\\\\s\*/);
+  assert.ok(memory.includes('не забудь)\\s*[,:-]?\\s*'));
+  assert.ok(rootMemory.includes('не забудь)\\s*[,:-]?\\s*'));
 });
 
 test('root and preview memory modules remain byte-for-byte identical', () => {
