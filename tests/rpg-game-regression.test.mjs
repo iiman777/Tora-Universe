@@ -66,3 +66,12 @@ test('shop sells multiple clothing slots and equipment changes combat stats', ()
   assert.match(source, /rawDamage-gearBonus\('defense'\)/);
   assert.match(source, /18\)\+gearBonus\('attack'\)/);
 });
+
+test('teahouse chapter advances the story without revealing the central twist early', () => {
+  assert.match(source, /function solveTeaRecipe\(answer\)/);
+  assert.match(source, /\['mint','berry','honey'\]/);
+  assert.match(source, /function openTeaLetter\(\)/);
+  assert.match(source, /state\.quest\.teaLetterFound=true/);
+  assert.match(source, /Глава IV · Архив невозможных воспоминаний/);
+  assert.match(source, /Полное объяснение происхождения Торы пока скрыто/);
+});
