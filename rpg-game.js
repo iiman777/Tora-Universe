@@ -103,7 +103,34 @@ function startGardenBattle(){
  persist();open('battle');
 }
 function talkToMiron(){if(state.quest.firstEcho==='available'){state.quest.firstEcho='investigate';state.flags.introSeen=true;state.chronicle.push('Мирон рассказал о фонаре, который перестал узнавать дорогу. Влада согласилась помочь.');persist();announce('Мирон доверил Владе первое поручение.');}}function startBattle(){if(state.quest.firstEcho!=='investigate')return announce('Сначала поговори с Мироном на площади.');if(state.quest.echoResolved)return announce('Это испытание уже завершено. Новые встречи появятся по мере развития истории.');state.battle={enemyHp:48,enemyMaxHp:48,resolve:2,turn:1,guard:false,intent:'surge',log:['У площади дрогнул фонарь. Из тени отделилось Эхо тропы. Оно не нападает первым — оно пытается заглушить сигнал.'],over:false};persist();open('battle')}
-function renderBattle(){title('Испытание · Эхо тропы',state.quest.echoResolved?'Первое испытание завершено.':'Пошаговое столкновение. Противник заранее показывает намерение; можно сражаться или восстановить сигнал мирным путём.');if(!state.battle&&!state.quest.echoResolved){panel.append($('p','rpg-muted',state.quest.firstEcho==='investigate'?'Мирон показал на фонарь. В его свете появилось Эхо тропы. Можно начать бой или вернуться к подготовке.':'Сначала поговори с Мироном на площади: он расскажет, почему фонарь перестал узнавать дорогу.'));if(state.quest.firstEcho==='investigate')panel.append(button('Начать испытание',startBattle,true));else panel.append(button('Поговорить с Мироном и начать',()=>{talkToMiron();startBattle()},true));return}if(state.quest.echoResolved){panel.append($('div','rpg-empty','✨ Фонарь снова светит. Мирон открыл дорогу к новым местам.'));panel.append(button('К героине',()=>open('hero')));return}const b=state.battle;if(!b){panel.append(button('Начать испытание',startBattle,true));return}const battle=$('div','rpg-battle');const hero=$('article','rpg-combatant');hero.append($('div','portrait','🌙'),$('h3','','Влада и Тора'),bar('Здоровье',state.player.hp,state.player.maxHp),bar('Энергия',state.player.energy,state.player.maxEnergy));const enemy=$('article','rpg-combatant');enemy.append($('div','portrait','🌫️'),$('h3','','Эхо тропы'),bar('Целостность',b.enemyHp,b.enemyMaxHp),$('p','rpg-muted','Намерение: '+(b.intent==='surge'?'Готовит сильную волну':'Слабый импульс')));battle.append(hero,enemy);panel.append(battle);const actions=$('div','');actions.append(button('✦ Световой импульс · 1 энергия',()=>heroAttack(),true,state.player.energy<1),button('🐈 Успокоить эхо · 2 энергии',()=>calmEcho(),false,state.player.energy<2),button('🛡️ Защититься',()=>guard()),button('🍵 Настой',()=>useBattleItem('tea'),false,!state.inventory.some(x=>x.id==='tea'&&x.qty>0)));const ally=characters.find(x=>x.id===state.player.companion);if(ally&&ally.skillType)actions.append(button('✧ '+ally.skill+' · '+ally.skillCost+' энергии',useCompanionSkill,false,state.player.energy<ally.skillCost));panel.append(actions);const log=$('div','rpg-log');b.log.slice(-6).forEach(x=>log.append($('p','',x)));panel.append(log);if(b.over)panel.append(button('Повторить испытание',startBattle,true))}
+function renderBattle(){
+ const battleState=state.battle,garden=battleState?.kind==='garden';
+ title(garden?'Ночной сад · Рой Эха':'Испытание · Эхо тропы',garden?'Сражение в две фазы. Сана защищает семя, Пунь отмечает уязвимые ядра.':'Пошаговое столкновение. Противник заранее показывает намерение; можно сражаться или восстановить сигнал мирным путём.');
+ if(!battleState){
+  if(state.quest.echoResolved)panel.append($('div','rpg-empty','✨ Фонарь снова светит. Мирон открыл дорогу к Домiku над облаками.'));
+  else panel.append($('p','rpg-muted',state.quest.firstEcho==='investigate'?'Мирон показал на фонарь. Можно начать бой или вернуться к подготовке.':'Сначала поговори с Мироном на площади.'));
+  panel.append(button('К карте',()=>open('map')));return;
+ }
+ if(garden&&state.quest.gardenEchoResolved){panel.append($('div','rpg-empty','🌱 Семя-память спасено. Сад снова дышит ровно.'));panel.append(button('К карте',()=>open('map')));return}
+ const b=battleState;
+ const arena=$('div','rpg-battle');
+ const hero=$('article','rpg-combatant');
+ hero.append($('div','portrait','🌙'),$('h3','','Влада и Тора'),bar('Здоровье',state.player.hp,state.player.maxHp),bar('Энергия',state.player.energy,state.player.maxEnergy));
+ const enemy=$('article','rpg-combatant');
+ enemy.append($('div','portrait',garden?(b.phase===1?'🌫️':'🌑'):'🌫️'),$('h3','',garden?(b.phase===1?'Рой Эха · оболочка':'Сердце роя · фаза II'):'Эхо тропы'),bar('Целостность',b.enemyHp,b.enemyMaxHp),$('p','rpg-muted','Намерение: '+(b.intent==='surge'?(garden&&b.phase===2?'Готовит двойной импульс':'Готовит сильную волну'):'Собирает туман')));
+ arena.append(hero,enemy);panel.append(arena);
+ if(b.over){
+  panel.append($('div','rpg-empty',b.result==='defeat'?'Влада отступила. Тора, Сана и Пунь укрыли семя и помогли восстановить силы. Прогресс загадки сохранён.':'Испытание завершено. Награда добавлена в летопись.'));
+  if(b.result==='defeat')panel.append(button('Попробовать снова',garden?startGardenBattle:startBattle,true));
+  panel.append(button('Вернуться на карту',()=>open('map')));return;
+ }
+ const actions=$('div','');
+ actions.append(button('✦ Световой импульс · 1 энергия',()=>heroAttack(),true,state.player.energy<1),button('🐈 Успокоить эхо · 2 энергии',()=>calmEcho(),false,state.player.energy<2),button('🛡️ Защититься',()=>guard()),button('🍵 Настой',()=>useBattleItem('tea'),false,!state.inventory.some(x=>x.id==='tea'&&x.qty>0)));
+ const ally=characters.find(x=>x.id===state.player.companion);
+ if(ally&&ally.skillType)actions.append(button('✧ '+ally.skill+' · '+ally.skillCost+' энергии',useCompanionSkill,false,state.player.energy<ally.skillCost));
+ panel.append(actions);
+ const log=$('div','rpg-log');b.log.slice(-7).forEach(x=>log.append($('p','',x)));panel.append(log);
+}
 function foeTurn(){const b=state.battle;if(!b||b.over)return;const damage=b.intent==='surge'?(b.guard?5:12):(b.guard?2:6);b.guard=false;state.player.hp=Math.max(0,state.player.hp-damage);b.log.push((b.intent==='surge'?'Эхо выпускает волну помех: ':'Эхо касается света: ')+damage+' урона.');if(state.player.hp<=0){b.over=true;b.log.push('Влада отступает к площади. Испытание можно повторить после отдыха; предметы не потеряны.');state.player.hp=Math.max(1,Math.ceil(state.player.maxHp*.55))}else{b.intent=b.intent==='surge'?'gather':'surge';b.log.push(b.intent==='surge'?'Эхо собирает туман и готовит сильную волну.':'Сигнал выравнивается; следующая помеха будет слабее.')}b.turn++;persist();renderBattle()}
 function heroAttack(){const b=state.battle;if(!b||b.over||state.player.energy<1)return;state.player.energy--;const dmg=b.exposed?28:18;b.exposed=false;b.enemyHp=Math.max(0,b.enemyHp-dmg);b.log.push('Влада направляет световой импульс. Эхо теряет '+dmg+' целостности.');if(b.enemyHp===0)return winBattle();persist();foeTurn()}
 function guard(){const b=state.battle;if(!b||b.over)return;b.guard=true;b.log.push('Тора подсказывает безопасное положение. Следующая волна будет слабее.');foeTurn()}
