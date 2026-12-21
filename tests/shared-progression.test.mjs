@@ -14,7 +14,7 @@ function boot(seed = {}) {
 }
 test('migration combines the old story and RPG wallets without losing either', () => {
   const { api } = boot({ toraStars: '7', 'tora-rpg-save-v1': { player: { xp: 15, level: 2 }, currency: { stars: 12 } } });
-  assert.deepEqual({ ...api.snapshot() }, { xp: 15, level: 2, stars: 19, nextLevel: 80, events: 0 });
+  assert.deepEqual(JSON.parse(JSON.stringify(api.snapshot())), { xp: 15, level: 2, stars: 19, nextLevel: 80, events: 0, unlocked: ['square'], visited: [] });
 });
 test('a story reward is idempotent and levels up the shared hero', () => {
   const { api, values } = boot({ toraStars: '2', 'tora-rpg-save-v1': { player: { xp: 35, level: 1, hp: 70, maxHp: 100, energy: 2, maxEnergy: 5 }, currency: { stars: 0 } } });
@@ -40,4 +40,17 @@ test('shared purchases update both wallets and reject overspending', () => {
 test('legacy save key is included in migration', () => {
   const { api } = boot({ toraStars: '3', 'tora-rpg-save': { player: { xp: 0, level: 1 }, currency: { stars: 5 } } });
   assert.equal(api.snapshot().stars, 8);
+});
+
+test('first visits award XP once and mirror locations and unlocks to RPG', () => {
+  const { api } = boot();
+  assert.equal(api.visitLocation('cottage'), true);
+  assert.equal(api.visitLocation('cottage'), false);
+  assert.equal(api.snapshot().xp, 5);
+  api.syncWorld(['garden'], ['cottage', 'garden']);
+  const state = { player: { xp: 0, level: 1, maxHp: 100, hp: 80, maxEnergy: 5, energy: 3 }, currency: { stars: 0 }, visited: ['square'], unlocked: ['square'] };
+  api.apply(state);
+  assert.ok(state.visited.includes('cottage'));
+  assert.ok(state.visited.includes('garden'));
+  assert.ok(state.unlocked.includes('garden'));
 });
