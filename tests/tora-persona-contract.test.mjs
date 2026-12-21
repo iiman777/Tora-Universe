@@ -7,7 +7,7 @@ const memory = await readFile(new URL('../preview/tora-memory.js', import.meta.u
 const rootMemory = await readFile(new URL('../tora-memory.js', import.meta.url), 'utf8');
 
 test('Tora worker script parses as JavaScript', () => {
-  assert.doesNotThrow(() => new Function(worker));
+  assert.doesNotThrow(() => new Function(worker.replace('export default {', 'const __worker = {')));
 });
 
 test('Tora starts with the sincere belief that she is an ordinary cat', () => {
@@ -52,4 +52,54 @@ test('memory profiles are separated in local storage and sent to the Worker', ()
   assert.match(memory, /function setProfile\(profile\)/);
   assert.match(memory, /activeProfile=next/);
   assert.match(worker, /body\.profile/);
+});
+
+test('D1 memory endpoint reads the selected profile and writes explicit memories', async () => {
+  const source = worker.replace('export default {', 'return {');
+  const workerModule = new Function(source)();
+  const calls = [];
+  const rows = [{ id: 'm1', text: 'Влада любит море', source: 'explicit', createdAt: 1, updatedAt: 2 }];
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          calls.push({ sql, args });
+          return {
+            all: async () => ({ results: rows }),
+            run: async () => ({ success: true }),
+          };
+        },
+      };
+    },
+  };
+  const env = { TORA_DB: db };
+  const origin = 'https://iiman777.github.io';
+  const get = await workerModule.fetch(new Request('https://worker.test/memory?profile=vlada', {
+    headers: { Origin: origin },
+  }), env);
+  assert.equal(get.status, 200);
+  assert.equal((await get.json()).memories[0].text, 'Влада любит море');
+  assert.equal(calls[0].args[0], 'vlada');
+
+  const post = await workerModule.fetch(new Request('https://worker.test/memory', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ profile: 'dima', action: 'upsert', text: 'Дима пишет музыку' }),
+  }), env);
+  assert.equal(post.status, 200);
+  assert.equal(calls[1].args[1], 'dima');
+  assert.equal(calls[1].args[2], 'Дима пишет музыку');
+});
+
+test('D1 memory endpoint rejects unknown profiles and unsupported origins', async () => {
+  const workerModule = new Function(worker.replace('export default {', 'return {'))();
+  const env = { TORA_DB: { prepare() { throw new Error('must not query'); } } };
+  const invalid = await workerModule.fetch(new Request('https://worker.test/memory?profile=other', {
+    headers: { Origin: 'https://iiman777.github.io' },
+  }), env);
+  assert.equal(invalid.status, 400);
+  const denied = await workerModule.fetch(new Request('https://worker.test/memory?profile=vlada', {
+    headers: { Origin: 'https://example.com' },
+  }), env);
+  assert.equal(denied.status, 403);
 });
