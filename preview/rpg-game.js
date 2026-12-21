@@ -4,7 +4,7 @@ const $=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=c
 const characters=[
 {id:'tora',name:'Тора',role:'Спутница · поддержка и связь',icon:'🐈',bio:'Давняя знакомая Влады. Чувствует колебания света и умеет успокаивать эхо.',skill:'Мурлыканье света'},
 {id:'miron',place:'square',combat:true,skillType:'guard',skillCost:1,name:'Мирон',role:'Хранитель фонарей',icon:'🏮',bio:'Строгий на вид хранитель площади. Защищает тех, кто может потерять дорогу.',skill:'Стена фонарей'},
-{id:'elian',place:'square',combat:true,skillType:'disrupt',skillCost:2,name:'Элиан',role:'Музыкант',icon:'🎻',bio:'Собирает мелодии из звуков гавани и замечает сбившийся ритм.',skill:'Резонанс'},
+{id:'elian',place:'library',combat:true,skillType:'disrupt',skillCost:2,name:'Элиан',role:'Музыкант',icon:'🎻',bio:'Собирает мелодии из звуков гавани и замечает сбившийся ритм.',skill:'Резонанс'},
 {id:'eyra',place:'cottage',name:'Эйра',role:'Хозяйка домика',icon:'☁️',bio:'Создаёт безопасные места для отдыха и восстановления.',skill:'Тихое убежище'},
 {id:'sana',place:'garden',combat:true,skillType:'heal',skillCost:2,name:'Сана',role:'Садовница',icon:'🌱',bio:'Умеет возвращать силы живому и растить защитные побеги.',skill:'Живой росток'},
 {id:'pun',place:'garden',combat:true,skillType:'expose',skillCost:1,name:'Пунь',role:'Светлячок-разведчик',icon:'✨',bio:'Находит скрытые тропы и слабые места.',skill:'Искра поиска'},
@@ -56,8 +56,8 @@ tabs.forEach(([id,label])=>{const b=$('button','',label);b.dataset.tab=id;b.setA
 root.querySelector('.rpg-close').onclick=()=>root.classList.remove('open');
 const launch=$('button','', '✦ Играть');launch.id='tora-rpg-launch';launch.textContent='⚔ Испытание';launch.type='button';launch.onclick=()=>{root.classList.add('open');open('map')};document.body.append(launch);
 function renderMap(){
- const chapter=state.quest.gardenEchoResolved?'Глава III · Чай для тех, кто не спит':state.quest.gardenPuzzleSolved?'Глава II · Рой Эха':state.quest.cottageRiddleSolved?'Глава II · Сад, который растёт против карты':state.quest.echoResolved?'Глава I · Дом, который помнит чужой голос':'Пролог · Зов фонаря';
- const message=state.quest.gardenEchoResolved?'«Семя-память открыло новый маршрут. В его ритме есть что-то знакомое, Влада. Я пока не понимаю почему».':state.quest.gardenPuzzleSolved?'«Сана удерживает защитный круг. Пунь говорит, что рой прячется в корнях. Мы должны защитить семя».':state.quest.cottageRiddleSolved?'«Три искры показали путь в сад. Слышишь? Под землёй будто работает крошечный механизм».':state.quest.echoResolved?'«Эйра ждёт нас в домике над облаками. Она узнала знак на фрагменте, но пока не хочет говорить о нём при всех».':'«Влада, на площади Мирон заметил странность: один из фонарей перестал узнавать дорогу домой. Давай выясним, что сбило его свет».';
+ const chapter=state.quest.archiveLogFound?'Глава IV · Архив невозможных воспоминаний':state.quest.teaLetterFound?'Глава IV · Архив невозможных воспоминаний':state.quest.gardenEchoResolved?'Глава III · Чай для тех, кто не спит':state.quest.gardenPuzzleSolved?'Глава II · Рой Эха':state.quest.cottageRiddleSolved?'Глава II · Сад, который растёт против карты':state.quest.echoResolved?'Глава I · Дом, который помнит чужой голос':'Пролог · Зов фонаря';
+ const message=state.quest.archiveLogFound?'«Запись из архива подтверждает: сигнал отправляли с корабля, который исчез за пределами карты. Но кто был на борту — пока неясно».':state.quest.teaLetterFound?'«Письмо привело нас в библиотеку. Ливия и Элиан помогут восстановить запись, но архив не любит чужих вопросов».':state.quest.gardenEchoResolved?'«Семя-память открыло новый маршрут. В его ритме есть что-то знакомое, Влада. Я пока не понимаю почему».':state.quest.gardenPuzzleSolved?'«Сана удерживает защитный круг. Пунь говорит, что рой прячется в корнях. Мы должны защитить семя».':state.quest.cottageRiddleSolved?'«Три искры показали путь в сад. Слышишь? Под землёй будто работает крошечный механизм».':state.quest.echoResolved?'«Эйра ждёт нас в домике над облаками. Она узнала знак на фрагменте, но пока не хочет говорить о нём при всех».':'«Влада, на площади Мирон заметил странность: один из фонарей перестал узнавать дорогу домой. Давай выясним, что сбило его свет».';
  title('Карта Лунной гавани','Семь мест связаны дорогами и общими огнями. Новые истории открываются постепенно.');
  const intro=$('article','rpg-card');intro.append($('div','rpg-row',''));intro.firstChild.append($('b','','🐈 Тора рядом'),$('span','rpg-pill',chapter));intro.append($('p','',message));
  const mission=$('div','rpg-mission');
@@ -68,7 +68,10 @@ function renderMap(){
  else if(!state.quest.gardenEchoResolved){missionText='Рой Эха собрался у семени-памяти. Сана и Пунь готовы помочь в испытании.';missionAction=()=>visit(places.find(p=>p.id==='garden'));}
  else if(!state.quest.teaRecipeSolved){missionText='Семя-память указало на Чайную Марту. Марта, Ива и Ори помогут расшифровать ритм.';missionAction=()=>visit(places.find(p=>p.id==='teahouse'));}
  else if(!state.quest.teaLetterFound){missionText='Настой восстановил сигнал, и Ори нашёл письмо с печатью экспедиции. Вернись в Чайную и прочитай его.';missionAction=()=>visit(places.find(p=>p.id==='teahouse'));}
- else{missionText='Письмо указывает на старый архив. Ливия ждёт в Библиотеке — там может храниться продолжение записи.';missionAction=()=>visit(places.find(p=>p.id==='library'));}
+ else if(!state.quest.archiveRiddleSolved){missionText='Ливия и Элиан нашли в каталоге музыкальный шифр. Восстанови четыре ноты, чтобы открыть архивную полку.';missionAction=()=>visit(places.find(p=>p.id==='library'));}
+ else if(!state.quest.archiveGuardianResolved){missionText='Шифр снял печать, но каталог защищает Страж забытых записей. Пройди испытание вместе с Тора и выбранным спутником.';missionAction=()=>visit(places.find(p=>p.id==='library'));}
+ else if(!state.quest.archiveLogFound){missionText='Страж отступил. Прочитай восстановленный бортовой журнал и узнай, куда ведёт последний сигнал.';missionAction=()=>visit(places.find(p=>p.id==='library'));}
+ else{missionText='Бортовой журнал указывает на Тихий берег — место, которого нет на обычных картах. Отправляйся туда за следующим следом.';missionAction=()=>visit(places.find(p=>p.id==='shore'));}
  mission.append($('span','rpg-pill','ТВОЙ СЛЕДУЮЩИЙ ШАГ'),$('p','',missionText),button(missionLabel,missionAction,true));
  intro.append(mission);panel.append(intro);
  const map=$('div','rpg-map'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','rpg-map-route');
@@ -122,15 +125,37 @@ function visit(p){
    $('p','rpg-muted','Марта просит не торопить Тору. Следующий след ждёт в Библиотеке.'));
   panel.append(button('Отправиться в Библиотеку',()=>visit(places.find(x=>x.id==='library')),true));
  }
- if(p.id==='library'&&state.quest.teaLetterFound){
+ if(p.id==='library'&&state.quest.teaLetterFound&&!state.quest.archiveRiddleSolved){
   const archive=$('article','rpg-card');
-  archive.append($('span','rpg-pill','Глава IV · Архив невозможных воспоминаний'),$('h3','','Закрытый каталог'),
-   $('p','','Ливия узнаёт печать и ведёт Владу к каталогу экспедиций. Элиан слышит в записи тот же трёхнотный ритм, который Тора уловила в саду. Архивный страж пока не даёт приблизиться к исходному журналу.'),
-   $('p','rpg-muted','Следующая задача — восстановить звуковую последовательность и открыть запись. Полное объяснение происхождения Торы пока скрыто.'));
-  panel.append(archive);
+  archive.append($('span','rpg-pill','Глава IV · Архив невозможных воспоминаний'),$('h3','','Каталог трёх голосов'),
+   $('p','','Ливия узнаёт печать и находит карточку экспедиции. Элиан прикладывает к ней камертон: на полях проступают четыре ноты. «Это не мелодия для концерта, — говорит он. — Так архив проверяет, не перепутали ли запись с чужим воспоминанием».'),
+   $('p','rpg-muted','Подсказка: сначала звучит низкая нота, затем две высокие подряд, и в конце снова низкая. Повтори рисунок, не торопясь.'),
+   $('p','rpg-muted','Шаг: '+(state.quest.archiveRiddleStep||0)+' / 4'));
+  const row=$('div','rpg-row');[['low','🎵 Низкая'],['high','🎶 Высокая']].forEach(([v,l])=>row.append(button(l,()=>solveArchiveRiddle(v))));archive.append(row);panel.append(archive);
+ }else if(p.id==='library'&&state.quest.archiveRiddleSolved&&!state.quest.archiveGuardianResolved){
+  const archive=$('article','rpg-card');archive.append($('span','rpg-pill','Печать снята'),$('h3','','Страж каталога'),
+   $('p','','Полка отходит от стены. Между страницами движется фигура из чернильного света. Страж не злой — он повторяет чужие фразы и не может отличить настоящую запись от подделки. Ливия просит не разрушать его, если получится вернуть ему исходный ритм.'),
+   $('p','rpg-muted','Элиан готов сбить защитный такт. Тора предлагает сначала попробовать успокоить эхо.'),button('⚔ Открыть испытание Стража',startArchiveBattle,true));panel.append(archive);
+ }else if(p.id==='library'&&state.quest.archiveGuardianResolved&&!state.quest.archiveLogFound){
+  const record=$('article','rpg-card');record.append($('span','rpg-pill','Архивная полка открыта'),$('h3','','Бортовой журнал · фрагмент 04'),
+   $('p','','Ливия осторожно достаёт тонкую пластину. Элиан восстанавливает последнюю строку: «Корабль вошёл в область обратного света. На борту — экспедиционная группа и хранитель сигнала. Если маяк замолчит, ищите берег, которого нет на карте».'),
+   $('p','rpg-muted','В графе экипажа остались только две отметки: одна человеческая подпись выцвела, вторая заменена знаком кошачьей лапы. Тора молчит. Это ещё не ответ — только след.'),
+   button('Сохранить запись в летопись',openArchiveLog,true));panel.append(record);
+ }else if(p.id==='library'&&state.quest.archiveLogFound){
+  const record=$('article','rpg-card');record.append($('h3','','Запись сохранена'),$('p','','Бортовой журнал указывает на Тихий берег — место, которого нет на обычных картах. Ливия передаёт Владе копию сигнала, а Элиан обещает продолжить расшифровку.'),$('p','rpg-muted','Тора просит пока не делать выводов о знаке лапы. Следующая глава начнётся у воды.'));panel.append(record);
  }
  panel.append(button('Вернуться к карте',()=>open('map')));
 }
+function solveArchiveRiddle(answer){
+ if(state.quest.archiveRiddleSolved)return;
+ const sequence=['low','high','high','low'],step=state.quest.archiveRiddleStep||0;
+ if(answer!==sequence[step]){state.quest.archiveRiddleStep=0;persist();visit(places.find(p=>p.id==='library'));announce('Камертон дрогнул. Элиан повторяет рисунок: низкая, высокая, высокая, низкая. Начни сначала.');return}
+ state.quest.archiveRiddleStep=step+1;
+ if(state.quest.archiveRiddleStep===4){state.quest.archiveRiddleSolved=true;state.quest.chapter=6;state.chronicle.push('Ливия и Элиан помогли Владе восстановить музыкальный шифр каталога. Открыта запечатанная полка экспедиции.');persist();visit(places.find(p=>p.id==='library'));announce('Шифр восстановлен · архивная полка открыта.');}
+ else{persist();visit(places.find(p=>p.id==='library'));announce('Нота совпала. Элиан удерживает звучание.');}
+}
+function startArchiveBattle(){if(!state.quest.archiveRiddleSolved||state.quest.archiveGuardianResolved)return;state.battle={kind:'archive',enemyHp:58,enemyMaxHp:58,resolve:2,turn:1,guard:false,intent:'surge',log:['Страж каталога поднимается из чернильного света. Он повторяет фрагмент сигнала и закрывает путь к журналу.','Элиан: «Не путай громкость с силой. Его ритм сбивается, когда мы отвечаем спокойно».'],over:false};persist();open('battle')}
+function openArchiveLog(){if(!state.quest.archiveGuardianResolved||state.quest.archiveLogFound)return;state.quest.archiveLogFound=true;state.quest.chapter=7;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'shore']));state.currency.stars+=8;state.chronicle.push('В Библиотеке Влада, Ливия и Элиан восстановили фрагмент бортового журнала. След ведёт к Тихому берегу, которого нет на карте.');persist();visit(places.find(p=>p.id==='library'));announce('Запись сохранена · +8 ⭐ · открыт Тихий берег.')}
 function solveTeaRecipe(answer){
  if(state.quest.teaRecipeSolved)return;
  const sequence=['mint','berry','honey'],step=state.quest.teaRecipeStep||0;
@@ -155,7 +180,8 @@ function renderJournal(){
   {name:'Пролог · Фонарь, который забыл дорогу',desc:'Помочь Мирону восстановить сигнал площади.',done:!!state.quest.echoResolved},
   {name:'Глава I · Дом, который помнит чужой голос',desc:'Разгадать световую схему Эйры и открыть Ночной сад.',done:!!state.quest.cottageRiddleSolved,open:!!state.quest.echoResolved},
   {name:'Глава II · Сад, который растёт против карты',desc:'Повторить три искры Пунь, защитить семя-память вместе с Саной.',done:!!state.quest.gardenEchoResolved,open:!!state.quest.cottageRiddleSolved},
-  {name:'Глава III · Чай для тех, кто не спит',desc:'Приготовить настой, выровнять сигнал Торы и прочитать письмо экспедиции.',done:!!state.quest.teaLetterFound,open:!!state.quest.gardenEchoResolved}
+  {name:'Глава III · Чай для тех, кто не спит',desc:'Приготовить настой, выровнять сигнал Торы и прочитать письмо экспедиции.',done:!!state.quest.teaLetterFound,open:!!state.quest.gardenEchoResolved},
+  {name:'Глава IV · Архив невозможных воспоминаний',desc:'Восстановить музыкальный шифр, пройти испытание Стража и прочитать бортовой журнал.',done:!!state.quest.archiveLogFound,open:!!state.quest.teaLetterFound}
  ];
  chapters.forEach((c,i)=>{const card=$('article','rpg-card');card.append($('span','rpg-pill',c.done?'Завершено':c.open||i===0?'В процессе':'Пока закрыто'),$('h3','',c.name),$('p','rpg-muted',c.desc));card.append($('p','',c.done?'✓ Глава завершена.':c.open||i===0?'○ Продолжай исследование гавани.':'🔒 Эта история откроется после предыдущей главы.'));panel.append(card)});
  const log=$('article','rpg-card');log.append($('h3','','Летопись'));
@@ -185,8 +211,8 @@ function startGardenBattle(){
 }
 function talkToMiron(){if(state.quest.firstEcho==='available'){state.quest.firstEcho='investigate';state.flags.introSeen=true;state.chronicle.push('Мирон рассказал о фонаре, который перестал узнавать дорогу. Влада согласилась помочь.');persist();announce('Мирон доверил Владе первое поручение.');}}function startBattle(){if(state.quest.firstEcho!=='investigate')return announce('Сначала поговори с Мироном на площади.');if(state.quest.echoResolved)return announce('Это испытание уже завершено. Новые встречи появятся по мере развития истории.');state.battle={enemyHp:48,enemyMaxHp:48,resolve:2,turn:1,guard:false,intent:'surge',log:['У площади дрогнул фонарь. Из тени отделилось Эхо тропы. Оно не нападает первым — оно пытается заглушить сигнал.'],over:false};persist();open('battle')}
 function renderBattle(){
- const battleState=state.battle,garden=battleState?.kind==='garden';
- title(garden?'Ночной сад · Рой Эха':'Испытание · Эхо тропы',garden?'Сражение в две фазы. Сана защищает семя, Пунь отмечает уязвимые ядра.':'Пошаговое столкновение. Противник заранее показывает намерение; можно сражаться или восстановить сигнал мирным путём.');
+ const battleState=state.battle,garden=battleState?.kind==='garden',archive=battleState?.kind==='archive';
+ title(garden?'Ночной сад · Рой Эха':archive?'Библиотека · Страж каталога':'Испытание · Эхо тропы',garden?'Сражение в две фазы. Сана защищает семя, Пунь отмечает уязвимые ядра.':archive?'Страж закрывает доступ к бортовому журналу. Его можно победить или успокоить, восстановив исходный сигнал.':'Пошаговое столкновение. Противник заранее показывает намерение; можно сражаться или восстановить сигнал мирным путём.');
  if(!battleState){
   if(state.quest.echoResolved)panel.append($('div','rpg-empty','✨ Фонарь снова светит. Мирон открыл дорогу к Домику над облаками.'));
   else if(state.quest.firstEcho==='investigate'){panel.append($('p','rpg-muted','Мирон показал на фонарь. Тора чувствует, что сигнал можно восстановить силой или тихой мелодией.'));
@@ -195,16 +221,17 @@ function renderBattle(){
   panel.append(button('К карте',()=>open('map')));return;
  }
  if(garden&&state.quest.gardenEchoResolved){panel.append($('div','rpg-empty','🌱 Семя-память спасено. Сад снова дышит ровно.'));panel.append(button('К карте',()=>open('map')));return}
+ if(archive&&state.quest.archiveGuardianResolved){panel.append($('div','rpg-empty','📚 Страж каталога успокоен. Бортовой журнал ждёт на открытой полке.'));panel.append(button('Вернуться в Библиотеку',()=>visit(places.find(p=>p.id==='library'))));return}
  const b=battleState;
  const arena=$('div','rpg-battle');
  const hero=$('article','rpg-combatant');
  hero.append($('div','portrait','🌙'),$('h3','','Влада и Тора'),bar('Здоровье',state.player.hp,state.player.maxHp),bar('Энергия',state.player.energy,state.player.maxEnergy));
  const enemy=$('article','rpg-combatant');
- enemy.append($('div','portrait',garden?(b.phase===1?'🌫️':'🌑'):'🌫️'),$('h3','',garden?(b.phase===1?'Рой Эха · оболочка':'Сердце роя · фаза II'):'Эхо тропы'),bar('Целостность',b.enemyHp,b.enemyMaxHp),$('p','rpg-muted','Намерение: '+(b.intent==='surge'?(garden&&b.phase===2?'Готовит двойной импульс':'Готовит сильную волну'):'Собирает туман')));
+ enemy.append($('div','portrait',garden?(b.phase===1?'🌫️':'🌑'):archive?'📖':'🌫️'),$('h3','',garden?(b.phase===1?'Рой Эха · оболочка':'Сердце роя · фаза II'):archive?'Страж каталога':'Эхо тропы'),bar('Целостность',b.enemyHp,b.enemyMaxHp),$('p','rpg-muted','Намерение: '+(b.intent==='surge'?(garden&&b.phase===2?'Готовит двойной импульс':'Готовит сильную волну'):'Собирает туман')));
  arena.append(hero,enemy);panel.append(arena);
  if(b.over){
   panel.append($('div','rpg-empty',b.result==='defeat'?'Влада отступила. Тора, Сана и Пунь укрыли семя и помогли восстановить силы. Прогресс загадки сохранён.':'Испытание завершено. Награда добавлена в летопись.'));
-  if(b.result==='defeat')panel.append(button('Попробовать снова',garden?startGardenBattle:startBattle,true));
+  if(b.result==='defeat')panel.append(button('Попробовать снова',garden?startGardenBattle:archive?startArchiveBattle:startBattle,true));
   panel.append(button('Вернуться на карту',()=>open('map')));return;
  }
  const actions=$('div','');
@@ -230,6 +257,12 @@ function winBattle(peaceful=false){
   state.player.energy=state.player.maxEnergy;state.player.hp=Math.min(state.player.maxHp,state.player.hp+25);
   state.chronicle.push(peaceful?'Влада, Тора, Сана и Пунь успокоили рой и спасли семя-память.':'Влада, Тора, Сана и Пунь победили Сердце роя и спасли семя-память. В его сердцевине звучал механический ритм.');
   b.log.push('Семя-память раскрывается. Внутри — фрагмент звёздного маршрута и короткий механический сигнал, похожий на сердцебиение.');
+ }else if(b.kind==='archive'){
+  state.quest.archiveGuardianResolved=true;state.quest.chapter=6;
+  state.currency.stars+=12;state.player.xp+=45;
+  state.player.energy=state.player.maxEnergy;state.player.hp=Math.min(state.player.maxHp,state.player.hp+25);
+  state.chronicle.push(peaceful?'Влада и Тора восстановили исходный ритм Стража каталога. Ливия открыла доступ к бортовому журналу.':'Влада, Тора и Элиан остановили Стража каталога, не повредив архивную полку.');
+  b.log.push(peaceful?'Чернильный свет складывается в ровную ноту. Страж освобождает проход.':'Страж рассыпается на страницы и оставляет полку нетронутой.');
  }else{
   state.quest.echoResolved=true;state.quest.firstEcho='complete';
   state.unlocked=Array.from(new Set([...(state.unlocked||[]),'square','cottage']));
@@ -239,7 +272,7 @@ function winBattle(peaceful=false){
  }
  if(state.player.xp>=state.player.level*40){state.player.xp-=state.player.level*40;state.player.level++;state.player.maxHp+=10;state.player.hp=state.player.maxHp;state.player.maxEnergy++;state.player.energy=state.player.maxEnergy}
  b.result='victory';persist();renderBattle();
- announce(b.kind==='garden'?'Рой рассеян · +10 ⭐ · +40 опыта. Открыта Чайная Марты.':'Испытание завершено · +8 ⭐ · +30 опыта. Открыт Домик над облаками.');
+ announce(b.kind==='garden'?'Рой рассеян · +10 ⭐ · +40 опыта. Открыта Чайная Марты.':b.kind==='archive'?'Страж успокоен · +12 ⭐ · +45 опыта. Журнал доступен.':'Испытание завершено · +8 ⭐ · +30 опыта. Открыт Домик над облаками.');
 }
 function downloadSave(){try{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=$('a');a.href=url;a.download='tora-rpg-save-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);announce('Резервная копия сохранения подготовлена.')}catch(e){announce('Не удалось подготовить копию сохранения.')}}
 function newGame(){if(!confirm('Начать новое прохождение? Текущая RPG-сохранёнка будет скачана резервной копией и заменена. Память Торы и старые истории гавани не затрагиваются.'))return;try{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=$('a');a.href=url;a.download='tora-rpg-save-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}catch(e){}state=initial();persist();open('map');announce('Новое прохождение началось. Личная память Торы сохранена.')}
