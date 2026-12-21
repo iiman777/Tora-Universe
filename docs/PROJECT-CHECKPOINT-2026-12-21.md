@@ -796,3 +796,13 @@
 - Убраны backdrop-filter у маркеров и drop-shadow у SVG-маршрута для снижения стоимости композитинга на мобильном GPU.
 - Сюжет, прогресс, точки и разблокировки не менялись. Оба inline JavaScript-блока прошли синтаксическую проверку; требуется подтверждение реальным мобильным тестом.
 - Коммит: 08823d71144731eb557f25c389a524df67965d38.
+
+
+## Mobile performance pass — 2026-12-21
+- User reports desktop is smooth, while the map still stutters on phones.
+- Root contributors identified in the page: 95 continuously animated star DOM nodes, a permanently blurred fixed glow, multiple map drop-shadows/filters, and expensive hover-style effects on map markers.
+- Reduced stars to 28 on coarse-pointer devices (95 remain on desktop); disabled star twinkle on touch devices; removed the fixed blur glow on mobile; reduced map shadows/filters and disabled marker transitions on mobile.
+- Explicitly set `touch-action:none` and `overscroll-behavior:contain` for the map viewport in the coarse-pointer/mobile media rule, so the browser does not take over a map drag as page scrolling.
+- Preserved map locations, world unlocks, story state, and desktop styling.
+- Commit: `97686bf6090d088ab0970485f537bd167a6319d8`.
+- Validation: both inline JavaScript blocks parsed successfully with the V8 syntax check. This is not a real iPhone/Android performance test; user confirmation on devices is still required.
