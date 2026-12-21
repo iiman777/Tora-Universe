@@ -37,3 +37,13 @@
 4. Исправить фактические визуальные дефекты, затем пройти боевой сценарий и проверить сохранение.
 5. Только после QA согласовать merge PR в рабочую ветку Pages.
 
+## Публикация в Pages — 2026-12-21
+
+- PR #2 переведён из Draft в Ready и объединён методом squash в ветку-источник Pages: `feature/tora-universe-night-one`.
+- Merge commit: `177cdde9eabb0a423ab2724357cf1c297c23421d`.
+- PR: https://github.com/iiman777/Tora-Universe/pull/2 (merged).
+- Ветка `main` не изменялась.
+- После merge содержимое `index.html`, `rpg-game.css` и `rpg-game.js` подтверждено в Pages-ветке.
+- Автоматический Pages deployment для merge commit пока не подтверждён: запрос Actions runs вернул пустой список, combined status не содержит checks.
+- Внешняя проверка опубликованной страницы из текущей среды не удалась (сетевой DNS недоступен). Поэтому нельзя утверждать, что новая версия уже отдана CDN или визуально проверена.
+- Следующий шаг: проверить Pages deployment в GitHub Actions/Settings → Pages и открыть сайт с cache-busting URL; затем пройти browser QA на desktop, iPhone Safari и Android Chrome. Не считать задачу визуальной приёмки завершённой до этих проверок.
