@@ -190,3 +190,8 @@ The later Worker correction reads the selected profile from the POST body, match
 SQL migration 0001 расширена до трёх допустимых пространств. Так как миграция ещё не применялась к удалённой D1, менять её сейчас безопасно. После применения миграции её файл не следует редактировать — дальнейшие изменения схемы оформлять отдельными миграциями.
 
 Проверки GitHub Actions для инкремента с shared memory: 10/10 PASS. Дополнительная проверка preview scripts/UI добавлена следующим коммитом и ожидает отдельного результата CI.
+
+ 
+### Final CI verification for this increment — 2026-12-22
+
+GitHub Actions run `50920634619` completed successfully on commit `1a50dabb0ec950bf68a442d4491862b52afccddf`: **11 tests passed, 0 failed**. The suite also parses the preview's inline scripts and checks the shared-memory selector. This remains a code/contract check with mocked D1; it is not a remote database or real-device test.
