@@ -396,7 +396,7 @@ const quiz=[
 ];
 let qi=0,score=0,answered=false;const walletKey='toraStars';let totalStars=0;try{totalStars=Math.max(0,Number(localStorage.getItem(walletKey))||0)}catch(e){totalStars=0}
 function paintWallet(){$('starWallet').textContent='⭐ Звёзды: '+totalStars}
-function addStar(){totalStars++;try{localStorage.setItem(walletKey,String(totalStars))}catch(e){}paintWallet()}
+function addStar(){if(window.ToraProgression)totalStars=window.ToraProgression.award('main-star:'+Date.now()+':'+Math.random().toString(36).slice(2),0,1).stars;else{totalStars++;try{localStorage.setItem(walletKey,String(totalStars))}catch(e){}}paintWallet()}
 function renderQuiz(){answered=false;$('quizProgress').textContent='Вопрос '+(qi+1)+' из '+quiz.length+' · В этом раунде: '+score+' ⭐';$('quizQuestion').textContent=quiz[qi].q;$('quizFeedback').textContent='';$('quizOptions').innerHTML='';const field=document.createElement('input');field.type='text';field.autocomplete='off';field.placeholder='Напиши свой ответ…';field.setAttribute('aria-label','Ответ на вопрос');field.style.cssText='width:100%;min-width:0;padding:13px 15px;border-radius:14px;border:1px solid #ffffff35;background:#211936;color:#fff;font:inherit;outline:none';const submit=document.createElement('button');submit.className='primary tiny';submit.textContent='Ответить ✨';submit.onclick=()=>{if(answered)return;const value=field.value.trim().toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[.,!?«»"']/g,' ' ).replace(/\s+/g,' ');if(!value){$('quizFeedback').textContent='Напиши ответ — Тора очень ждёт. ♡';field.focus();return}answered=true;const ok=quiz[qi].accept(value);if(ok){score++;addStar()}field.disabled=true;submit.disabled=true;submit.style.opacity='.55';$('quizFeedback').textContent=(ok?'Верно! +1 ⭐ ':'Тора подсказывает: ')+quiz[qi].why;$('quizFeedback').textContent+=' '+(ok?'':'Теперь эта деталь тоже останется с тобой. ♡');const next=document.createElement('button');next.className='soft tiny';next.textContent=qi===quiz.length-1?'Посмотреть результат':'Следующий вопрос →';next.onclick=()=>{if(qi<quiz.length-1){qi++;renderQuiz()}else{$('quizProgress').textContent='Путешествие завершено · Всего звёзд: '+totalStars+' ⭐';$('quizQuestion').textContent='Ты набрала '+score+' из '+quiz.length+' звёздочек!';$('quizFeedback').textContent='Тора тобой гордится! И неважно, сколько звёздочек получилось: самое ценное — то, что ты помнишь вашу историю. ♡';$('quizOptions').innerHTML='';const again=document.createElement('button');again.className='soft tiny';again.textContent='Пройти ещё раз';again.onclick=()=>{qi=0;score=0;renderQuiz()};$('quizOptions').append(again)}};$('quizOptions').append(next)};field.addEventListener('keydown',e=>{if(e.key==='Enter')submit.click()});$('quizOptions').append(field,submit);field.focus()}
 paintWallet();renderQuiz();
 
@@ -1005,16 +1005,13 @@ function saveHarborMemory(place,chapter,choice,detail){
 }
 function persistHarborChoices(){try{localStorage.setItem('toraHarborChoices',JSON.stringify(harborChoiceHistory.slice(-120)))}catch(e){}}
 function recordHarborChoice(story,place,episode,title,choice,reply,memoryId,mini=false,relationshipEventId=null){
- harborChoiceHistory.push({id:'hc-'+Date.now()+'-'+(++harborChoiceSequence),story,place,episode,title,choice,reply,memoryId,mini,relationshipEventId,at:Date.now()});
+ const entry={id:'hc-'+Date.now()+'-'+(++harborChoiceSequence),story,place,episode,title,choice,reply,memoryId,mini,relationshipEventId,at:Date.now()};harborChoiceHistory.push(entry);
  if(harborChoiceHistory.length>120)harborChoiceHistory=harborChoiceHistory.slice(-120);
  persistHarborChoices();
- addStar();
+ if(window.ToraProgression)totalStars=window.ToraProgression.award('harbor-choice:'+entry.id,5,1).stars;else addStar();paintWallet();
 }
 function harborWalletText(){return '⭐ У тебя '+totalStars+' звёзд';}
-function spendHarborStars(amount){
- if(totalStars<amount)return false;
- totalStars-=amount;try{localStorage.setItem(walletKey,String(totalStars))}catch(e){}paintWallet();return true;
-}
+function spendHarborStars(amount){if(window.ToraProgression){if(!window.ToraProgression.spend(amount))return false;totalStars=window.ToraProgression.snapshot().stars}else{if(totalStars<amount)return false;totalStars-=amount;try{localStorage.setItem(walletKey,String(totalStars))}catch(e){}}paintWallet();return true;}
 function addHarborRewindButton(target){
  target.append(makeHarborButton('↶ Вернуться на ход назад · '+HARBOR_REWIND_COST+' ⭐',rewindHarborMove,'soft tiny harbor-back'));
 }
@@ -1158,7 +1155,7 @@ function harborArtForChapter(place,episode){
  const key=place==='prologue'?['square','shore','teahouse','observatory'][episode]||'square':place;
  return base.replace('</svg>',(accents[key]||accents.square)+'</svg>');
 }
-function saveHarborVisit(id){harborVisits[id]=(harborVisits[id]||0)+1;try{localStorage.setItem('toraHarborVisits',JSON.stringify(harborVisits))}catch(e){}}
+function saveHarborVisit(id){const first=!Number(harborVisits[id]||0);harborVisits[id]=(harborVisits[id]||0)+1;try{localStorage.setItem('toraHarborVisits',JSON.stringify(harborVisits))}catch(e){}if(first&&window.ToraProgression){totalStars=window.ToraProgression.award('harbor-first-visit:'+id,5,0).stars;paintWallet()}}
 function isHarborWritingChoice(label){return !!harborStory&&/(написать|письмо|пожелан|желание|записать|придумать название|чистую страницу|сво[её] послание|оставить слова)/iu.test(String(label))}
 const harborChapterDeepening={
   "square": [
@@ -1463,6 +1460,9 @@ function profileProgressRow(target,label,done,total){const row=profileNode('div'
 function renderVladaProfile(){
  const panel=$('profilePanel'),summary=$('profileSummary'),locations=$('profileLocations'),missions=$('profileMissions'),people=$('profilePeople');summary.replaceChildren();locations.replaceChildren();missions.replaceChildren();people.replaceChildren();
  const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;
+ const shared=window.ToraProgression?window.ToraProgression.snapshot():{level:1,xp:0,nextLevel:40,stars:totalStars};
+ const progressCard=profileNode('div','profile-stat');progressCard.append(profileNode('b','','Уровень '+shared.level),profileNode('small','','Опыт '+shared.xp+' / '+shared.nextLevel+' · '+shared.stars+' ⭐'));summary.append(progressCard);
+ const gameLink=profileNode('button','primary tiny','Открыть героя и снаряжение ✨');gameLink.type='button';gameLink.addEventListener('click',()=>document.getElementById('tora-rpg-launch')?.click());summary.append(gameLink);
  const locationDone=harborPlaces.reduce((n,p)=>n+new Set(harborChoiceHistory.filter(x=>x.story==='place'&&x.place===p.id&&Number(x.episode)>=0&&Number(x.episode)<3).map(x=>x.episode)).size,0);
  const prologueTotal=harborPrologue.length+1,prologueDone=new Set(harborChoiceHistory.filter(x=>x.story==='prologue'&&Number.isInteger(Number(x.episode))).map(x=>Number(x.episode))).size;
  const personalTotal=harborCharacters.length+harborSocialPairs.length,personalDone=new Set(harborChoiceHistory.filter(x=>x.story==='personal'&&Number(x.episode)>=0).map(x=>x.place)).size;
@@ -1484,4 +1484,4 @@ renderLandingUniverseMap();
 
 
 
-</script><script src="rpg-game.js?v=3" defer></script></body></html>
+</script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=4" defer></script></body></html>
