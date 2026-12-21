@@ -193,7 +193,29 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 </style>
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';const resetLanding=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)};resetLanding();window.addEventListener('pageshow',()=>{resetLanding();requestAnimationFrame(()=>requestAnimationFrame(resetLanding))});window.addEventListener('load',resetLanding);</script>
 <link rel="stylesheet" href="rpg-game.css?v=1">
-</head>
+<style>
+/* World art direction v1: richer moonlit landscape */
+.universe-map-wrap{border-color:#bca9f0aa;background:#090e27;box-shadow:0 28px 80px #050716c9,0 0 42px #8c6bdb20}
+.universe-map-viewport{height:clamp(390px,66vw,620px);min-height:390px;background:radial-gradient(ellipse at 52% 48%,#6a5a91 0,#35416f 29%,#19264d 61%,#080f28 100%)}
+.universe-map{background:radial-gradient(ellipse at 48% 42%,#54618a 0,#283b67 42%,#0a1634 100%);background-image:radial-gradient(ellipse at 48% 42%,#6a6797aa 0,transparent 55%),radial-gradient(ellipse at 15% 78%,#e0a6d422 0,transparent 28%),radial-gradient(ellipse at 84% 20%,#f3d9b722 0,transparent 24%),radial-gradient(#fff 1px,transparent 1.6px);background-size:auto,auto,auto,47px 47px}
+.map-island{border:1px solid #f8e7ffb8;box-shadow:inset 0 9px 22px #fff5,inset 0 -24px 35px #06152fbb,0 22px 35px #030817dd,0 0 22px #bda8ff22}
+.map-island:before{inset:4%;background:radial-gradient(ellipse at 25% 24%,#f9d5b9aa 0 5%,transparent 18%),radial-gradient(ellipse at 76% 65%,#a7f1df66 0 7%,transparent 23%),radial-gradient(ellipse at 48% 52%,#f1b6e833 0 13%,transparent 34%),linear-gradient(135deg,#d9c6f044,#0a1c3922);box-shadow:inset 0 0 0 1px #fff4}
+.map-island:after{left:6%;right:6%;bottom:-5%;height:25%;background:linear-gradient(180deg,#9aa6d2,#49577f 52%,#142747);box-shadow:0 -7px 22px #d9c6ff66}
+.map-island.harbor{background:linear-gradient(145deg,#c1a8b7 0%,#8193b3 18%,#496b8c 56%,#263d64 100%)}
+.map-island.dawn{background:linear-gradient(145deg,#f1d7bc,#a4abc0 48%,#536b8e)}
+.map-island.garden{background:linear-gradient(145deg,#d3c3cf,#8fb8aa 50%,#416e7a)}
+.map-stop{min-width:62px;padding:6px;gap:5px;text-shadow:0 2px 9px #080d28}
+.map-stop .map-pin{width:44px;height:44px;border:1px solid #fff0d9;background:radial-gradient(circle at 30% 24%,#e8c5e8,#8b75ad 43%,#3b3b67 78%);box-shadow:0 5px 18px #050b20cc,0 0 23px #d9b8ff55;font-size:21px}
+.map-stop small{max-width:118px;padding:5px 8px;border-color:#f8e2ff66;background:linear-gradient(135deg,#17172ff2,#252448f2);font-size:clamp(10px,1.8vw,12px);box-shadow:0 5px 16px #050b20bb}
+.map-stop.visited .map-pin{background:radial-gradient(circle at 30% 24%,#fff0c1,#d5a96f 48%,#79516a);box-shadow:0 0 24px #ffd78bcc}
+.map-stop.world .map-pin{width:54px;height:54px;background:radial-gradient(circle at 30% 24%,#ffe4c7,#b17db6 52%,#4c4678)}
+.map-stop:focus-visible{outline:2px solid #fff0c1;outline-offset:4px;border-radius:16px}
+.map-caption{padding:14px 16px;background:linear-gradient(110deg,#16142f,#30234c);font-size:.84rem}
+.map-caption strong{font-size:1.08rem;color:#ffe0ef}
+.map-legend{padding-bottom:15px;background:#30234c}
+#tora-rpg-launch{background:linear-gradient(120deg,#f7c5df,#ffe3b0);box-shadow:0 10px 34px #050817aa,0 0 22px #e9b9ff55}
+@media(max-width:480px){.universe-map-viewport{height:430px;min-height:430px}.map-stop .map-pin{width:40px;height:40px}.map-stop.world .map-pin{width:48px;height:48px}.map-stop small{max-width:98px;font-size:10px}}
+</style></head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div>
 
@@ -1369,7 +1391,7 @@ function renderVladaProfile(){
 }
 function closeVladaProfile(){$('profilePanel').hidden=true;$('profileButton').setAttribute('aria-expanded','false')}
 $('profileButton').setAttribute('aria-expanded','false');$('profileButton').addEventListener('click',()=>{$('profilePanel').hidden?renderVladaProfile():closeVladaProfile()});$('profileClose').addEventListener('click',closeVladaProfile);
-function renderLandingUniverseMap(){const target=$('landingUniverseMap');if(!target)return;const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;try{const staging=document.createElement('div');staging.id='landingUniverseMap';renderUniverseMap(staging,visited,isDawnIslandComplete());if(staging.children.length)target.replaceChildren(...staging.children)}catch(error){console.error('Не удалось обновить карту Вселенной:',error)}}
+function renderLandingUniverseMap(){const target=$('landingUniverseMap');if(!target)return;try{const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;const staging=document.createElement('div');staging.id='landingUniverseMap';renderUniverseMap(staging,visited,isDawnIslandComplete());if(staging.children.length)target.replaceChildren(...staging.children)}catch(error){console.error('Не удалось обновить карту Вселенной:',error);const hint=$('landingMapHint');if(hint)hint.textContent='Карта сохранена в безопасном режиме. Нажми на любую отмеченную локацию, чтобы продолжить.'}}
 renderLandingUniverseMap();
 
 
