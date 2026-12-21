@@ -59,36 +59,40 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 @media(prefers-reduced-motion:reduce){.game-moon,.traveler{animation:none}}@media(prefers-reduced-motion:reduce){.game-moon,.traveler{animation:none}}
 
 /* Интерактивная карта Вселенной Влады — единое пространство исследования */
-.universe-map-wrap{position:relative;margin:18px 0 12px;border:1px solid #e8d7ff66;border-radius:24px;overflow:hidden;background:linear-gradient(145deg,#172e40,#101b30);box-shadow:0 18px 48px #05081677}
-.universe-map-viewport{position:relative;height:clamp(330px,58vw,560px);min-height:330px;overflow:hidden;touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse at 30% 42%,#47736a 0,#294e59 40%,#142b42 78%)}
+.universe-map-wrap{position:relative;margin:18px 0 12px;border:1px solid #d9c5ff77;border-radius:26px;overflow:hidden;background:#0b1027;box-shadow:0 22px 60px #05081699,inset 0 1px #fff3}
+.universe-map-viewport{position:relative;height:clamp(360px,62vw,590px);min-height:360px;overflow:hidden;touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse at 48% 44%,#3b3268 0,#1d234b 48%,#0b1027 100%)}
 .universe-map-viewport.dragging{cursor:grabbing;touch-action:none}
-.universe-map{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;isolation:isolate;overflow:visible;transform-origin:50% 50%;will-change:transform;background:radial-gradient(ellipse at 28% 42%,#47736a 0,#294e59 40%,#142b42 78%)}
-.universe-map:before{content:"";position:absolute;inset:0;opacity:.25;background-image:radial-gradient(#d5e5c4 1px,transparent 1.5px);background-size:27px 27px;pointer-events:none}
-.map-island{position:absolute;border:2px solid #d5d4a866;border-radius:48% 52% 43% 57%;background:linear-gradient(145deg,#a4bd87,#527c70 60%,#31545b);box-shadow:inset 0 0 44px #f4edb044,0 12px 30px #07152199}
-.map-island.harbor{left:3%;top:7%;width:65%;height:85%;transform:rotate(-8deg)}
-.map-island.dawn{right:3%;top:5%;width:27%;height:31%;background:linear-gradient(145deg,#e7d2a8,#a5b18a 65%,#5f8174)}
-.map-island.garden{right:3%;bottom:5%;width:29%;height:34%;background:linear-gradient(145deg,#b9d995,#659b76 65%,#3b6c66)}
-.map-island:after{content:"";position:absolute;inset:9%;border:1px dashed #f8edc577;border-radius:48% 52% 43% 57%}
-.map-route{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.map-stop{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:48px;padding:4px 5px;border:0;background:transparent;cursor:pointer;text-shadow:0 2px 6px #071521;color:#fff;touch-action:manipulation}
-.map-stop .map-pin{display:grid;place-items:center;width:37px;height:37px;border:1px solid #fff9;border-radius:50%;background:linear-gradient(145deg,#66537f,#292342);box-shadow:0 4px 14px #080d1b99;font-size:19px;transition:transform .18s,box-shadow .18s}
-.map-stop:hover .map-pin,.map-stop:focus-visible .map-pin{transform:scale(1.16);box-shadow:0 0 0 5px #f6d8ff55,0 4px 18px #080d1b}
-.map-stop small{max-width:100px;padding:3px 6px;border-radius:8px;background:#102338b8;font-size:clamp(9px,1.8vw,12px);font-weight:700;line-height:1.15;white-space:normal}
-.map-stop.visited .map-pin{border-color:#ffe9a4;background:linear-gradient(145deg,#b68b50,#65503c)}
-.map-stop.visited:after{content:"✦";position:absolute;right:0;top:-5px;color:#ffe9a4;font-size:13px}
-.map-stop.locked{opacity:.72;filter:saturate(.6)}
-.map-stop.locked .map-pin{background:linear-gradient(145deg,#4c5366,#292c3c);border-style:dashed}
-.map-stop.world .map-pin{width:48px;height:48px;font-size:25px;background:linear-gradient(145deg,#8a5e8e,#3e4668);border:2px solid #ffe6c8}
-.map-stop.world small{font-size:clamp(10px,2vw,13px);max-width:112px}
-.map-landmark{position:absolute;z-index:2;pointer-events:none;filter:drop-shadow(0 3px 5px #102b38aa);font-size:clamp(15px,3vw,27px);opacity:.85}
-.map-compass{position:absolute;z-index:4;right:12px;top:12px;color:#fff0c8;font: bold 22px Georgia,serif;text-shadow:0 2px 8px #081521}
-.map-controls{position:absolute;z-index:5;right:10px;bottom:10px;display:flex;gap:6px}
-.map-controls button{width:38px;height:38px;border:1px solid #ffffff66;border-radius:12px;background:#14253ddd;color:#fff;font-size:20px;box-shadow:0 3px 12px #07152188;cursor:pointer}
-.map-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;background:#10172b;color:#e8dff8;font-size:.78rem}
-.map-caption strong{color:#ffe0ef;font-weight:650}
-.map-legend{display:flex;flex-wrap:wrap;gap:7px 13px;padding:0 13px 12px;background:#10172b;color:#d9cbe9;font-size:.72rem}
+.universe-map{position:absolute;left:0;top:0;width:100%;height:100%;isolation:isolate;overflow:visible;transform-origin:50% 50%;will-change:transform;background:radial-gradient(ellipse at 48% 42%,#34305f 0,#1a2046 48%,#090f25 100%)}
+.universe-map:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.72;background:radial-gradient(ellipse at 14% 16%,#c9b8ff35 0,transparent 25%),radial-gradient(ellipse at 82% 65%,#f3a9dc24 0,transparent 24%),radial-gradient(#fff 1px,transparent 1.5px);background-size:auto,auto,53px 53px;mask-image:linear-gradient(#000 0 75%,transparent)}
+.universe-map:after{content:"";position:absolute;left:34%;top:38%;width:35%;height:30%;border-radius:50%;background:radial-gradient(ellipse,#a6a4ff16,transparent 70%);filter:blur(16px);pointer-events:none}
+.map-island{position:absolute;border:1px solid #e8d9ff99;border-radius:46% 54% 42% 58%/48% 43% 57% 52%;background:linear-gradient(145deg,#8c8bb7 0%,#4c6284 17%,#354e6d 54%,#263d5a 100%);box-shadow:inset 0 8px 18px #f4eaff35,inset 0 -18px 28px #08152c99,0 18px 28px #050a1dbb;overflow:hidden}
+.map-island:before{content:"";position:absolute;inset:5%;border-radius:inherit;background:radial-gradient(ellipse at 32% 26%,#f6c6d855 0 8%,transparent 23%),radial-gradient(ellipse at 72% 66%,#8fe0dc35 0 9%,transparent 25%),linear-gradient(135deg,#d9c6f022,#0a1c3922);box-shadow:inset 0 0 0 1px #fff2}
+.map-island:after{content:"";position:absolute;left:8%;right:8%;bottom:-7%;height:24%;border-radius:50%;background:linear-gradient(180deg,#8b8dc2,#30395e 55%,#111b39);filter:blur(1px);box-shadow:0 -4px 16px #b4a7ff55}
+.map-island.harbor{left:3%;top:12%;width:63%;height:76%;transform:rotate(-7deg);background:linear-gradient(145deg,#a8a0bd 0%,#687e9a 20%,#3c5a78 56%,#253c5c 100%)}
+.map-island.dawn{right:3%;top:6%;width:28%;height:31%;transform:rotate(7deg);background:linear-gradient(145deg,#d7c6bb,#8e9bb2 48%,#4c607e)}
+.map-island.garden{right:2%;bottom:5%;width:31%;height:34%;transform:rotate(-5deg);background:linear-gradient(145deg,#b7b6c8,#759b9b 50%,#3d6874)}
+.map-route{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;filter:drop-shadow(0 0 5px #f4cfff99)}
+.map-route path:first-child{stroke:#ffe2b7;stroke-width:5;stroke-dasharray:2 15;opacity:.95}
+.map-route path:last-child{stroke:#d9b8ff;stroke-width:1.6;stroke-dasharray:2 12;opacity:.8}
+.map-landmark{position:absolute;z-index:2;pointer-events:none;filter:drop-shadow(0 4px 9px #080d28);font-size:clamp(18px,3vw,30px);opacity:.9}
+.map-compass{position:absolute;z-index:4;right:13px;top:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #f6d8ff88;border-radius:50%;background:#151533bb;color:#ffe7c2;font:bold 20px Georgia,serif;text-shadow:0 0 10px #fff}
+.map-stop{position:absolute;z-index:4;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;min-width:52px;padding:5px 6px;border:0;background:transparent;cursor:pointer;text-shadow:0 2px 7px #080d28;color:#fff;touch-action:manipulation}
+.map-stop .map-pin{display:grid;place-items:center;width:39px;height:39px;border:1px solid #f8e6ffcc;border-radius:50%;background:radial-gradient(circle at 32% 25%,#a78bd0,#51446f 58%,#252442);box-shadow:0 4px 15px #080d1b99,0 0 18px #d4b8ff33;font-size:19px;transition:transform .18s,box-shadow .18s}
+.map-stop:hover .map-pin,.map-stop:focus-visible .map-pin{transform:scale(1.13);box-shadow:0 0 0 5px #f6d8ff44,0 0 24px #e6c6ff99}
+.map-stop small{max-width:108px;padding:4px 7px;border:1px solid #e8d5ff44;border-radius:10px;background:linear-gradient(135deg,#17172fe8,#242044e8);font-size:clamp(9px,1.8vw,12px);font-weight:650;line-height:1.2;white-space:normal;box-shadow:0 4px 12px #080d2888}
+.map-stop.visited .map-pin{border-color:#ffe8a8;background:radial-gradient(circle at 32% 25%,#ffe4a3,#a67d61 60%,#54405a);box-shadow:0 0 17px #ffd78b88}
+.map-stop.visited:after{content:"✦";position:absolute;right:0;top:-5px;color:#ffe9ad;font-size:13px;text-shadow:0 0 8px #ffdb8d}
+.map-stop.locked{opacity:.76;filter:saturate(.65)}
+.map-stop.locked .map-pin{background:linear-gradient(145deg,#62677e,#30344d);border-style:dashed}
+.map-stop.world .map-pin{width:49px;height:49px;font-size:25px;border:1.5px solid #ffe6c8;background:radial-gradient(circle at 32% 25%,#d1a5d5,#65527d 60%,#30304f);box-shadow:0 0 22px #d6b8ff55}
+.map-stop.world small{font-size:clamp(10px,2vw,13px);max-width:116px}
+.map-controls{position:absolute;z-index:6;right:10px;bottom:10px;display:flex;gap:6px}
+.map-controls button{width:39px;height:39px;border:1px solid #ead8ff88;border-radius:13px;background:#151632ef;color:#fff;font-size:20px;box-shadow:0 4px 14px #070b1caa;cursor:pointer}
+.map-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 15px;background:linear-gradient(110deg,#17152f,#242044);color:#e8dff8;font-size:.8rem}
+.map-caption strong{color:#ffe0ef;font:500 1rem Georgia,serif}
+.map-legend{display:flex;flex-wrap:wrap;gap:7px 13px;padding:0 15px 13px;background:#242044;color:#d9cbe9;font-size:.73rem}
 .map-legend span{white-space:nowrap}
-@media(max-width:480px){.universe-map-viewport{height:390px;min-height:390px}.map-island.harbor{left:0;top:10%;width:70%;height:77%}.map-island.dawn{right:1%;top:4%;width:31%;height:27%}.map-island.garden{right:0;bottom:4%;width:32%;height:31%}.map-stop .map-pin{width:32px;height:32px;font-size:17px}.map-stop.world .map-pin{width:41px;height:41px}.map-stop small{max-width:78px;font-size:9px}.map-stop.world small{max-width:88px;font-size:10px}.map-caption{font-size:.7rem}}
+@media(max-width:480px){.universe-map-viewport{height:410px;min-height:410px}.map-island.harbor{left:0;top:13%;width:70%;height:73%}.map-island.dawn{right:1%;top:5%;width:31%;height:27%}.map-island.garden{right:0;bottom:4%;width:33%;height:31%}.map-stop{min-width:46px;padding:4px}.map-stop .map-pin{width:34px;height:34px;font-size:17px}.map-stop.world .map-pin{width:43px;height:43px}.map-stop small{max-width:84px;font-size:9px;padding:3px 5px}.map-stop.world small{max-width:91px;font-size:10px}.map-caption{font-size:.72rem;align-items:flex-start;flex-direction:column;gap:3px}}
 @media(prefers-reduced-motion:reduce){.map-stop .map-pin{transition:none}.universe-map{will-change:auto}}
 /* Постоянный мир гавани: свободное исследование без обязательной цепочки глав. */
 .harbor-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
@@ -1183,7 +1187,7 @@ function renderUniverseMap(container,visitedPlaces,nextWorldUnlocked){
  const wrap=document.createElement('section');wrap.className='universe-map-wrap';wrap.setAttribute('aria-label','Интерактивная карта миров');
  const viewport=document.createElement('div');viewport.className='universe-map-viewport';viewport.setAttribute('aria-label','Перемещай карту пальцем или мышью. Кнопками плюс и минус можно изменить масштаб.');
  const map=document.createElement('div');map.className='universe-map';
- map.innerHTML='<div class="map-island harbor" aria-hidden="true"></div><div class="map-island dawn" aria-hidden="true"></div><div class="map-island garden" aria-hidden="true"></div><span class="map-landmark" style="left:9%;top:17%">🌲</span><span class="map-landmark" style="left:29%;top:12%">🌳</span><span class="map-landmark" style="left:10%;top:61%">🌲</span><span class="map-landmark" style="left:54%;top:75%">🌲</span><span class="map-landmark" style="left:71%;top:12%">🌙</span><span class="map-landmark" style="left:75%;top:87%">🌸</span><span class="map-compass">✧ N</span><svg class="map-route" viewBox="0 0 1000 650" preserveAspectRatio="none" aria-hidden="true"><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none" stroke="#f8e6b6" stroke-width="9" stroke-linecap="round" stroke-dasharray="3 18" opacity=".85"/><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none" stroke="#47665b" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 13"/></svg>';
+ map.innerHTML='<div class="map-island harbor" aria-hidden="true"></div><div class="map-island dawn" aria-hidden="true"></div><div class="map-island garden" aria-hidden="true"></div><span class="map-compass" aria-hidden="true">✧ N</span><svg class="map-route" viewBox="0 0 1000 650" preserveAspectRatio="none" aria-hidden="true"><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none" stroke="#ffe2b7" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 15"/><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none" stroke="#d9b8ff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 12"/></svg>';
  const points=[['square',20,49],['cottage',39,23],['garden',49,69],['teahouse',16,75],['library',56,39],['shore',62,57],['observatory',43,87]];
  points.forEach(([id,x,y])=>{const p=harborPlaces.find(v=>v.id===id);if(!p)return;const b=document.createElement('button');b.type='button';b.className='map-stop'+(Number(harborVisits[id]||0)>0?' visited':'');b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label','Открыть локацию: '+p.name+(Number(harborVisits[id]||0)>0?' · исследовано':''));b.innerHTML='<span class="map-pin">'+p.icon+'</span><small>'+({square:'Площадь фонарей',cottage:'Домик в облаках',garden:'Сад светлячков',teahouse:'Старая чайная',library:'Библиотека',shore:'Берег ракушек',observatory:'Обсерватория'}[id]||p.name)+'</small>';b.onclick=()=>openFromMap(()=>openHarborPlace(id));map.append(b)});
  const addWorld=(id,x,y,icon,label,unlocked,action,lockedText)=>{const b=document.createElement('button');b.type='button';b.className='map-stop world'+(unlocked?'':' locked');b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',unlocked?'Открыть мир: '+label:label+' закрыт');b.innerHTML='<span class="map-pin">'+icon+'</span><small>'+label+(unlocked?'':' · 🔒')+'</small>';b.onclick=()=>{if(unlocked)openFromMap(action);else if(isLanding){$('landingMapHint').textContent=lockedText}else gameHint.textContent=lockedText};map.append(b)};
