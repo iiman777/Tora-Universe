@@ -33,7 +33,7 @@ const places=[
 {id:'observatory',name:'Обсерватория',icon:'🔭',x:65,y:48,unlock:2,desc:'Северин наблюдает за звёздными маршрутами.'}
 ];
 const initial=()=>({schemaVersion:1,runId:'run-'+Date.now(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),player:{name:'Влада',level:1,xp:0,hp:100,maxHp:100,energy:5,maxEnergy:5,companion:'tora'},currency:{stars:12},inventory:[{id:'tea',qty:1}],quest:{firstEcho:'available',echoResolved:false},relationships:{tora:2},met:['tora','miron'],visited:['square'],unlocked:['square'],equipped:['tora'],battle:null,chronicle:[],purchases:[],flags:{introSeen:false}});
-let state=load();
+let state=load();if(!Array.isArray(state.met))state.met=['tora','miron'];if(!Array.isArray(state.unlocked))state.unlocked=['square'];if(!Array.isArray(state.visited))state.visited=['square'];if(!state.player.companion)state.player.companion='tora';
 function validSave(x){return x&&x.schemaVersion===1&&x.player&&Number.isFinite(x.player.hp)&&x.currency&&Array.isArray(x.inventory)&&Array.isArray(x.visited)}
 function load(){try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const x=JSON.parse(raw);if(validSave(x))return x;try{localStorage.setItem(SAVE_KEY+'.backup-invalid',raw)}catch(e){}}}catch(e){}return initial()}
 function persist(){state.updatedAt=new Date().toISOString();try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){announce('Браузер не смог сохранить прогресс. Проверь свободное место и настройки приватности.')}}
