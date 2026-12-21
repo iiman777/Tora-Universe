@@ -258,7 +258,7 @@ function renderBattle(){
  arena.append(hero,enemy);panel.append(arena);
  if(b.over){
   panel.append($('div','rpg-empty',b.result==='defeat'?'Влада отступила. Тора, Сана и Пунь укрыли семя и помогли восстановить силы. Прогресс загадки сохранён.':'Испытание завершено. Награда добавлена в летопись.'));
-  if(b.result==='defeat')panel.append(button('Попробовать снова',garden?startGardenBattle:archive?startArchiveBattle:startBattle,true));
+  if(b.result==='defeat')panel.append(button('Попробовать снова',garden?startGardenBattle:archive?startArchiveBattle:shore?startShoreBattle:startBattle,true));
   panel.append(button('Вернуться на карту',()=>open('map')));return;
  }
  const actions=$('div','');
@@ -305,7 +305,7 @@ function winBattle(peaceful=false){
  }
  
  if(state.player.companion==='sana')state.player.hp=Math.min(state.player.maxHp,state.player.hp+8);b.result='victory';persist();renderBattle();
- announce(b.kind==='garden'?'Рой рассеян · +10 ⭐ · +40 опыта. Открыта Чайная Марты.':b.kind==='archive'?'Страж успокоен · +12 ⭐ · +45 опыта. Журнал доступен.':'Испытание завершено · +8 ⭐ · +30 опыта. Открыт Домик над облаками.');
+ announce(b.kind==='garden'?'Рой рассеян · +10 ⭐ · +40 опыта. Открыта Чайная Марты.':b.kind==='archive'?'Страж успокоен · +12 ⭐ · +45 опыта. Журнал доступен.':b.kind==='shore'?'Маяк восстановлен. Вернись на берег за уликой.':'Испытание завершено · +8 ⭐ · +30 опыта. Открыт Домик над облаками.');
 }
 function downloadSave(){try{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=$('a');a.href=url;a.download='tora-rpg-save-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);announce('Резервная копия сохранения подготовлена.')}catch(e){announce('Не удалось подготовить копию сохранения.')}}
 function newGame(){if(!confirm('Начать новое прохождение? Текущая RPG-сохранёнка будет скачана резервной копией и заменена. Память Торы и старые истории гавани не затрагиваются.'))return;try{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=$('a');a.href=url;a.download='tora-rpg-save-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}catch(e){}state=initial();persist();open('map');announce('Новое прохождение началось. Личная память Торы сохранена.')}
