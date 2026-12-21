@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Pages publish marker: source branch feature/tora-universe-night-one -->
-<html lang="ru" class="maintenance-mode">
+<html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17112f"><meta name="description" content="Маленькая вселенная, созданная для Влады."><meta name="tora-api-endpoint" content="https://tora-universe-ai.dvorcoveduard8.workers.dev/">
@@ -174,22 +174,6 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 @media(prefers-reduced-motion:reduce){.map-route path:first-child,.map-landmark{animation:none!important}}
 
 
-/* Временная бережная заглушка: весь исходный мир сохранён, но пока не запускается. */
-html.maintenance-mode,html.maintenance-mode body{min-height:100%;height:100%;overflow:hidden}
-html.maintenance-mode body{background:radial-gradient(ellipse at 50% 35%,#49366f 0,#21183e 48%,#0b0a1d 100%)}
-html.maintenance-mode body>main,html.maintenance-mode body>.glow{visibility:hidden;pointer-events:none}
-#tora-maintenance{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;padding:28px 20px max(28px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,#4c3970a8 0,transparent 55%),linear-gradient(160deg,#17132eeb,#0c1027f5);isolation:isolate}
-#tora-maintenance:before,#tora-maintenance:after{content:"";position:absolute;pointer-events:none;border-radius:50%;filter:blur(2px)}
-#tora-maintenance:before{width:min(72vw,520px);aspect-ratio:1;left:-24%;top:-35%;background:radial-gradient(circle,#d49bff22,transparent 68%)}
-#tora-maintenance:after{width:min(75vw,560px);aspect-ratio:1;right:-30%;bottom:-45%;background:radial-gradient(circle,#ffb9dc1c,transparent 68%)}
-.tora-maintenance-card{position:relative;z-index:1;width:min(540px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:clamp(24px,6vw,42px);border:1px solid #e8d6ff30;border-radius:30px;background:linear-gradient(145deg,#ffffff12,#ffffff06);box-shadow:0 24px 90px #03051366,inset 0 1px #fff2;backdrop-filter:blur(16px)}
-.maintenance-tora{display:block;width:clamp(132px,34vw,190px);height:auto;filter:drop-shadow(0 12px 28px #dcaaff55);animation:maintenanceFloat 4s ease-in-out infinite}
-@keyframes maintenanceFloat{50%{transform:translateY(-8px)}}
-.tora-maintenance-name{margin:0;color:#f5c5e3;font:400 1rem Georgia,serif;letter-spacing:.16em;text-transform:uppercase}
-.tora-maintenance-message{position:relative;margin:4px 0 0;padding:20px 22px;border:1px solid #ffffff25;border-radius:22px;background:#ffffff0d;color:#fff4ff;font:400 clamp(1.25rem,4.4vw,1.8rem)/1.55 Georgia,serif;text-wrap:pretty}
-.tora-maintenance-message:before{content:"";position:absolute;top:-8px;left:calc(50% - 8px);width:15px;height:15px;transform:rotate(45deg);border-left:1px solid #ffffff25;border-top:1px solid #ffffff25;background:#28213f}
-.tora-maintenance-stars{margin:4px 0 0;color:#cbbce5;font-size:.78rem;letter-spacing:.12em}
-@media(prefers-reduced-motion:reduce){.maintenance-tora{animation:none}}
 </style>
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';const resetLanding=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)};resetLanding();window.addEventListener('pageshow',()=>{resetLanding();requestAnimationFrame(()=>requestAnimationFrame(resetLanding))});window.addEventListener('load',resetLanding);</script>
 </head>
@@ -210,18 +194,7 @@ html.maintenance-mode body>main,html.maintenance-mode body>.glow{visibility:hidd
 <main>
 <header class="top"><span>✦ личная галактика</span><span class="pill" id="starWallet" aria-live="polite">⭐ Звёзды: 0</span><button class="pill" id="profileButton" type="button">Влада</button></header>
 <section class="profile-panel" id="profilePanel" hidden aria-labelledby="profileTitle">
- <div class="profile-panel-head"><div><h2 id="profileTitle">История Влады в этой вселенной</h2><p>Каждая встреча и каждый выбор оставляют здесь свой след.</p></div><button class="soft tiny" id="profileClose" type="button" aria-label="Закрыть летопись">Закрыть</button></div>
- <div id="profileSummary" class="profile-summary"></div><div id="profileLocations" class="profile-block"></div><div id="profileMissions" class="profile-block"></div><div id="profilePeople" class="profile-block"></div>
-</section>
-<section class="hero" id="home"><div class="eyebrow">где-то среди миллиарда звёзд</div><h1>Твоя маленькая<br>вселенная</h1><p>Я создал эту маленькую вселенную для тебя. Здесь можно выдохнуть, улыбнуться, помечтать и хотя бы ненадолго оставить весь шум за пределами этого мира. И главное — помнить, как сильно ты дорога мне.</p><button class="primary" id="enter">Начать наше путешествие ✨</button></section>
-<section class="section" id="tora"><h2>А это Тора — твоя звёздная подруга</h2><p class="sub">Она живёт среди звёзд, обожает новые истории и очень рада, что ты наконец заглянула.</p>
-<div class="pet-area"><div class="cat-wrap"><svg class="cat" id="cat" role="button" tabindex="0" aria-label="Погладить Тору" viewBox="0 0 220 210" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0fb"/><stop offset="1" stop-color="#c9baff"/></linearGradient><radialGradient id="belly"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#f4dafa" stop-opacity=".2"/></radialGradient></defs>
-<path d="M53 75 47 24 Q45 12 57 20 L91 48 Q111 39 132 48 L163 20 Q176 11 174 29 L168 78 Q187 103 179 143 Q170 184 112 185 Q51 184 41 143 Q31 104 53 75Z" fill="url(#fur)" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
-<path d="M56 49 58 31 80 51M143 51 164 30 161 53" fill="#e9b5e9" opacity=".8"/>
-<ellipse cx="110" cy="133" rx="45" ry="38" fill="url(#belly)"/>
-<ellipse cx="82" cy="101" rx="8" ry="12" fill="#8064a9"/><ellipse cx="139" cy="101" rx="8" ry="12" fill="#8064a9"/><circle cx="84" cy="97" r="3" fill="white"/><circle cx="141" cy="97" r="3" fill="white"/>
-<path d="M105 115 Q110 121 116 115 Q111 128 105 115" fill="#e78dbd"/><path d="M110 125 Q103 134 96 127 M110 125 Q117 134 124 127" fill="none" stroke="#997aa9" stroke-width="2" stroke-linecap="round"/>
+ <div class="profile-panel-head"><div><h2 id="profileTitle">История Влады в этой вселенной</h2><p>Каждая встреча и каждый выбор оставляют здесь свой след.</p></div><button class=6 115 Q111 128 105 115" fill="#e78dbd"/><path d="M110 125 Q103 134 96 127 M110 125 Q117 134 124 127" fill="none" stroke="#997aa9" stroke-width="2" stroke-linecap="round"/>
 <path d="M65 120 31 114 M65 130 29 132 M155 120 189 114 M155 130 191 132" stroke="#a88db9" stroke-width="2" stroke-linecap="round"/>
 <path d="M100 54 Q110 38 120 54" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M111 42 116 31 122 44" fill="#ffd1eb"/>
 <circle cx="45" cy="63" r="3" fill="#fff"/><circle cx="176" cy="72" r="4" fill="#fff"/><path d="M32 79l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#f7c4e7"/>
@@ -252,8 +225,7 @@ function toggleToraChat(force){const panel=$('toraChat'),open=typeof force==='bo
 function addToraMessage(role,text){const node=document.createElement('div');node.className='tora-message '+(role==='user'?'guest':'pet');node.textContent=text;$('toraChatLog').append(node);$('toraChatLog').scrollTop=$('toraChatLog').scrollHeight}
 async function sendToraMessage(event){event.preventDefault();if(toraChatBusy)return;const field=$('toraChatInput'),message=field.value.trim();if(!message)return;if(message.length>1200)return;field.value='';addToraMessage('user',message);toraChatHistory.push({role:'user',content:message});if(toraChatHistory.length>10)toraChatHistory.splice(0,toraChatHistory.length-10);toraChatBusy=true;$('toraChatSend').disabled=true;try{if(!TORA_API_ENDPOINT)throw new Error('Тора пока не подключена к серверу.');const response=await fetch(TORA_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:toraChatHistory}),signal:AbortSignal.timeout(25000)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Не удалось получить ответ.');if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('Тора задумалась и не смогла ответить.');const reply=data.reply.trim().slice(0,2400);addToraMessage('assistant',reply);toraChatHistory.push({role:'assistant',content:reply});if(toraChatHistory.length>10)toraChatHistory.splice(0,toraChatHistory.length-10);$('toraText').textContent=reply.slice(0,220)}catch(error){const fallback=!TORA_API_ENDPOINT?'Я пока не могу дотянуться до звёздного сервера. Но я никуда не пропала — оставь мне пару слов, и мы продолжим, когда связь появится. ♡':'Кажется, звёздная связь на минутку прервалась. Попробуем ещё раз чуть позже? ♡';addToraMessage('assistant',fallback)}finally{toraChatBusy=false;$('toraChatSend').disabled=false;field.focus()}}
 $('talk').onclick=()=>toggleToraChat();$('toraChatClose').onclick=()=>toggleToraChat(false);$('toraChatForm').addEventListener('submit',sendToraMessage);
-const stories={welcome:['Лунная гавань','Здесь можно снять невидимый рюкзак забот, укутаться в мягкий свет и никуда не спешить. Пусть у тебя всегда будет место, где спокойно принимают такой, какая ты есть.'],stars:['Сад желаний','Пусть каждый огонёк в этом саду напоминает: мечтать не поздно, начинать не страшно, а маленькие шаги тоже ведут к большому счастью.'],heart:['Планета сердца','Эта планета пока хранит чистые страницы. Мы ещё наполним их настоящими историями, смешными моментами и тем, что захочется оставить только между нами. А пока запомни главное: ты очень важна для меня.']};
-document.querySelectorAll('.planet').forEach(b=>b.onclick=()=>b.dataset.story==='welcome'?openMoon():show(...stories[b.dataset.story]));
+const stories={welcome:['Лунная гавань','Здесь можно снять невидимый рюкзак забот, укутаться в мягкий свет и никуда не спешить. Пусть у тебя всегда будет место, где спокойно принимают такой, какая ты есть.'],stars:['Сад желаний','Пусть каждый огонёк в этом саду напоминает: мечтать не поздно, начинать не страшно, а маленькие шаги тоже ведут к большому счастью.'],heart:['Планета сердца','Эта планета пока хранит чистые страницы. Мы ещё наполним их настоящими историями, смешными моментами и тем, что захочется оставить только между нами. А пока запомни главное: ты очень важна для меня.dataset.story==='welcome'?openMoon():show(...stories[b.dataset.story]));
 const quiz=[
 {q:'Как он представился в самом начале знакомства?',answers:['Дима','военный','27 лет'],accept:v=>v.includes('дима')&&v.includes('военн')&&v.includes('27'),why:'Дима, военный, 27 лет — именно так началось ваше знакомство. Тора умеет хранить даже самые первые слова.'},
 {q:'Какой у него любимый цвет?',answers:['серый'],accept:v=>v.includes('сер'),why:'Серый. Иногда самый спокойный цвет говорит больше любых ярких оттенков.'},
@@ -1353,5 +1325,4 @@ function renderLandingUniverseMap(){const target=$('landingUniverseMap');if(!tar
 renderLandingUniverseMap();
 
 
-}
 </script></body></html>
