@@ -156,13 +156,13 @@ function solveArchiveRiddle(answer){
  else{persist();visit(places.find(p=>p.id==='library'));announce('Нота совпала. Элиан удерживает звучание.');}
 }
 function startArchiveBattle(){if(!state.quest.archiveRiddleSolved||state.quest.archiveGuardianResolved)return;state.battle={kind:'archive',enemyHp:58,enemyMaxHp:58,resolve:2,turn:1,guard:false,intent:'surge',log:['Страж каталога поднимается из чернильного света. Он повторяет фрагмент сигнала и закрывает путь к журналу.','Элиан: «Не путай громкость с силой. Его ритм сбивается, когда мы отвечаем спокойно».'],over:false};persist();open('battle')}
-function openArchiveLog(){if(!state.quest.archiveGuardianResolved||state.quest.archiveLogFound)return;state.quest.archiveLogFound=true;state.quest.chapter=7;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'shore']));grantSharedReward('rpg:archive-log',0,8);state.chronicle.push('В Библиотеке Влада, Ливия и Элиан восстановили фрагмент бортового журнала. След ведёт к Тихому берегу, которого нет на карте.');persist();visit(places.find(p=>p.id==='library'));announce('Запись сохранена · +8 ⭐ · открыт Тихий берег.')}
+function openArchiveLog(){if(!state.quest.archiveGuardianResolved||state.quest.archiveLogFound)return;state.quest.archiveLogFound=true;state.quest.chapter=7;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'shore']));grantSharedReward('rpg:archive-log',10,8);state.chronicle.push('В Библиотеке Влада, Ливия и Элиан восстановили фрагмент бортового журнала. След ведёт к Тихому берегу, которого нет на карте.');persist();visit(places.find(p=>p.id==='library'));announce('Запись сохранена · +8 ⭐ · открыт Тихий берег.')}
 function solveTeaRecipe(answer){
  if(state.quest.teaRecipeSolved)return;
  const sequence=['mint','berry','honey'],step=state.quest.teaRecipeStep||0;
  if(answer!==sequence[step]){state.quest.teaRecipeStep=0;persist();visit(places.find(p=>p.id==='teahouse'));announce('Настой получился слишком резким. Марта напоминает порядок: мята, лунная ягода, звёздный мёд.');return}
  state.quest.teaRecipeStep=step+1;
- if(state.quest.teaRecipeStep===3){state.quest.teaRecipeSolved=true;state.quest.chapter=5;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'library']));grantSharedReward('rpg:tea-recipe',0,5);state.chronicle.push('В Чайной Марты Влада, Ива и Ори помогли выровнять сигнал Торы. Открыто письмо с печатью старой экспедиции.');persist();visit(places.find(p=>p.id==='teahouse'));announce('Настой готов · +5 ⭐ · открыта Библиотека.')}
+ if(state.quest.teaRecipeStep===3){state.quest.teaRecipeSolved=true;state.quest.chapter=5;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'library']));grantSharedReward('rpg:tea-recipe',10,5);state.chronicle.push('В Чайной Марты Влада, Ива и Ори помогли выровнять сигнал Торы. Открыто письмо с печатью старой экспедиции.');persist();visit(places.find(p=>p.id==='teahouse'));announce('Настой готов · +5 ⭐ · открыта Библиотека.')}
  else{persist();visit(places.find(p=>p.id==='teahouse'));announce('Марта кивает: первая нота легла верно.')}
 }
 function openTeaLetter(){if(state.quest.teaLetterFound)return;state.quest.teaLetterFound=true;state.chronicle.push('Ори передал письмо без отправителя. В нём упоминаются бортовой журнал, архивная копия сигнала и корабль, исчезнувший за горизонтом событий.');persist();visit(places.find(p=>p.id==='teahouse'));announce('Письмо прочитано. Новый след ведёт в Библиотеку.')}
@@ -194,7 +194,7 @@ function solveCottageRiddle(answer){
  const sequence=['moon','star','lantern'],step=state.quest.cottageRiddleStep||0;
  if(answer!==sequence[step]){state.quest.cottageRiddleStep=0;persist();visit(places.find(p=>p.id==='cottage'));announce('Огоньки погасли. Эйра тихо повторяет подсказку: луна, звезда, фонарь. Начни последовательность сначала.');return}
  state.quest.cottageRiddleStep=step+1;
- if(state.quest.cottageRiddleStep===3){state.quest.cottageRiddleSolved=true;state.quest.chapter=2;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'garden']));grantSharedReward('rpg:cottage-riddle',0,3);state.chronicle.push('В домике над облаками Влада разгадала световую схему Эйры. Последовательность луны, звезды и фонаря совпала с символом на металлическом фрагменте. Открыта тропа в Ночной сад.');persist();visit(places.find(p=>p.id==='cottage'));announce('Загадка решена · +3 ⭐ · открыта дорога в Ночной сад.')}
+ if(state.quest.cottageRiddleStep===3){state.quest.cottageRiddleSolved=true;state.quest.chapter=2;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'garden']));grantSharedReward('rpg:cottage-riddle',10,3);state.chronicle.push('В домике над облаками Влада разгадала световую схему Эйры. Последовательность луны, звезды и фонаря совпала с символом на металлическом фрагменте. Открыта тропа в Ночной сад.');persist();visit(places.find(p=>p.id==='cottage'));announce('Загадка решена · +3 ⭐ · открыта дорога в Ночной сад.')}
  else{persist();visit(places.find(p=>p.id==='cottage'));announce('Верно. Следующий огонь загорается в окне.')}
 }
 function gardenPuzzle(answer){
@@ -202,7 +202,7 @@ function gardenPuzzle(answer){
  const sequence=['blue','gold','silver'],step=state.quest.gardenPuzzleStep||0;
  if(answer!==sequence[step]){state.quest.gardenPuzzleStep=0;persist();announce('Огоньки погасли и вспыхнули снова. Пунь советует начать с цвета предрассветного неба.');visit(places.find(p=>p.id==='garden'));return}
  state.quest.gardenPuzzleStep=step+1;
- if(state.quest.gardenPuzzleStep===3){state.quest.gardenPuzzleSolved=true;state.quest.chapter=3;grantSharedReward('rpg:garden-puzzle',0,4);state.chronicle.push('В Ночном саду Влада повторила последовательность трёх искр. Пунь нашёл под корнями семя-память, и из глубины ответил незнакомый механический ритм.');persist();visit(places.find(p=>p.id==='garden'));announce('Загадка решена · +4 ⭐ · найдено семя-память.')}
+ if(state.quest.gardenPuzzleStep===3){state.quest.gardenPuzzleSolved=true;state.quest.chapter=3;grantSharedReward('rpg:garden-puzzle',10,4);state.chronicle.push('В Ночном саду Влада повторила последовательность трёх искр. Пунь нашёл под корнями семя-память, и из глубины ответил незнакомый механический ритм.');persist();visit(places.find(p=>p.id==='garden'));announce('Загадка решена · +4 ⭐ · найдено семя-память.')}
  else{persist();visit(places.find(p=>p.id==='garden'));announce('Верно. Следующий огонёк уже просыпается.')}
 }
 function startGardenBattle(){
