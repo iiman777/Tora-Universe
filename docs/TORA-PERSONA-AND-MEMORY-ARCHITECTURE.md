@@ -175,3 +175,18 @@
 GitHub Actions workflow `Tora persona and memory checks` completed successfully on commit `7963247cd18b4f571560e41c88a6af0115d716bb`: 10 tests passed, 0 failed. Coverage includes the persona/anti-spoiler contract, explicit-memory parsing, root/preview parity, D1 binding and schema presence, profile partitioning, D1 GET/POST behavior and origin/profile validation.
 
 The later Worker correction reads the selected profile from the POST body, matching the browser client payload; this behavior is covered by the passing endpoint test. This confirms mocked Worker behavior only. The remote D1 migration and production deployment are still pending.
+
+ 
+### Shared memory scope — 2026-12-22
+
+Добавлено третье пространство памяти — «Общее», рядом с профилями Влады и Димы:
+
+- Личные профили сохраняют собственные записи.
+- При диалоге из личного профиля Тора получает его воспоминания и совместные записи из пространства «Общее».
+- При выборе «Общее» Тора работает с совместными записями.
+- Системная инструкция требует предлагать сохранить важный долгосрочный факт и ждать явного согласия, не записывать весь разговор автоматически.
+- Выбор профиля сохраняется между перезагрузками; существующая локальная база Влады остаётся прежней.
+
+SQL migration 0001 расширена до трёх допустимых пространств. Так как миграция ещё не применялась к удалённой D1, менять её сейчас безопасно. После применения миграции её файл не следует редактировать — дальнейшие изменения схемы оформлять отдельными миграциями.
+
+Проверки GitHub Actions для инкремента с shared memory: 10/10 PASS. Дополнительная проверка preview scripts/UI добавлена следующим коммитом и ожидает отдельного результата CI.
