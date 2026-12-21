@@ -51,6 +51,9 @@ test('memory profiles are separated in local storage and sent to the Worker', ()
   assert.match(memory, /DB_NAME_PREFIX='tora-universe-memory-'/);
   assert.match(memory, /function setProfile\(profile\)/);
   assert.match(memory, /activeProfile=next/);
+  assert.match(memory, /'shared'/);
+  assert.match(worker, /profile IN \(\?, 'shared'\)/);
+  assert.match(worker, /согласия/);
   assert.match(worker, /body\.profile/);
 });
 
