@@ -70,7 +70,8 @@ function renderMap(){
  else if(!state.quest.teaLetterFound){missionText='Настой восстановил сигнал, и Ори нашёл письмо с печатью экспедиции. Вернись в Чайную и прочитай его.';missionAction=()=>visit(places.find(p=>p.id==='teahouse'));}
  else if(!state.quest.archiveRiddleSolved){missionText='Ливия и Элиан нашли в каталоге музыкальный шифр. Восстанови четыре ноты, чтобы открыть архивную полку.';missionAction=()=>visit(places.find(p=>p.id==='library'));}
  else if(!state.quest.archiveGuardianResolved){missionText='Шифр снял печать, но каталог защищает Страж забытых записей. Пройди испытание вместе с Тора и выбранным спутником.';missionAction=()=>visit(places.find(p=>p.id==='library'));}
- else{missionText='Страж отступил. Прочитай восстановленный бортовой журнал и узнай, куда ведёт последний сигнал.';missionAction=()=>visit(places.find(p=>p.id==='library'));}
+ else if(!state.quest.archiveLogFound){missionText='Страж отступил. Прочитай восстановленный бортовой журнал и узнай, куда ведёт последний сигнал.';missionAction=()=>visit(places.find(p=>p.id==='library'));}
+ else{missionText='Бортовой журнал указывает на Тихий берег — место, которого нет на обычных картах. Отправляйся туда за следующим следом.';missionAction=()=>visit(places.find(p=>p.id==='shore'));}
  mission.append($('span','rpg-pill','ТВОЙ СЛЕДУЮЩИЙ ШАГ'),$('p','',missionText),button(missionLabel,missionAction,true));
  intro.append(mission);panel.append(intro);
  const map=$('div','rpg-map'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','rpg-map-route');
