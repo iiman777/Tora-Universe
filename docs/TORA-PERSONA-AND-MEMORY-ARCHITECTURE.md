@@ -168,3 +168,10 @@
 - Проверен синтаксический разбор Worker, обоих файлов локальной памяти и двух inline-скриптов preview: ошибок разбора не обнаружено.
 - Проверено совпадение root/preview модулей памяти, наличие D1 binding, SQL migration, профилей и маршрута /memory.
 - Полный Node test suite не запускался; интеграция с удалённой D1, развёртывание Worker и мобильный браузерный QA ещё не выполнены.
+
+ 
+### Contract test result — 2026-12-22
+
+GitHub Actions workflow `Tora persona and memory checks` completed successfully on commit `7963247cd18b4f571560e41c88a6af0115d716bb`: 10 tests passed, 0 failed. Coverage includes the persona/anti-spoiler contract, explicit-memory parsing, root/preview parity, D1 binding and schema presence, profile partitioning, D1 GET/POST behavior and origin/profile validation.
+
+The later Worker correction reads the selected profile from the POST body, matching the browser client payload; this behavior is covered by the passing endpoint test. This confirms mocked Worker behavior only. The remote D1 migration and production deployment are still pending.
