@@ -174,6 +174,21 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 @media(prefers-reduced-motion:reduce){.map-route path:first-child,.map-landmark{animation:none!important}}
 
 
+/* Мобильный режим: меньше постоянной отрисовки и стабильные жесты карты. */
+@media (max-width: 700px), (pointer: coarse){
+ .universe-map-viewport{touch-action:none;overscroll-behavior:contain}
+ .universe-map,.map-route,.map-island,.map-stop,.map-stop .map-pin{backface-visibility:hidden}
+ .map-route{filter:none}
+ .map-island{box-shadow:inset 0 5px 12px #f4eaff22,inset 0 -12px 20px #08152c88,0 10px 18px #050a1d99}
+ .map-island:after{filter:none;box-shadow:0 -3px 10px #b4a7ff33}
+ .map-stop .map-pin,.map-stop small,.map-controls button{box-shadow:0 2px 8px #080d1b88}
+ .map-stop .map-pin{transition:none}
+ .map-stop:hover .map-pin,.map-stop:focus-visible .map-pin{transform:none;box-shadow:0 2px 8px #080d1b88}
+ .sky .star{animation:none!important;box-shadow:0 0 5px 1px #e8d9ff}
+ .glow{display:none;filter:none}
+ .section,.harbor-character-section,.harbor-character-card,.tora-chat{backdrop-filter:none!important}
+ .hero h1{ text-shadow:0 0 18px #d6a5ff50}
+}
 </style>
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';const resetLanding=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)};resetLanding();window.addEventListener('pageshow',()=>{resetLanding();requestAnimationFrame(()=>requestAnimationFrame(resetLanding))});window.addEventListener('load',resetLanding);</script>
 </head>
@@ -212,7 +227,7 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 <script>
 
 
-const sky=document.getElementById('sky');for(let i=0;i<95;i++){const s=document.createElement('i');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.setProperty('--d',(2+Math.random()*4)+'s');s.style.animationDelay=(-Math.random()*5)+'s';sky.append(s)}
+const sky=document.getElementById('sky'),starCount=window.matchMedia('(pointer:coarse)').matches?28:95;for(let i=0;i<starCount;i++){const s=document.createElement('i');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.setProperty('--d',(2+Math.random()*4)+'s');s.style.animationDelay=(-Math.random()*5)+'s';sky.append(s)}
 const $=id=>document.getElementById(id),overlay=$('overlay');
 function show(title,body){$('dialogTitle').textContent=title;$('dialogText').textContent=body;overlay.classList.add('show')}
 function hide(){overlay.classList.remove('show')}
