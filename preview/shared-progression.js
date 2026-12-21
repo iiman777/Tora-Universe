@@ -2,7 +2,7 @@
 const KEY='tora-shared-progression-v1',RPG_KEY='tora-rpg-save-v1';
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
 let data=read(KEY);
-if(!data||typeof data!=='object'||Array.isArray(data)){const old=read(RPG_KEY),main=Math.max(0,Number(localStorage.getItem('toraStars'))||0),game=Math.max(0,Number(old?.currency?.stars)||12);data={schemaVersion:1,xp:Math.max(0,Number(old?.player?.xp)||0),level:Math.max(1,Number(old?.player?.level)||1),stars:main+game,events:[]}}
+if(!data||typeof data!=='object'||Array.isArray(data)){const old=read(RPG_KEY)||read('tora-rpg-save'),main=Math.max(0,Number(localStorage.getItem('toraStars'))||0),game=old?Math.max(0,Number(old.currency?.stars)||0):12;data={schemaVersion:1,xp:Math.max(0,Number(old?.player?.xp)||0),level:Math.max(1,Number(old?.player?.level)||1),stars:main+game,events:[]}}
 else{data.xp=Math.max(0,Number(data.xp)||0);data.level=Math.max(1,Number(data.level)||1);data.stars=Math.max(0,Number(data.stars)||0);data.events=Array.isArray(data.events)?data.events:[]}
 function sync(levelUps=0){try{localStorage.setItem('toraStars',String(data.stars))}catch(_){}const save=read(RPG_KEY);if(save?.player&&save?.currency){if(levelUps>0){save.player.maxHp=(Number(save.player.maxHp)||100)+10*levelUps;save.player.hp=save.player.maxHp;save.player.maxEnergy=(Number(save.player.maxEnergy)||5)+levelUps;save.player.energy=save.player.maxEnergy}save.player.xp=data.xp;save.player.level=data.level;save.currency.stars=data.stars;write(RPG_KEY,save)}write(KEY,data)}
 function snapshot(){return{xp:data.xp,level:data.level,stars:data.stars,nextLevel:data.level*40,events:data.events.length}}
