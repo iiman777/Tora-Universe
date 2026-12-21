@@ -17,7 +17,7 @@
 
 ## CI/CD и фактический блокер
 - `.github/workflows/deploy-worker.yml` автоматически деплоит только изменения `worker/**` в ветке `feature/tora-universe-night-one`.
-- Для workflow используются GitHub repository secrets `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID`.
+- Для workflow нужен GitHub repository secret `CLOUDFLARE_API_TOKEN`. Account ID закреплён в `worker/wrangler.toml` (это публичный идентификатор аккаунта, не секрет).
 - Исторический запуск Worker workflow `50692373857` завершился ошибкой Cloudflare API `Authentication error [code: 10000]` при доступе к Worker `tora-universe-ai`. Это означает, что токен, сохранённый в GitHub, не имеет нужного доступа к существующему Worker (или выдан для неверного account scope). Worker deployment не подтверждён.
 - Нужен новый Cloudflare API token с ролью **Workers Editor** на конкретный существующий Worker `tora-universe-ai` (либо на весь продукт Workers) и **Account Settings Read**, если Cloudflare запрашивает account metadata. Обновить GitHub secret `CLOUDFLARE_API_TOKEN`; секрет в чат не отправлять. Account ID уже задан как `CLOUDFLARE_ACCOUNT_ID`.
 - Wrangler в workflow закреплён на версии `4.176.0`.
