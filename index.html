@@ -1111,7 +1111,7 @@ $('gameClose').onclick=closeMoon;moonGame.onclick=e=>{if(e.target===moonGame)clo
 try{if(localStorage.getItem('toraVisited'))$('enter').textContent='Вернуться к Торе ✨'}catch(e){}
 
 function profileNode(tag,className,text){const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n}
-function profileProgressRow(target,label,done,total){const row=profileNode('div','profile-progress-row');row.append(profileNode('span','',label),profileNode('b','',(total?Math.round(done/total*100):0)+'% · '+done+'/'+total));const track=profileNode('div','profile-progress-track');const fill=profileNode('div','profile-progress-fill');fill.style.width+(total?Math.max(0,Math.min(100,done/total*100)):0)+'%';track.append(fill);row.append(track);target.append(row)}
+function profileProgressRow(target,label,done,total){const row=profileNode('div','profile-progress-row');row.append(profileNode('span','',label),profileNode('b','',(total?Math.round(done/total*100):0)+'% · '+done+'/'+total));const track=profileNode('div','profile-progress-track');const fill=profileNode('div','profile-progress-fill');fill.style.width=(total?Math.max(0,Math.min(100,done/total*100)):0)+'%';track.append(fill);row.append(track);target.append(row)}
 function renderVladaProfile(){
  const panel=$('profilePanel'),summary=$('profileSummary'),locations=$('profileLocations'),missions=$('profileMissions'),people=$('profilePeople');summary.replaceChildren();locations.replaceChildren();missions.replaceChildren();people.replaceChildren();
  const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;
