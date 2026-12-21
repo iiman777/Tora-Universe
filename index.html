@@ -217,7 +217,28 @@ footer{text-align:center;color:#a99abb;font-size:.8rem;padding:28px 0 5px}
 <circle cx="45" cy="63" r="3" fill="#fff"/><circle cx="176" cy="72" r="4" fill="#fff"/><path d="M32 79l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#f7c4e7"/>
 </svg></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада! Наконец-то ты здесь! Я Тора — хранительница этой маленькой галактики. Я приготовила для тебя кое-что особенное. Ну что, отправимся смотреть? ✨</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
 <div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Можно поговорить с Торой ✨</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="1200" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></form></div></section>
-<section class="section universe-section" id="planets"><div class="universe-heading"><div class="eyebrow">твои дороги среди звёзд</div><h2>Карта маленькой вселенной</h2><p class="sub">Каждый огонёк — место, где тебя уже ждёт история. Коснись его, чтобы отправиться туда.</p></div><div id="landingUniverseMap"></div><p class="universe-footnote" id="landingMapHint" aria-live="polite">Знакомые места будут загораться мягким золотым светом, а новые миры откроются по мере путешествия.</p></section>
+<section class="section universe-section" id="planets"><div class="universe-heading"><div class="eyebrow">твои дороги среди звёзд</div><h2>Карта маленькой вселенной</h2><p class="sub">Каждый огонёк — место, где тебя уже ждёт история. Коснись его, чтобы отправиться туда.</p></div><div id="landingUniverseMap">
+<div class="universe-map-wrap" aria-label="Карта миров">
+ <div class="universe-map-viewport">
+  <div class="universe-map" aria-hidden="true">
+   <div class="map-island harbor"></div><div class="map-island dawn"></div><div class="map-island garden"></div>
+   <svg class="map-route" viewBox="0 0 1000 650" preserveAspectRatio="none"><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none"/><path d="M155 325 C235 250 300 210 390 280 S530 430 610 300 S735 175 825 190 M610 300 C700 390 750 480 850 500" fill="none"/></svg>
+   <span class="map-compass">✧ N</span>
+   <span class="map-stop" style="left:20%;top:49%"><span class="map-pin">🏮</span><small>Площадь фонарей</small></span>
+   <span class="map-stop" style="left:39%;top:23%"><span class="map-pin">☁️</span><small>Домик в облаках</small></span>
+   <span class="map-stop" style="left:49%;top:69%"><span class="map-pin">🌿</span><small>Сад светлячков</small></span>
+   <span class="map-stop" style="left:16%;top:75%"><span class="map-pin">🫖</span><small>Старая чайная</small></span>
+   <span class="map-stop" style="left:56%;top:39%"><span class="map-pin">📚</span><small>Библиотека</small></span>
+   <span class="map-stop" style="left:62%;top:57%"><span class="map-pin">🐚</span><small>Берег ракушек</small></span>
+   <span class="map-stop" style="left:43%;top:87%"><span class="map-pin">🔭</span><small>Обсерватория</small></span>
+   <span class="map-stop world locked" style="left:82%;top:20%"><span class="map-pin">🌅</span><small>Остров Тихий рассвет</small></span>
+   <span class="map-stop world locked" style="left:84%;top:76%"><span class="map-pin">🌸</span><small>Сад желаний</small></span>
+  </div>
+ </div>
+ <div class="map-caption"><strong>Вселенная Влады</strong><span>✦ Исследуй дороги и открывай миры</span></div>
+ <div class="map-legend"><span>🟡 Исследованное место</span><span>🔒 Пока закрыто</span><span>✧ Новый путь впереди</span></div>
+</div>
+</div><p class="universe-footnote" id="landingMapHint" aria-live="polite">Знакомые места будут загораться мягким золотым светом, а новые миры откроются по мере путешествия.</p></section>
 <section class="section" id="first-meeting"><h2>С одного сообщения началась целая история 💌</h2><p class="sub">Иногда всё большое начинается с самого простого. Ваша история началась с обычного сообщения — и ответа, который я до сих пор помню.</p><div class="speech">Однажды я написал тебе и предложил просто пообщаться. А ты ответила так, что эти слова хочется сохранить навсегда:<br><br><strong>«В общении ничего страшного)))»</strong><br><br>Тогда мы ещё не знали, сколько всего может вырасти из одного короткого сообщения. А теперь у этой истории уже есть своя маленькая вселенная.</div></section>
 <section class="section" id="quiz"><h2>Продолжение следует ✨</h2><p class="sub">Жду, что ещё вспомнить :) Эта вселенная будет расти вместе с новыми историями, встречами и маленькими подробностями о тебе.</p><div class="speech" style="text-align:center;font-family:Georgia,serif;font-size:1.15rem;color:#ffd2e9">«Самое интересное мы ещё только вспомним» ♡</div><div hidden><div id="quizCard"><strong id="quizProgress"></strong><p id="quizQuestion"></p><div id="quizOptions"></div><p id="quizFeedback"></p></div></div></section>
 <footer>Для тебя — с теплом, нежностью и щепоткой звёздной пыли ✦</footer>
@@ -1347,7 +1368,7 @@ function renderVladaProfile(){
 }
 function closeVladaProfile(){$('profilePanel').hidden=true;$('profileButton').setAttribute('aria-expanded','false')}
 $('profileButton').setAttribute('aria-expanded','false');$('profileButton').addEventListener('click',()=>{$('profilePanel').hidden?renderVladaProfile():closeVladaProfile()});$('profileClose').addEventListener('click',closeVladaProfile);
-function renderLandingUniverseMap(){const target=$('landingUniverseMap');if(!target)return;target.replaceChildren();const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;renderUniverseMap(target,visited,isDawnIslandComplete())}
+function renderLandingUniverseMap(){const target=$('landingUniverseMap');if(!target)return;const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;try{const staging=document.createElement('div');staging.id='landingUniverseMap';renderUniverseMap(staging,visited,isDawnIslandComplete());if(staging.children.length)target.replaceChildren(...staging.children)}catch(error){console.error('Не удалось обновить карту Вселенной:',error)}}
 renderLandingUniverseMap();
 
 
