@@ -42,7 +42,7 @@ function validSave(x){return !!(x&&typeof x==='object'&&x.player&&Number.isFinit
 function normalizeSave(x){const base=initial(),out=Object.assign(base,x);out.player=Object.assign(base.player,x.player||{});out.currency=Object.assign(base.currency,x.currency||{});out.quest=Object.assign(base.quest,x.quest||{});out.flags=Object.assign(base.flags,x.flags||{});out.relationships=Object.assign(base.relationships,x.relationships||{});for(const k of ['inventory','met','unlocked','visited','equipped','chronicle','purchases'])out[k]=Array.isArray(x[k])?x[k]:base[k];out.equipment=Object.assign({outfit:null,cloak:null,gloves:null,boots:null},x.equipment||{});out.schemaVersion=1;return out}
 function load(){for(const key of [SAVE_KEY,OLD_KEY]){try{const raw=localStorage.getItem(key);if(!raw)continue;const x=JSON.parse(raw);if(validSave(x))return normalizeSave(x);try{localStorage.setItem(SAVE_KEY+'.backup-invalid',raw)}catch(e){}}catch(e){}}return initial()}
 function grantSharedReward(id,xp,stars){if(window.ToraProgression)window.ToraProgression.award(id,xp,stars);else{state.player.xp+=xp;state.currency.stars+=stars}if(window.ToraProgression)window.ToraProgression.apply(state)}function spendSharedStars(amount){if(window.ToraProgression){const ok=window.ToraProgression.spend(amount);window.ToraProgression.apply(state);return ok}if(state.currency.stars<amount)return false;state.currency.stars-=amount;return true}
-function persist(){if(window.ToraProgression)window.ToraProgression.apply(state);state.updatedAt=new Date().toISOString();try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){announce('Браузер не смог сохранить прогресс. Проверь свободное место и настройки приватности.')}}
+function persist(){if(window.ToraProgression){window.ToraProgression.syncWorld(state.visited,state.unlocked);window.ToraProgression.apply(state)}state.updatedAt=new Date().toISOString();try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){announce('Браузер не смог сохранить прогресс. Проверь свободное место и настройки приватности.')}}
 function announce(s){const n=document.querySelector('#tora-rpg-status');if(n)n.textContent=s}
 const root=$('div');root.id='tora-rpg-root';root.innerHTML='<header class="rpg-top"><div><div class="rpg-brand">✦ Tora-Universe · RPG</div><small id="tora-rpg-status" class="rpg-muted">Путешествие Влады</small></div><button class="rpg-close" type="button" aria-label="Закрыть игру">✕</button></header><main class="rpg-main"><nav class="rpg-tabs" aria-label="Разделы игры"></nav><section class="rpg-panel" aria-live="polite"></section></main>';
 document.body.append(root);
@@ -81,6 +81,7 @@ function renderMap(){
  panel.append(map);const info=$('div','rpg-card');info.append($('div','rpg-row',''));info.firstChild.append($('b','','⭐ '+state.currency.stars+' звёзд'),$('span','rpg-pill','Уровень '+state.player.level));info.append($('p','rpg-muted','Открыто мест: '+state.unlocked.length+' из '+places.length+'. Следующая история ждёт своего часа.'));panel.append(info);
 }
 function visit(p){
+ if(window.ToraProgression)window.ToraProgression.visitLocation(p.id);
  if(!state.visited.includes(p.id))state.visited.push(p.id);
  state.player.location=p.id;
  characters.filter(ch=>ch.place===p.id).forEach(ch=>{if(!state.met.includes(ch.id))state.met.push(ch.id)});
