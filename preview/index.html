@@ -1009,7 +1009,7 @@ function recordHarborChoice(story,place,episode,title,choice,reply,memoryId,mini
  const entry={id:'hc-'+Date.now()+'-'+(++harborChoiceSequence),story,place,episode,title,choice,reply,memoryId,mini,relationshipEventId,at:Date.now()};harborChoiceHistory.push(entry);
  if(harborChoiceHistory.length>120)harborChoiceHistory=harborChoiceHistory.slice(-120);
  persistHarborChoices();
- if(window.ToraProgression)totalStars=window.ToraProgression.award('harbor-choice:'+entry.id,5,1).stars;else addStar();paintWallet();
+ if(window.ToraProgression)totalStars=window.ToraProgression.award('harbor-choice:'+story+':'+(place||'none')+':'+episode+':'+(mini?'mini':'main'),5,1).stars;else addStar();paintWallet();
 }
 function harborWalletText(){return '⭐ У тебя '+totalStars+' звёзд';}
 function spendHarborStars(amount){if(window.ToraProgression){if(!window.ToraProgression.spend(amount))return false;totalStars=window.ToraProgression.snapshot().stars}else{if(totalStars<amount)return false;totalStars-=amount;try{localStorage.setItem(walletKey,String(totalStars))}catch(e){}}paintWallet();return true;}
