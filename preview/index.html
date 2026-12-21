@@ -1441,7 +1441,7 @@ function normalizeHarborChoiceLabel(label){return String(label??'').trim()}funct
  recordHarborChoice(harborStory,harborCurrent,harborEpisode,storyForVlada(e.title),label,storyForVlada(result),memoryId,true);
  Array.from(mini.querySelectorAll('button')).forEach(x=>x.disabled=true);
  const out=document.createElement('p');out.className='mini-result';out.textContent=result+' · +1 ⭐';mini.append(out);addHarborRewindButton(mini)
-},'mini-choice')));gameChoices.append(mini)}const storyTools=document.createElement('div');storyTools.className='harbor-story-tools';if(harborChoiceHistory.length)addHarborRewindButton(storyTools);const restartStory=makeHarborButton('🌠 Полностью переиграть большую историю · '+HARBOR_RESTART_COST+' ⭐',restartHarborTale,'soft tiny harbor-back');restartStory.disabled=totalStars<HARBOR_RESTART_COST;restartStory.style.opacity=restartStory.disabled?'.5':'1';storyTools.append(restartStory);gameChoices.append(storyTools);gameChoices.append(makeHarborButton('← Вернуться на площадь',showHarborHub,'soft tiny harbor-back'));scrollHarborToStory()}
+},'mini-choice')));gameChoices.append(mini)}const sharedHero=window.ToraProgression?window.ToraProgression.snapshot():{level:1,xp:0,nextLevel:40,stars:totalStars};const heroStatus=document.createElement('div');heroStatus.className='profile-stat';heroStatus.textContent='🌙 Влада · уровень '+sharedHero.level+' · опыт '+sharedHero.xp+'/'+sharedHero.nextLevel+' · '+sharedHero.stars+' ⭐';gameChoices.append(heroStatus);gameChoices.append(makeHarborButton('🎒 Подготовить героиню · рюкзак, магазин и спутники',()=>{if(window.openToraRpgTab)window.openToraRpgTab('hero')},'soft tiny harbor-back'));const storyTools=document.createElement('div');storyTools.className='harbor-story-tools';if(harborChoiceHistory.length)addHarborRewindButton(storyTools);const restartStory=makeHarborButton('🌠 Полностью переиграть большую историю · '+HARBOR_RESTART_COST+' ⭐',restartHarborTale,'soft tiny harbor-back');restartStory.disabled=totalStars<HARBOR_RESTART_COST;restartStory.style.opacity=restartStory.disabled?'.5':'1';storyTools.append(restartStory);gameChoices.append(storyTools);gameChoices.append(makeHarborButton('← Вернуться на площадь',showHarborHub,'soft tiny harbor-back'));scrollHarborToStory()}
 
 function resetMoonTale(){moonStep=0;moonMemory={path:'',keepsake:'',tea:'',wish:'',wishText:'',pause:''}}
 function startMoonTale(){resetMoonTale();renderMoon()}
@@ -1463,7 +1463,7 @@ function renderVladaProfile(){
  const visited=harborPlaces.filter(p=>(Number(harborVisits[p.id])||0)>0).length;
  const shared=window.ToraProgression?window.ToraProgression.snapshot():{level:1,xp:0,nextLevel:40,stars:totalStars};
  const rpgSave=(()=>{try{return JSON.parse(localStorage.getItem('tora-rpg-save-v1')||'null')}catch(e){return null}})();const itemCount=Array.isArray(rpgSave?.inventory)?rpgSave.inventory.reduce((n,x)=>n+Math.max(0,Number(x.qty)||0),0):0;const gearCount=rpgSave?.equipment?Object.values(rpgSave.equipment).filter(Boolean).length:0;const progressCard=profileNode('div','profile-stat');progressCard.append(profileNode('b','','Уровень '+shared.level),profileNode('small','','Опыт '+shared.xp+' / '+shared.nextLevel+' · '+shared.stars+' ⭐ · предметы '+itemCount+' · экипировка '+gearCount));summary.append(progressCard);
- const gameLink=profileNode('button','primary tiny','Открыть героя и снаряжение ✨');gameLink.type='button';gameLink.addEventListener('click',()=>document.getElementById('tora-rpg-launch')?.click());summary.append(gameLink);
+ const gameLink=profileNode('button','primary tiny','Открыть героя и снаряжение ✨');gameLink.type='button';gameLink.addEventListener('click',()=>window.openToraRpgTab?window.openToraRpgTab('hero'):document.getElementById('tora-rpg-launch')?.click());summary.append(gameLink);
  const locationDone=harborPlaces.reduce((n,p)=>n+new Set(harborChoiceHistory.filter(x=>x.story==='place'&&x.place===p.id&&Number(x.episode)>=0&&Number(x.episode)<3).map(x=>x.episode)).size,0);
  const prologueTotal=harborPrologue.length+1,prologueDone=new Set(harborChoiceHistory.filter(x=>x.story==='prologue'&&Number.isInteger(Number(x.episode))).map(x=>Number(x.episode))).size;
  const personalTotal=harborCharacters.length+harborSocialPairs.length,personalDone=new Set(harborChoiceHistory.filter(x=>x.story==='personal'&&Number(x.episode)>=0).map(x=>x.place)).size;
@@ -1485,4 +1485,4 @@ renderLandingUniverseMap();
 
 
 
-</script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=4" defer></script></body></html>
+</script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=5" defer></script></body></html>
