@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const worker = await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8');
+
+test('home screen presents Tora and her chat as the only visible experience', () => {
+  assert.match(page, /<section class="section" id="tora">/);
+  assert.match(page, /id="toraChat"/);
+  assert.match(page, /header\.top,\.profile-panel,\.hero,#planets,#first-meeting,#quiz,main>footer/);
+  assert.match(page, /#tora\{width:100%;min-height:calc\(100dvh/);
+  assert.match(page, /Тора рядом ♡/);
+});
+
+test('Tora can be candid about Instagram boundaries without shaming or coercion', () => {
+  assert.match(worker, /общения с другими мужчинами в Instagram/);
+  assert.match(worker, /прямо, но бережно упрекнуть/);
+  assert.match(worker, /не унижай и не стыди Владу/);
+  assert.match(worker, /Не начинай эту тему сама без повода/);
+  assert.match(worker, /не используй сведения из личных разговоров Димы/);
+});
