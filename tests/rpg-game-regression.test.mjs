@@ -43,3 +43,14 @@ test('story journal and map reflect chapter progress', () => {
   assert.match(source, /Глава II · Сад, который растёт против карты/);
   assert.match(source, /Продолжить в Ночном саду/);
 });
+
+test('prologue battle screen has an explicit start action after speaking to Miron', () => {
+  assert.match(source, /state\.quest\.firstEcho==='investigate'\)[\s\S]*?button\('⚔ Начать испытание',startBattle,true\)/);
+  assert.match(source, /function talkToMiron\(\)/);
+  assert.match(source, /function startBattle\(\)/);
+});
+
+test('combat can recover energy when attacks and peaceful resolution are unavailable', () => {
+  assert.match(source, /function recoverEnergy\(\)/);
+  assert.match(source, /button\('✨ Собрать свет · \+2 энергии',\(\)=>recoverEnergy\(\)/);
+});
