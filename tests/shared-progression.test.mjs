@@ -42,6 +42,31 @@ test('legacy save key is included in migration', () => {
   assert.equal(api.snapshot().stars, 8);
 });
 
+test('migration grants one-time XP for existing story choices and explored locations', () => {
+  const choices = [
+    { story: 'place', place: 'square', episode: 0, mini: false },
+    { story: 'place', place: 'square', episode: 0, mini: false },
+    { story: 'place', place: 'cottage', episode: 1, mini: true }
+  ];
+  const { api, values } = boot({
+    toraStars: '4',
+    toraHarborChoices: choices,
+    toraHarborVisits: { square: 3, cottage: 1 },
+    'tora-rpg-save-v1': { player: { xp: 35, level: 1, maxHp: 100, hp: 80, maxEnergy: 5, energy: 3 }, currency: { stars: 2 } }
+  });
+  const state = api.snapshot();
+  assert.equal(state.level, 2);
+  assert.equal(state.xp, 15);
+  assert.equal(state.stars, 6);
+  assert.equal(state.events, 4);
+  api.award('harbor-choice:place:square:0:main', 5, 1);
+  api.visitLocation('cottage');
+  assert.equal(api.snapshot().xp, 15);
+  assert.equal(api.snapshot().stars, 6);
+  const save = JSON.parse(values.get('tora-rpg-save-v1'));
+  assert.equal(save.player.maxHp, 110);
+  assert.equal(save.player.maxEnergy, 6);
+});
 test('first visits award XP once and mirror locations and unlocks to RPG', () => {
   const { api } = boot();
   assert.equal(api.visitLocation('cottage'), true);
