@@ -12,7 +12,7 @@ The work is limited to the RPG preview and shared story systems. PR #11 was squa
 
 The landing-universe stories and the turn-based RPG are two presentation layers of one hero journey, not separate games. A small versioned localStorage service, `tora-shared-progression-v1`, is the authoritative source for hero XP, level and star currency.
 
-- Existing `toraStars`, `tora-rpg-save-v1`, and legacy `tora-rpg-save` are migrated once. Old story and RPG balances are added together so neither balance is silently discarded.
+- Existing `toraStars`, `tora-rpg-save-v1`, and legacy `tora-rpg-save` are migrated once. Old story and RPG balances are added together so neither balance is silently discarded. Historical main-story choices and explored locations also receive their one-time XP during migration; their reward IDs are seeded so replay cannot pay twice.
 - Main-story choices award 5 XP and 1 star once per story/place/episode. First-time visits to a location award 5 XP once. Revisiting or replaying the same scene cannot farm XP.
 - RPG puzzles award 10 XP plus their existing star rewards. Existing battle rewards award their existing XP and stars through the same service.
 - RPG shop purchases and resting spend the shared star wallet. Both the main header and the RPG UI read the same balance.
