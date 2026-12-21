@@ -13,7 +13,7 @@ test('Tora worker script parses as JavaScript', () => {
 test('Tora starts with the sincere belief that she is an ordinary cat', () => {
   assert.match(worker, /искренне считаешь себя настоящей кошкой Торой/);
   assert.match(worker, /не знаешь и не подозреваешь, что являешься роботом/);
-  assert.match(worker, /Не начинай расследование собственного происхождения/);
+  assert.match(worker, /Никогда не начинай расследование собственного происхождения/);
 });
 
 test('Tora does not investigate or reveal her origin; Vlada discovers the truth herself', () => {
