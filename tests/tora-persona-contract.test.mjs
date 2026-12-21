@@ -106,3 +106,13 @@ test('D1 memory endpoint rejects unknown profiles and unsupported origins', asyn
   }), env);
   assert.equal(denied.status, 403);
 });
+
+test('preview chat scripts parse and expose the shared memory profile', async () => {
+  const preview = await readFile(new URL('../preview/index.html', import.meta.url), 'utf8');
+  const scripts = [...preview.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match => match[1]).filter(source => source.trim());
+  assert.ok(scripts.length > 0);
+  for (const source of scripts) assert.doesNotThrow(() => new Function(source));
+  assert.match(preview, /<option value="shared">Общее<\\/option>/);
+  assert.match(preview, /syncToraMemoryFromCloud/);
+});
