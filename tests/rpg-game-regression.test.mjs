@@ -13,6 +13,7 @@ test('legacy saves are normalized without dropping unknown top-level fields', ()
   assert.match(source, /function normalizeSave\(x\)/);
   assert.match(source, /Object\.assign\(base,x\)/);
   assert.match(source, /Object\.assign\(base\.quest,x\.quest\|\|\{\}\)/);
+  assert.match(source, /out\.equipment=Object\.assign\(\{outfit:null,cloak:null,gloves:null,boots:null\},x\.equipment\|\|\{\}\)/);
   assert.match(source, /for\(const k of \['inventory','met','unlocked','visited','equipped','chronicle','purchases'\]\)/);
 });
 
@@ -41,7 +42,8 @@ test('defeat state exposes a retry path and restores combat resources', () => {
 test('story journal and map reflect chapter progress', () => {
   assert.match(source, /function renderJournal\(\)/);
   assert.match(source, /Глава II · Сад, который растёт против карты/);
-  assert.match(source, /Продолжить в Ночном саду/);
+  assert.match(source, /ТВОЙ СЛЕДУЮЩИЙ ШАГ/);
+  assert.match(source, /missionAction=\(\)=>visit\(places\.find\(p=>p\.id==='garden'\)\)/);
 });
 
 test('prologue battle screen has an explicit start action after speaking to Miron', () => {
@@ -53,4 +55,14 @@ test('prologue battle screen has an explicit start action after speaking to Miro
 test('combat can recover energy when attacks and peaceful resolution are unavailable', () => {
   assert.match(source, /function recoverEnergy\(\)/);
   assert.match(source, /button\('✨ Собрать свет · \+2 энергии',\(\)=>recoverEnergy\(\)/);
+});
+
+test('shop sells multiple clothing slots and equipment changes combat stats', () => {
+  for (const id of ['harbor_robe', 'cloud_cape', 'starlight_gloves', 'night_boots']) {
+    assert.match(source, new RegExp("id:'" + id + "'"));
+  }
+  assert.match(source, /Одежда и экипировка/);
+  assert.match(source, /function toggleEquipment\(it\)/);
+  assert.match(source, /rawDamage-gearBonus\('defense'\)/);
+  assert.match(source, /18\)\+gearBonus\('attack'\)/);
 });
