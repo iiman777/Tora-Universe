@@ -137,7 +137,9 @@ function renderBattle(){
  title(garden?'Ночной сад · Рой Эха':'Испытание · Эхо тропы',garden?'Сражение в две фазы. Сана защищает семя, Пунь отмечает уязвимые ядра.':'Пошаговое столкновение. Противник заранее показывает намерение; можно сражаться или восстановить сигнал мирным путём.');
  if(!battleState){
   if(state.quest.echoResolved)panel.append($('div','rpg-empty','✨ Фонарь снова светит. Мирон открыл дорогу к Домик над облаками.'));
-  else panel.append($('p','rpg-muted',state.quest.firstEcho==='investigate'?'Мирон показал на фонарь. Можно начать бой или вернуться к подготовке.':'Сначала поговори с Мироном на площади.'));
+  else if(state.quest.firstEcho==='investigate'){panel.append($('p','rpg-muted','Мирон показал на фонарь. Тора чувствует, что сигнал можно восстановить силой или тихой мелодией.'));
+   panel.append(button('⚔ Начать испытание',startBattle,true));
+  }else panel.append($('p','rpg-muted','Сначала поговори с Мироном на площади.'));
   panel.append(button('К карте',()=>open('map')));return;
  }
  if(garden&&state.quest.gardenEchoResolved){panel.append($('div','rpg-empty','🌱 Семя-память спасено. Сад снова дышит ровно.'));panel.append(button('К карте',()=>open('map')));return}
