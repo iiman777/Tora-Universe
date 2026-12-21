@@ -817,3 +817,5 @@
 - Model remains `@cf/zai-org/glm-4.7-flash`; Cloudflare documents it as available on Workers Free. Free allocation is 10,000 Neurons/day; usage beyond that is billed on Workers Paid. Do not promise unlimited free usage.
 - Next blocker/action: replace GitHub secret `CLOUDFLARE_API_TOKEN` with a token scoped to Workers Editor for existing Worker `tora-universe-ai` (or Workers product scope), with Account Settings Read if required by Wrangler. Never paste token into chat. Then re-run Deploy Tora AI Worker and verify `/health` plus an actual chat response.
 - Changes committed to `feature/tora-universe-night-one`; `main` untouched.
+
+- Follow-up CI diagnosis: Wrangler 4.176.0 did not receive `CLOUDFLARE_ACCOUNT_ID` in the action environment; pinned the known non-secret account ID `0365c74e09a22ac19a034ee14ed4192b` directly in `worker/wrangler.toml` and removed the redundant accountId secret input. Only `CLOUDFLARE_API_TOKEN` remains required as a GitHub secret. The next deploy run will isolate whether the token's Workers Editor scope is sufficient.
