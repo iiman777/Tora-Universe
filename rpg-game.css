@@ -88,3 +88,13 @@
  .rpg-battle{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:no-preference){.rpg-card,.rpg-combatant{transition:transform .2s,border-color .2s}.rpg-card:hover{transform:translateY(-2px);border-color:#f1d7ff99}}
+
+#tora-rpg-launch{right:18px;bottom:18px;z-index:7}
+#tora-rpg-root{z-index:30}
+.rpg-combatant{position:relative;overflow:hidden}
+.rpg-combatant:first-child{background:radial-gradient(ellipse at 50% 0,#624b83aa,#151127 68%)}
+.rpg-combatant:last-child{background:radial-gradient(ellipse at 50% 0,#65718aaa,#12152b 68%)}
+.rpg-combatant .portrait{filter:drop-shadow(0 0 18px #d9c2ff66)}
+.rpg-battle .rpg-track i{transition:width .28s ease}
+.rpg-log{border:1px solid #ffffff1b;line-height:1.55}
+@media(max-width:600px){#tora-rpg-launch{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}}
