@@ -6,7 +6,7 @@ Date: 2026-12-21
 
 Branch: `feature/tora-shared-progression`  
 Base: `feature/tora-universe-night-one`  
-The work is limited to the RPG preview; the Pages source branch and `main` are not modified.
+The work is limited to the RPG preview and shared story systems. PR #11 was squash-merged into the preview source branch `feature/tora-universe-night-one` (merge commit `f9cb9cee4d74ecfc60f6df3346f7cb14712e40b6`). The production `main` branch was not modified.
 
 ## Design decision
 
@@ -30,7 +30,7 @@ The progression takes inspiration from party-wide XP and story-paced leveling in
 - JavaScript syntax checked for `shared-progression.js` and `rpg-game.js`.
 - Mock localStorage test exercised legacy-wallet migration, unique story reward, level-up stat growth, shared spending, and legacy-key migration.
 - Direct RPG star/XP mutations were checked; rewards and spending now route through the shared service.
-- Not yet verified in a real browser, iPhone Safari, or Android Chrome. Pages deployment is not part of this branch until the PR is reviewed and merged.
+- Not yet verified in a real browser, iPhone Safari, or Android Chrome. The merge publishes the preview only; manual browser and mobile QA remain outstanding.
 
 ## Next steps
 
@@ -38,4 +38,4 @@ The progression takes inspiration from party-wide XP and story-paced leveling in
 2. Run the existing RPG regression suite and browser smoke test.
 3. Verify one story choice -> shared XP/stars -> RPG profile/shop; then one RPG reward/purchase -> updated landing profile/header.
 4. Verify migration with a copy of an existing browser save before considering the preview ready.
-5. Test iPhone Safari and Android Chrome. Do not merge to the Pages source until these checks pass.
+5. Test iPhone Safari and Android Chrome before treating the preview as complete or promoting anything to production.
