@@ -12,8 +12,8 @@ const characters=[
 {id:'livia',place:'library',name:'Ливия',role:'Хранительница библиотеки',icon:'📚',bio:'Читает старые записи и помогает понять природу странных явлений.',skill:'Знание эха'},
 {id:'yan',place:'shore',combat:true,skillType:'guard',skillCost:1,name:'Ян',role:'Смотритель берега',icon:'🌊',bio:'Знает безопасные пути у воды и не торопит путников.',skill:'Приливный шаг'},
 {id:'severin',place:'observatory',combat:true,skillType:'predict',skillCost:1,name:'Северин',role:'Астроном',icon:'🔭',bio:'Предугадывает движение небесных явлений по звёздным картам.',skill:'Предвидение'},
-{id:'iva',place:'square',name:'Ива',role:'Пекарь',icon:'🥖',bio:'Готовит дорожную провизию и умеет делиться запасами.',skill:'Провизия'},
-{id:'ori',place:'square',name:'Ори',role:'Почтальон',icon:'✉️',bio:'Связывает дальние места письмами и доставляет важные вещи.',skill:'Быстрая доставка'},
+{id:'iva',place:'teahouse',name:'Ива',role:'Пекарь',icon:'🥖',bio:'Готовит дорожную провизию и умеет делиться запасами.',skill:'Провизия'},
+{id:'ori',place:'teahouse',name:'Ори',role:'Почтальон',icon:'✉️',bio:'Связывает дальние места письмами и доставляет важные вещи.',skill:'Быстрая доставка'},
 {id:'ren',place:'shore',combat:true,skillType:'guard',skillCost:1,name:'Рен',role:'Мастер переправ',icon:'🪵',bio:'Укрепляет мосты и знает цену осторожности.',skill:'Укрепление'},
 {id:'sava',place:'cottage',name:'Сава',role:'Мастер света',icon:'🦋',bio:'Ремонтирует фонари и создаёт инструменты.',skill:'Ремонт света'}
 ];
@@ -66,7 +66,9 @@ function renderMap(){
  else if(!state.quest.cottageRiddleSolved){missionText='Эйра нашла в домике три огня, связанные с металлическим фрагментом. Проверь их последовательность.';missionAction=()=>visit(places.find(p=>p.id==='cottage'));}
  else if(!state.quest.gardenPuzzleSolved){missionText='В Ночном саду Пунь заметил световой узор. Сана ждёт, пока ты разгадаешь последовательность.';missionAction=()=>visit(places.find(p=>p.id==='garden'));}
  else if(!state.quest.gardenEchoResolved){missionText='Рой Эха собрался у семени-памяти. Сана и Пунь готовы помочь в испытании.';missionAction=()=>visit(places.find(p=>p.id==='garden'));}
- else{missionText='Семя-память указало на Чайную Марту. Там начинается следующая часть истории.';missionAction=()=>visit(places.find(p=>p.id==='teahouse'));}
+ else if(!state.quest.teaRecipeSolved){missionText='Семя-память указало на Чайную Марту. Марта, Ива и Ори помогут расшифровать ритм.';missionAction=()=>visit(places.find(p=>p.id==='teahouse'));}
+ else if(!state.quest.teaLetterFound){missionText='Настой восстановил сигнал, и Ори нашёл письмо с печатью экспедиции. Вернись в Чайную и прочитай его.';missionAction=()=>visit(places.find(p=>p.id==='teahouse'));}
+ else{missionText='Письмо указывает на старый архив. Ливия ждёт в Библиотеке — там может храниться продолжение записи.';missionAction=()=>visit(places.find(p=>p.id==='library'));}
  mission.append($('span','rpg-pill','ТВОЙ СЛЕДУЮЩИЙ ШАГ'),$('p','',missionText),button(missionLabel,missionAction,true));
  intro.append(mission);panel.append(intro);
  const map=$('div','rpg-map'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','rpg-map-route');
@@ -100,8 +102,44 @@ function visit(p){
  }else if(p.id==='garden'){
   panel.append($('p','rpg-muted','Сад снова светится ровно. Сана передала Владе семя-память: его знак совпадает с символом на металлическом фрагменте.'));
  }
+ if(p.id==='teahouse'&&state.quest.gardenEchoResolved&&!state.quest.teaRecipeSolved){
+  const tea=$('article','rpg-card');
+  tea.append($('span','rpg-pill','Глава III · Чай для тех, кто не спит'),$('h3','','Настой для тихого сигнала'),
+   $('p','','Марта замечает, что после встречи с семенем Тора стала слышать короткий ритм — три ноты, будто кто-то стучит издалека. Ива приносит дорожные ингредиенты, а Ори говорит, что письмо с печатью экспедиции откроется только после того, как сигнал станет ровным.'),
+   $('p','rpg-muted','Подсказка Марты: «Сначала успокоим дыхание мятой, затем вспомним ночной сад ягодой и закрепим звук каплей звёздного мёда».'));
+  const row=$('div','rpg-row');
+  [['mint','🌿 Мята'],['berry','🍇 Лунная ягода'],['honey','🍯 Звёздный мёд']].forEach(([v,l])=>row.append(button(l,()=>solveTeaRecipe(v))));
+  tea.append(row,$('p','rpg-muted','Шаг: '+(state.quest.teaRecipeStep||0)+' / 3'));panel.append(tea);
+ }else if(p.id==='teahouse'&&state.quest.teaRecipeSolved&&!state.quest.teaLetterFound){
+  const letter=$('article','rpg-card');
+  letter.append($('span','rpg-pill','Письмо без отправителя'),$('h3','','Печать старой экспедиции'),
+   $('p','','Ори осторожно кладёт на стол плотный конверт. Печать совпадает с символом на металлическом фрагменте. На сгибе проступают слова: «Если маяк услышит этот ритм, передайте запись в архив. Не позволяйте ей исчезнуть вместе с кораблём».'),
+   $('p','rpg-muted','Тора долго смотрит на печать. «Я знаю этот ритм… но не помню, откуда. И мне страшно, что однажды я вспомню».'));
+  letter.append(button('Развернуть письмо',openTeaLetter,true));panel.append(letter);
+ }else if(p.id==='teahouse'&&state.quest.teaLetterFound){
+  panel.append($('article','rpg-card'));const note=panel.lastChild;
+  note.append($('h3','','Что удалось прочитать'),$('p','','В письме упоминается бортовой журнал и архивная копия сигнала. Имя отправителя выгорело, дата повреждена. Но последняя строка читается: «Ищите запись там, где хранятся невозможные воспоминания».'),
+   $('p','rpg-muted','Марта просит не торопить Тору. Следующий след ждёт в Библиотеке.'));
+  panel.append(button('Отправиться в Библиотеку',()=>visit(places.find(x=>x.id==='library')),true));
+ }
+ if(p.id==='library'&&state.quest.teaLetterFound){
+  const archive=$('article','rpg-card');
+  archive.append($('span','rpg-pill','Глава IV · Архив невозможных воспоминаний'),$('h3','','Закрытый каталог'),
+   $('p','','Ливия узнаёт печать и ведёт Владу к каталогу экспедиций. Элиан слышит в записи тот же трёхнотный ритм, который Тора уловила в саду. Архивный страж пока не даёт приблизиться к исходному журналу.'),
+   $('p','rpg-muted','Следующая задача — восстановить звуковую последовательность и открыть запись. Полное объяснение происхождения Торы пока скрыто.'));
+  panel.append(archive);
+ }
  panel.append(button('Вернуться к карте',()=>open('map')));
 }
+function solveTeaRecipe(answer){
+ if(state.quest.teaRecipeSolved)return;
+ const sequence=['mint','berry','honey'],step=state.quest.teaRecipeStep||0;
+ if(answer!==sequence[step]){state.quest.teaRecipeStep=0;persist();visit(places.find(p=>p.id==='teahouse'));announce('Настой получился слишком резким. Марта напоминает порядок: мята, лунная ягода, звёздный мёд.');return}
+ state.quest.teaRecipeStep=step+1;
+ if(state.quest.teaRecipeStep===3){state.quest.teaRecipeSolved=true;state.quest.chapter=5;state.unlocked=Array.from(new Set([...(state.unlocked||[]),'library']));state.currency.stars+=5;state.chronicle.push('В Чайной Марты Влада, Ива и Ори помогли выровнять сигнал Торы. Открыто письмо с печатью старой экспедиции.');persist();visit(places.find(p=>p.id==='teahouse'));announce('Настой готов · +5 ⭐ · открыта Библиотека.')}
+ else{persist();visit(places.find(p=>p.id==='teahouse'));announce('Марта кивает: первая нота легла верно.')}
+}
+function openTeaLetter(){if(state.quest.teaLetterFound)return;state.quest.teaLetterFound=true;state.chronicle.push('Ори передал письмо без отправителя. В нём упоминаются бортовой журнал, архивная копия сигнала и корабль, исчезнувший за горизонтом событий.');persist();visit(places.find(p=>p.id==='teahouse'));announce('Письмо прочитано. Новый след ведёт в Библиотеку.')}
 function renderHero(){title('Героиня · Влада','Твоё путешествие начинается с простого снаряжения. Тора всегда рядом, а знакомые жители могут присоединяться к отдельным испытаниям.');const grid=$('div','rpg-grid'),card=$('article','rpg-card');card.append($('div','rpg-bigicon','',''));card.lastChild.textContent='🌙';card.append($('h3','',state.player.name+' · уровень '+state.player.level),$('p','rpg-muted','Опыт: '+state.player.xp+' / '+(state.player.level*40)));card.append(bar('Здоровье',state.player.hp,state.player.maxHp),bar('Энергия',state.player.energy,state.player.maxEnergy),$('p','rpg-muted','Тора всегда рядом. Активный помощник в испытаниях: '+(characters.find(x=>x.id===state.player.companion)?.name||'Тора')+'.'));grid.append(card);const c=$('article','rpg-card');c.append($('h3','','Снаряжение'),$('p','rpg-muted','Активный спутник: '+(characters.find(x=>x.id===state.player.companion)?.name||'Тора')), $('p','rpg-muted','Одежда: '+Object.values(state.equipment||{}).map(id=>items.find(it=>it.id===id)?.name).filter(Boolean).join(' · '||'') ),$('p','rpg-muted','Защита '+gearBonus('defense')+' · сила импульса +'+gearBonus('attack')));c.append(button('Скачать резервную копию',downloadSave));c.append(button('Отдохнуть в домике · 2 ⭐',()=>{if(state.currency.stars<2){announce('Не хватает звёзд. Выполни задание или найди помощь жителям.');return}state.currency.stars-=2;state.player.hp=state.player.maxHp;state.player.energy=state.player.maxEnergy;persist();renderHero();announce('Влада отдохнула. Силы восстановлены.')},false,state.currency.stars<2));c.append(button('Новая игра…',newGame));grid.append(c);panel.append(grid)}
 function renderPeople(){title('Жители и спутники','У каждого героя своя работа в гавани. Знакомство с ними будет открывать помощь, рецепты и новые пути — не все жители обязаны сражаться.');const grid=$('div','rpg-grid');characters.forEach(ch=>{const card=$('article','rpg-card');card.append($('div','rpg-row',''));card.firstChild.append($('span','rpg-bigicon',''+ch.icon),$('span','rpg-pill',ch.id==='tora'?'Спутница':ch.id==='miron'?'Первое знакомство':'Житель гавани'));card.append($('h3','',ch.name),$('p','rpg-muted',ch.role),$('p','',ch.bio),$('small','rpg-muted','Особый вклад: '+ch.skill));if(ch.id==='tora')card.append(button('Тора всегда рядом',()=>announce('Тора — постоянная спутница и не занимает место активного помощника.'),false,true));else if(state.met.includes(ch.id)&&ch.combat)card.append(button(state.player.companion===ch.id?'Выбран помощником':'Выбрать помощником',()=>selectCompanion(ch.id),state.player.companion!==ch.id));else if(state.met.includes(ch.id))card.append($('small','rpg-muted','Сюжетная поддержка · не боевой спутник'));else card.append($('small','rpg-muted','Знакомство откроется при посещении: '+(places.find(p=>p.id===ch.place)?.name||'позже')));grid.append(card)});panel.append(grid)}
 function selectCompanion(id){const ch=characters.find(x=>x.id===id);if(!ch||!ch.combat||!state.met.includes(id))return;state.player.companion=id;persist();renderPeople();announce(ch.name+' теперь помогает в испытаниях. Тора остаётся рядом.')}function renderInventory(){title('Рюкзак и гардероб','Расходники помогают в дороге, а одежда даёт постоянные боевые бонусы. Надетые вещи можно заменить в любой момент.');const grid=$('div','rpg-grid');if(!state.inventory.length)grid.append($('div','rpg-empty','Рюкзак пока пуст. Загляни в лавку Марты.'));state.inventory.forEach(entry=>{const it=items.find(x=>x.id===entry.id);if(!it)return;const card=$('article','rpg-card');card.append($('div','rpg-inventory-item',''));card.firstChild.append($('span','',it.icon),$('div','',''));card.firstChild.lastChild.append($('b','',it.name+(it.effect==='equipment'?'':' × '+entry.qty)),$('p','rpg-muted',it.desc));if(it.effect==='heal'||it.effect==='energy')card.append(button('Использовать',()=>useItem(it.id),true,state.player.hp===state.player.maxHp&&it.effect==='heal'||state.player.energy===state.player.maxEnergy&&it.effect==='energy'));if(it.effect==='equipment'){const active=state.equipment[it.slot]===it.id;card.append(button(active?'Снять':'Надеть',()=>toggleEquipment(it),true, false));if(active)card.append($('span','rpg-pill','Надето'))}grid.append(card)});const worn=$('article','rpg-card');worn.append($('h3','','Сейчас надето'),$('p','rpg-muted',Object.entries(state.equipment).map(([slot,id])=>{const it=items.find(x=>x.id===id);return (it?it.name:'—')}).join(' · ')));worn.append($('p','rpg-muted','Защита: '+gearBonus('defense')+' · Сила импульса: +'+gearBonus('attack')));panel.append(worn,grid,$('p','rpg-muted','Звёзды: '+state.currency.stars+' ⭐'))}
@@ -116,7 +154,8 @@ function renderJournal(){
  const chapters=[
   {name:'Пролог · Фонарь, который забыл дорогу',desc:'Помочь Мирону восстановить сигнал площади.',done:!!state.quest.echoResolved},
   {name:'Глава I · Дом, который помнит чужой голос',desc:'Разгадать световую схему Эйры и открыть Ночной сад.',done:!!state.quest.cottageRiddleSolved,open:!!state.quest.echoResolved},
-  {name:'Глава II · Сад, который растёт против карты',desc:'Повторить три искры Пунь, защитить семя-память вместе с Саной.',done:!!state.quest.gardenEchoResolved,open:!!state.quest.cottageRiddleSolved}
+  {name:'Глава II · Сад, который растёт против карты',desc:'Повторить три искры Пунь, защитить семя-память вместе с Саной.',done:!!state.quest.gardenEchoResolved,open:!!state.quest.cottageRiddleSolved},
+  {name:'Глава III · Чай для тех, кто не спит',desc:'Приготовить настой, выровнять сигнал Торы и прочитать письмо экспедиции.',done:!!state.quest.teaLetterFound,open:!!state.quest.gardenEchoResolved}
  ];
  chapters.forEach((c,i)=>{const card=$('article','rpg-card');card.append($('span','rpg-pill',c.done?'Завершено':c.open||i===0?'В процессе':'Пока закрыто'),$('h3','',c.name),$('p','rpg-muted',c.desc));card.append($('p','',c.done?'✓ Глава завершена.':c.open||i===0?'○ Продолжай исследование гавани.':'🔒 Эта история откроется после предыдущей главы.'));panel.append(card)});
  const log=$('article','rpg-card');log.append($('h3','','Летопись'));
