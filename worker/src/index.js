@@ -54,6 +54,18 @@ function isRateLimited(ip) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
+    const url = new URL(request.url);
+
+    // Public, read-only deployment probe. It exposes no credentials or user data.
+    if (request.method === "GET" && url.pathname === "/health") {
+      return json({
+        status: "ok",
+        service: "tora-universe-ai",
+        model: MODEL,
+        aiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
+      }, 200, origin);
+    }
+
     if (origin !== ALLOWED_ORIGIN) {
       return json({ error: "Origin is not allowed." }, 403, "");
     }
@@ -124,7 +136,7 @@ export default {
     try {
       const result = await env.AI.run(MODEL, {
         messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-        max_tokens: MAX_OUTPUT_TOKENS,
+        max_completion_tokens: MAX_OUTPUT_TOKENS,
         temperature: 0.75,
       });
       const reply = typeof result?.response === "string" ? result.response.trim() : "";
