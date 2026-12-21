@@ -6,6 +6,8 @@ on:
       - feature/tora-universe-night-one
     paths:
       - "index.html"
+      - "rpg-game.js"
+      - "rpg-game.css"
       - "assets/**"
       - "docs/**"
       - ".github/workflows/deploy-pages.yml"
