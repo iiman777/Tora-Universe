@@ -16,6 +16,7 @@ The landing-universe stories and the turn-based RPG are two presentation layers 
 - Main-story choices award 5 XP and 1 star once per story/place/episode. First-time visits to a location award 5 XP once. Revisiting or replaying the same scene cannot farm XP.
 - RPG puzzles award 10 XP plus their existing star rewards. Existing battle rewards award their existing XP and stars through the same service.
 - RPG shop purchases and resting spend the shared star wallet. Both the main header and the RPG UI read the same balance.
+- Location visits are shared in both directions. The RPG's sequential unlocks also gate the corresponding seven stops on the landing-world map; previously visited legacy locations are migrated as unlocked.
 - Level thresholds remain 40 XP per current level. Level-ups increase max HP by 10 and max energy by 1, preserving the RPG's existing growth behavior.
 - The main-page chronicle/profile now exposes the shared level, XP, star balance and RPG inventory/equipment counts, with a direct route into the RPG hero screen.
 - RPG save schema remains v1. The RPG inventory, equipment, quest flags, memories, story history, and relationship stores are not reset or merged destructively.
