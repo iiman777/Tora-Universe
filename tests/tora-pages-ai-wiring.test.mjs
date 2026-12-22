@@ -57,3 +57,10 @@ test('Worker rejects chat requests from untrusted origins', async () => {
   }), { AI: { run: async () => { throw new Error('must not run'); } } });
   assert.equal(response.status, 403);
 });
+
+test('all inline scripts on the full Moon Harbor page parse', () => {
+  const scripts = [...page.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match => match[1]).filter(source => source.trim());
+  assert.ok(scripts.length > 0);
+  for (const source of scripts) assert.doesNotThrow(() => new Function(source));
+});
