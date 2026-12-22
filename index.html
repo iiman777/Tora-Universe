@@ -343,14 +343,20 @@ main{width:100%;max-width:780px;min-height:100dvh;margin:0 auto;padding:clamp(14
 body{background:#101010!important;color:#aaa!important}
 main{max-width:none!important;min-height:100svh!important;padding:20px!important}
 #tora{min-height:calc(100svh - 40px)!important;width:100%!important;max-width:760px!important;margin:auto!important;padding:24px!important;border:0!important;background:transparent!important;box-shadow:none!important;justify-content:center!important;gap:0!important}
-#tora h2,#tora>.sub,#tora .cat-wrap,#tora .speech strong,#tora .pet-area .actions{display:none!important}
-#tora .pet-area{display:block!important}
-#tora .pet-area>div{width:100%}
+#tora h2,#tora>.sub,#tora .speech strong,#tora #pet{display:none!important}
+#tora .pet-area{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:14px!important;width:100%!important}
+#tora .cat-wrap{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:0!important}
+#tora .cat{display:block!important;width:min(190px,52vw)!important;height:auto!important;filter:grayscale(.35) saturate(.72)!important}
+#tora .pet-area>div:last-child{width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important}
+#tora .actions{display:flex!important;justify-content:center!important;margin:0!important}
+#tora #talk{display:inline-flex!important;background:transparent!important;border:1px solid #444!important;color:#aaa!important;box-shadow:none!important;padding:9px 16px!important;font-size:14px!important}
+
 #tora .speech{padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#929292!important;font:400 clamp(17px,2.4vw,21px)/1.7 Georgia,serif!important;text-align:center!important}
 #toraText{display:inline-block;max-width:560px;cursor:pointer}
 #toraText:focus-visible{outline:1px solid #777;outline-offset:8px}
 #toraChat{margin:28px auto 0!important;width:min(100%,620px)!important;background:#171717!important;border:1px solid #292929!important;box-shadow:none!important}
 body:not(.conversation-open) #toraChat{display:none!important}
+#toraChat[hidden]{display:none!important}
 body.conversation-open #tora{justify-content:center!important}
 #toraChat .tora-chat-head strong{color:#aaa!important}
 #toraChat .tora-message.pet{background:#202020!important;border-color:#303030!important}
