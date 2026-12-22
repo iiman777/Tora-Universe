@@ -4,12 +4,15 @@ on:
   push:
     branches:
       - feature/tora-universe-night-one
+      - assistant/mobile-chat-adventure-ux-20261222
     paths:
       - "index.html"
+      - "rpg-game.css"
       - "tora-memory.js"
       - "worker/**"
       - "tests/tora-persona-contract.test.mjs"
       - "tests/tora-pages-ai-wiring.test.mjs"
+      - "tests/tora-mobile-layout.test.mjs"
       - ".github/workflows/tora-pages-integrity.yml"
 
 permissions:
