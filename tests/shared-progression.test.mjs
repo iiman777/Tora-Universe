@@ -33,7 +33,7 @@ test('a story reward is idempotent and levels up the shared hero', () => {
 test('shared purchases update both wallets and reject overspending', () => {
   const { api, values } = boot({ toraStars: '4', 'tora-rpg-save-v1': { player: { xp: 0, level: 1 }, currency: { stars: 6 } } });
   assert.equal(api.spend(8), true);
-  assert.equal(api.spend(1), false);
+  assert.equal(api.spend(3), false);
   assert.equal(api.snapshot().stars, 2);
   assert.equal(values.get('toraStars'), '2');
   assert.equal(JSON.parse(values.get('tora-rpg-save-v1')).currency.stars, 2);
