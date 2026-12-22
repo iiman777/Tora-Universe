@@ -305,6 +305,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
 @media(max-width:480px){.universe-map-viewport{height:430px;min-height:430px}.map-stop .map-pin{width:40px;height:40px}.map-stop.world .map-pin{width:48px;height:48px}.map-stop small{max-width:98px;font-size:10px}}
 
 /* Режим «Только Тора»: остальные разделы остаются в исходниках, но не показываются на главном экране. */
+/* На стартовом экране разрешён ровно один прямой раздел — Тора. */
+main>:not(#tora){display:none!important}
+.overlay,.game-overlay{display:none!important}
 .sky,.glow,header.top,.profile-panel,.hero,#planets,#first-meeting,#quiz,main>footer,.game-overlay,#overlay{display:none!important}
 body{background:radial-gradient(ellipse at 50% 0%,#3b2b58 0,#211a35 48%,#100d1c 100%)}
 main{width:100%;max-width:780px;min-height:100dvh;margin:0 auto;padding:clamp(14px,3vw,30px);display:flex;align-items:center;justify-content:center}
