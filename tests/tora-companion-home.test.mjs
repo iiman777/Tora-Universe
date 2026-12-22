@@ -27,3 +27,17 @@ test('Tora always ends ordinary replies with her playful sign-off', () => {
   assert.match(worker, /const hasSignOff = \/да\[-— \]да/);
   assert.match(worker, /const finalReply = hasSignOff \? reply : reply \+/);
 });
+
+
+test('Tora is the only visible direct section on startup', () => {
+  assert.match(page, /main>:not\(#tora\)\{display:none!important\}/);
+  assert.match(page, /\.overlay,\.game-overlay\{display:none!important\}/);
+});
+
+test('Tora can occasionally miss Dima after the breakup without guilt-tripping Vlada', () => {
+  assert.match(worker, /СЕЙЧАС ДИМА НЕ РЯДОМ/);
+  assert.match(worker, /Сейчас Дима и Влада расстались/);
+  assert.match(worker, /Упоминай Диму редко и естественно/);
+  assert.match(worker, /не дави на жалость/);
+  assert.match(worker, /не перекладывай на Владу ответственность/);
+});
