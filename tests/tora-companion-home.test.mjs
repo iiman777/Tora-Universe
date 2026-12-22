@@ -12,7 +12,11 @@ test('home screen presents Tora and her chat as the only visible experience', ()
   assert.match(page, /#tora\{width:100%;min-height:calc\(100dvh/);
   assert.match(page, /Мяу, Влада\. Я здесь\. И я тоже скучаю по Диме/);
   assert.match(page, /#tora \.speech\{padding:0!important/);
-  assert.match(page, /#tora h2,#tora>\.sub,#tora \.cat-wrap,#tora \.speech strong,#tora \.pet-area \.actions\{display:none!important\}/);
+  assert.match(page, /#tora h2,#tora>\.sub,#tora \.speech strong,#tora #pet\{display:none!important\}/);
+  assert.match(page, /#tora \.cat-wrap\{display:flex!important/);
+  assert.match(page, /#tora \.cat\{display:block!important/);
+  assert.match(page, /#tora #talk\{display:inline-flex!important/);
+  assert.match(page, /main>:not\(#tora\)\{display:none!important\}/);
   assert.match(page, /id="toraChat" hidden/);
   assert.match(page, /toraText.*role="button" tabindex="0"/);
 });
