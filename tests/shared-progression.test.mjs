@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('../preview/shared-progression.js', import.meta.url), 'utf8');
+const productionSource = await readFile(new URL('../shared-progression.js', import.meta.url), 'utf8');
 function boot(seed = {}) {
   const values = new Map(Object.entries(seed).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
   const localStorage = { getItem: k => values.has(k) ? values.get(k) : null, setItem: (k, v) => values.set(k, String(v)) };
@@ -78,4 +79,9 @@ test('first visits award XP once and mirror locations and unlocks to RPG', () =>
   assert.ok(state.visited.includes('cottage'));
   assert.ok(state.visited.includes('garden'));
   assert.ok(state.unlocked.includes('garden'));
+});
+
+
+test('published shared progression is identical to the tested preview service', () => {
+  assert.equal(productionSource, source);
 });

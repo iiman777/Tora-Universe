@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const game = await readFile(new URL('../preview/rpg-game.js', import.meta.url), 'utf8');
+const productionGame = await readFile(new URL('../rpg-game.js', import.meta.url), 'utf8');
 const campaign = await readFile(new URL('../docs/MAIN-STORY-CAMPAIGN.md', import.meta.url), 'utf8');
 const review = await readFile(new URL('../docs/CAMPAIGN-DESIGN-REVIEW.md', import.meta.url), 'utf8');
 
@@ -79,4 +80,14 @@ test('campaign review defines 18 chapters, optional star gates, opaque choices a
   assert.match(review, /Астральные ворота — 48 ⭐/);
   assert.match(review, /Никакого всезнающего системного текста/);
   assert.match(review, /личную линию/);
+});
+
+
+test('published RPG entrypoint contains the complete combat and companion systems', () => {
+  assert.doesNotThrow(() => new Function(productionGame));
+  assert.match(productionGame, /window\.openToraRpgTab=/);
+  assert.match(productionGame, /function startShoreBattle\(\)/);
+  assert.match(productionGame, /function useCompanionSkill\(\)/);
+  assert.match(productionGame, /function relationshipLocked\(id\)/);
+  assert.match(productionGame, /Задания и история/);
 });
