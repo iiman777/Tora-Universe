@@ -303,7 +303,56 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
 .map-legend{padding-bottom:15px;background:#30234c}
 #tora-rpg-launch{background:linear-gradient(120deg,#f7c5df,#ffe3b0);box-shadow:0 10px 34px #050817aa,0 0 22px #e9b9ff55}
 @media(max-width:480px){.universe-map-viewport{height:430px;min-height:430px}.map-stop .map-pin{width:40px;height:40px}.map-stop.world .map-pin{width:48px;height:48px}.map-stop small{max-width:98px;font-size:10px}}
-</style></head>
+</style>
+<style id="mobile-chat-adventure-ux">
+/* Mobile UX pass: readable chat, larger story viewport, safe-area aware RPG. */
+.tora-chat{display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden}
+.tora-chat-head{align-items:center;flex-wrap:wrap;min-width:0}
+.tora-chat-head>strong{flex:1 1 180px;min-width:0;line-height:1.4;overflow-wrap:anywhere}
+.tora-chat-head .actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0}
+.tora-chat-log{width:100%;min-width:0;min-height:clamp(190px,32dvh,320px);max-height:min(56dvh,560px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:7px;scroll-padding-block:12px}
+.tora-message{display:block;width:fit-content;max-width:min(94%,720px);min-width:0;margin:0;padding:12px 15px;box-sizing:border-box;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;position:relative}
+.tora-chat-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch;min-width:0}
+.tora-chat-compose textarea{display:block;min-width:0;width:100%;min-height:54px;max-height:min(24dvh,180px);resize:vertical;line-height:1.5;overflow-wrap:anywhere}
+.tora-chat-compose button{min-width:92px;max-width:132px;min-height:48px;white-space:normal;line-height:1.25}
+.game-overlay{padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
+.game-shell{width:min(900px,100%);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);overscroll-behavior:contain;scrollbar-gutter:stable}
+.game-head{position:sticky;top:0;z-index:5;flex-wrap:wrap;gap:8px;background:linear-gradient(90deg,#211b3ff5,#30234ff5);backdrop-filter:blur(12px)}
+.game-head>span{min-width:0;flex:1 1 190px;line-height:1.4;overflow-wrap:anywhere}
+.game-copy{min-width:0;overflow-wrap:anywhere}
+.game-copy h3,.game-copy p,.game-choice{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.game-choices{gap:11px}
+.game-choice{min-height:48px;padding:14px 16px;line-height:1.55;white-space:normal}
+@media(max-width:600px){
+ .tora-chat{padding:14px;border-radius:20px}
+ .tora-chat-head{align-items:flex-start}
+ .tora-chat-head .actions{width:100%}
+ .tora-chat-head .actions button{flex:1 1 auto}
+ .tora-chat-log{min-height:clamp(220px,38dvh,360px);max-height:min(58dvh,520px);gap:12px;padding:5px 2px 12px}
+ .tora-message{max-width:96%;padding:12px 13px;font-size:.96rem;line-height:1.65}
+ .tora-chat-compose{grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+ .tora-chat-compose textarea{min-height:58px;padding:12px;font-size:16px}
+ .tora-chat-compose button{min-width:0;width:96px;align-self:stretch;padding:10px 8px}
+ .game-overlay{place-items:center;padding:env(safe-area-inset-top) 7px env(safe-area-inset-bottom)}
+ .game-shell{width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);border-radius:20px}
+ .game-head{padding:12px 13px}
+ .game-art{height:clamp(145px,23dvh,220px);min-height:145px}
+ .game-copy{padding:18px 15px 24px}
+ .game-copy h3{font-size:clamp(1.45rem,6vw,1.8rem);line-height:1.2}
+ .game-copy p{font-size:.98rem;line-height:1.7}
+ .game-choice{padding:13px 14px;font-size:.94rem}
+}
+@media(max-width:360px){
+ .tora-chat-compose{grid-template-columns:minmax(0,1fr)}
+ .tora-chat-compose button{width:100%;max-width:none;min-height:46px}
+ .game-head .sound-tools{width:100%;justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){
+ .tora-chat-log,.game-shell{scroll-behavior:auto}
+}
+</style>
+
+</head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div>
 
