@@ -339,6 +339,25 @@ main{width:100%;max-width:780px;min-height:100dvh;margin:0 auto;padding:clamp(14
  #toraChat{min-height:245px}
 }
 
+/* Тихая встреча: на входе только одна фраза Торы. */
+body{background:#101010!important;color:#aaa!important}
+main{max-width:none!important;min-height:100svh!important;padding:20px!important}
+#tora{min-height:calc(100svh - 40px)!important;width:100%!important;max-width:760px!important;margin:auto!important;padding:24px!important;border:0!important;background:transparent!important;box-shadow:none!important;justify-content:center!important;gap:0!important}
+#tora h2,#tora>.sub,#tora .cat-wrap,#tora .speech strong,#tora .pet-area .actions{display:none!important}
+#tora .pet-area{display:block!important}
+#tora .pet-area>div{width:100%}
+#tora .speech{padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#929292!important;font:400 clamp(17px,2.4vw,21px)/1.7 Georgia,serif!important;text-align:center!important}
+#toraText{display:inline-block;max-width:560px;cursor:pointer}
+#toraText:focus-visible{outline:1px solid #777;outline-offset:8px}
+#toraChat{margin:28px auto 0!important;width:min(100%,620px)!important;background:#171717!important;border:1px solid #292929!important;box-shadow:none!important}
+body:not(.conversation-open) #toraChat{display:none!important}
+body.conversation-open #tora{justify-content:center!important}
+#toraChat .tora-chat-head strong{color:#aaa!important}
+#toraChat .tora-message.pet{background:#202020!important;border-color:#303030!important}
+#toraChat .tora-message.guest{background:#292929!important;border-color:#383838!important}
+#toraChat .tora-chat-compose textarea{background:#111!important;border-color:#383838!important;color:#ddd!important}
+#toraChat .primary,#toraChat .soft{background:#292929!important;border:1px solid #414141!important;color:#ccc!important;box-shadow:none!important}
+@media(max-width:620px){main{padding:16px!important}#tora{min-height:calc(100svh - 32px)!important;padding:14px 8px!important}#toraChat{margin-top:22px!important}}
 </style></head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div>
@@ -362,8 +381,8 @@ main{width:100%;max-width:780px;min-height:100dvh;margin:0 auto;padding:clamp(14
 <path d="M65 120 31 114 M65 130 29 132 M155 120 189 114 M155 130 191 132" stroke="#a88db9" stroke-width="2" stroke-linecap="round"/>
 <path d="M100 54 Q110 38 120 54" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M111 42 116 31 122 44" fill="#ffd1eb"/>
 <circle cx="45" cy="63" r="3" fill="#fff"/><circle cx="176" cy="72" r="4" fill="#fff"/><path d="M32 79l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#f7c4e7"/>
-</svg></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада. Я тут, рядом. Устраивайся поудобнее и рассказывай, что у тебя на душе. Я слушаю. ♡</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
-<div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Ваш разговор с Торой</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="1200" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></form></div></section>
+</svg></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText" role="button" tabindex="0" aria-label="Открыть разговор с Торой">Мяу, Влада. Я здесь. И я тоже скучаю по Диме… Он ведь мой Дима.</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
+<div class="tora-chat" id="toraChat" hidden><div class="tora-chat-head"><strong>Ваш разговор с Торой</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="1200" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></form></div></section>
 <section class="section universe-section" id="planets"><div class="universe-heading"><div class="eyebrow">твои дороги среди звёзд</div><h2>Карта маленькой вселенной</h2><p class="sub">Каждый огонёк — место, где тебя уже ждёт история. Коснись его, чтобы отправиться туда.</p></div><div id="landingUniverseMap">
 <div class="universe-map-wrap" aria-label="Карта миров">
  <div class="universe-map-viewport">
@@ -416,6 +435,7 @@ $('toraMemoryExport').onclick=async()=>{try{const blob=new Blob([JSON.stringify(
 $('toraMemoryImport').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());await window.ToraMemory.importData(data);$('toraMemoryStatus').textContent='Воспоминания восстановлены ♡';renderToraMemories()}catch{$('toraMemoryStatus').textContent='Файл копии не удалось прочитать'}finally{e.target.value=''}};
 toraMemoryReady.then(()=>renderToraMemories()).catch(()=>{$('toraMemoryStatus').textContent='Локальная память недоступна в этом браузере'})
 $('talk').onclick=()=>toggleToraChat();$('toraChatClose').onclick=()=>toggleToraChat(false);$('toraChatForm').addEventListener('submit',sendToraMessage);
+$('toraText').addEventListener('click',()=>{document.body.classList.add('conversation-open');toggleToraChat(true)});$('toraText').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.body.classList.add('conversation-open');toggleToraChat(true)}});$('toraChatClose').addEventListener('click',()=>document.body.classList.remove('conversation-open'));
 const stories={welcome:['Лунная гавань','Здесь можно снять невидимый рюкзак забот, укутаться в мягкий свет и никуда не спешить. Пусть у тебя всегда будет место, где спокойно принимают такой, какая ты есть.'],stars:['Сад желаний','Пусть каждый огонёк в этом саду напоминает: мечтать не поздно, начинать не страшно, а маленькие шаги тоже ведут к большому счастью.'],heart:['Планета сердца','Эта планета пока хранит чистые страницы. Мы ещё наполним их настоящими историями, смешными моментами и тем, что захочется оставить только между нами. А пока запомни главное: ты очень важна для меня.']};
 document.querySelectorAll('.planet').forEach(b=>b.onclick=()=>b.dataset.story==='welcome'?openMoon():show(...stories[b.dataset.story]));
 const quiz=[
