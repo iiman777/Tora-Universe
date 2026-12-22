@@ -31,6 +31,39 @@ test('active companion passive bonuses are wired into combat', () => {
   assert.match(game, /state\.player\.companion==='sana'/);
 });
 
+test('companion can be released without losing the permanent Tora companion', () => {
+  for (const source of [game, productionGame]) {
+    assert.match(source, /function releaseCompanion\(\)/);
+    assert.match(source, /state\.player\.companion='tora';persist\(\);renderPeople\(\)/);
+    assert.match(source, /button\('Отпустить спутника',releaseCompanion\)/);
+    assert.match(source, /Тора остаётся рядом, боевые бонусы спутника отключены/);
+    assert.match(source, /Бонус сейчас действует/);
+    assert.match(source, /Бонус включится, когда позовёшь спутника/);
+  }
+});
+
+test('each combat companion passive remains documented and connected to its combat trigger', () => {
+  for (const [id, label] of Object.entries({
+    miron: '−2 входящего урона',
+    elian: '+3 урона',
+    sana: 'После победы восстанавливает 8 здоровья',
+    pun: 'Усиленная атака по отмеченной слабости',
+    yan: 'На берегу снижает входящий урон',
+    severin: 'Первый сильный удар каждого боя',
+    ren: 'После защиты следующий удар'
+  })) {
+    assert.ok(game.includes(id+':'), 'missing passive for '+id);
+    assert.ok(game.includes(label), 'missing description for '+id);
+  }
+  assert.match(game, /id==='miron'\)return 2/);
+  assert.match(game, /id==='elian'&&b\?\.intent==='gather'/);
+  assert.match(game, /state\.player\.companion==='sana'/);
+  assert.match(game, /id==='pun'&&b\?\.exposed/);
+  assert.match(game, /id==='yan'&&state\.player\.location==='shore'/);
+  assert.match(game, /id==='severin'&&b\?\.intent==='surge'/);
+  assert.match(game, /id==='ren'&&b\?\.guard/);
+});
+
 test('story choices are recorded once and relationship recovery has an explicit API', () => {
   assert.match(game, /function recordStoryChoice\(id,value,chapter\)/);
   assert.match(game, /function declineCompanion\(id,choiceId\)/);
