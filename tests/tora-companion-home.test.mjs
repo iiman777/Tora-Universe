@@ -10,14 +10,17 @@ test('home screen presents Tora and her chat as the only visible experience', ()
   assert.match(page, /id="toraChat"/);
   assert.match(page, /header\.top,\.profile-panel,\.hero,#planets,#first-meeting,#quiz,main>footer/);
   assert.match(page, /#tora\{width:100%;min-height:calc\(100dvh/);
-  assert.match(page, /Мяу, Влада\. Я здесь\. И я тоже скучаю по Диме/);
+  assert.match(page, /Тора скучает по тебе, Влада/);
   assert.match(page, /#tora \.speech\{padding:0!important/);
   assert.match(page, /#tora h2,#tora>\.sub,#tora \.speech strong,#tora #pet\{display:none!important\}/);
   assert.match(page, /#tora \.cat-wrap\{display:flex!important/);
   assert.match(page, /#tora \.cat\{display:block!important/);
   assert.match(page, /#tora #talk\{display:inline-flex!important/);
+  assert.match(page, /body>:not\(main\)\{display:none!important\}/);
   assert.match(page, /main>:not\(#tora\)\{display:none!important\}/);
   assert.match(page, /id="toraChat" hidden/);
+  assert.match(page, /document\.body\.classList\.toggle/);
+  assert.match(page, /toggleToraChat\(true\)/);
   assert.match(page, /toraText.*role="button" tabindex="0"/);
 });
 
