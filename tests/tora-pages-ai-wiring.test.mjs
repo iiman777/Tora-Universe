@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const worker = await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8');
+
+test('GitHub Pages project URL loads Tora memory script relatively', () => {
+  assert.match(page, /<script src="tora-memory\.js\?v=1"><\/script>/);
+  assert.doesNotMatch(page, /<script src="\/tora-memory\.js/);
+  assert.match(page, /window\.ToraMemory\.open\(\)/);
+});
+
+test('the chat sends messages to the configured Worker endpoint', () => {
+  assert.match(page, /name="tora-api-endpoint" content="https:\/\/tora-universe-ai\.dvorcoveduard8\.workers\.dev\//);
+  assert.match(page, /fetch\(TORA_API_ENDPOINT/);
+  assert.match(page, /JSON\.stringify\(\{messages:toraChatHistory,memory:/);
+});
+
+test('Worker root POST invokes Workers AI and returns a reply', async () => {
+  const workerModule = new Function(worker.replace('export default {', 'return {'))();
+  let calledModel = '';
+  let calledMessages = [];
+  const env = {
+    TORA_DB: {
+      prepare() {
+        return { bind() { return { all: async () => ({ results: [] }) }; } };
+      },
+    },
+    AI: {
+      run: async (model, input) => {
+        calledModel = model;
+        calledMessages = input.messages;
+        return { choices: [{ message: { content: 'Мур, я тебя слушаю.' }, finish_reason: 'stop' }] };
+      },
+    },
+  };
+  const origin = 'https://iiman777.github.io';
+  const response = await workerModule.fetch(new Request('https://worker.test/', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'Привет, Тора!' }], memory: [] }),
+  }), env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('access-control-allow-origin'), origin);
+  assert.equal(calledModel, '@cf/zai-org/glm-4.7-flash');
+  assert.ok(calledMessages.some(item => item.role === 'user' && item.content === 'Привет, Тора!'));
+  assert.equal((await response.json()).reply, 'Мур, я тебя слушаю.');
+});
+
+test('Worker rejects chat requests from untrusted origins', async () => {
+  const workerModule = new Function(worker.replace('export default {', 'return {'))();
+  const response = await workerModule.fetch(new Request('https://worker.test/', {
+    method: 'POST',
+    headers: { Origin: 'https://example.com', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'test' }] }),
+  }), { AI: { run: async () => { throw new Error('must not run'); } } });
+  assert.equal(response.status, 403);
+});
