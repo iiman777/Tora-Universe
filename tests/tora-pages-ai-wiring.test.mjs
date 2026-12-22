@@ -59,7 +59,7 @@ test('Worker rejects chat requests from untrusted origins', async () => {
 });
 
 test('all inline scripts on the full Moon Harbor page parse', () => {
-  const scripts = [...page.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts = [...page.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1]).filter(source => source.trim());
   assert.ok(scripts.length > 0);
   for (const source of scripts) assert.doesNotThrow(() => new Function(source));
