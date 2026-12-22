@@ -77,3 +77,18 @@ test('mobile chat and adventure layouts prevent text overlap and use the availab
   assert.match(rpgCss, /#tora-rpg-root \.rpg-panel\{[^}]*overflow-wrap:anywhere/);
   assert.match(rpgCss, /@media\(max-width:600px\)/);
 });
+
+
+test('production page exposes Vlada profile and loads the shared RPG engine in order', async () => {
+  const game = await readFile(new URL('../rpg-game.js', import.meta.url), 'utf8');
+  const progression = await readFile(new URL('../shared-progression.js', import.meta.url), 'utf8');
+  assert.match(page, /Профиль Владочки/);
+  assert.match(page, /id="profileGameplay"/);
+  assert.doesNotMatch(page, /id="profileButton"[^>]*>Летопись/);
+  assert.match(page, /ToraProgression\.award\('harbor-choice:/);
+  assert.match(page, /tora:progression-change/);
+  assert.ok(page.indexOf('shared-progression.js?v=1') < page.indexOf('rpg-game.js?v=7'));
+  assert.match(game, /function renderBattle\(\)/);
+  assert.match(game, /function useCompanionSkill\(\)/);
+  assert.match(progression, /window\.ToraProgression=/);
+});

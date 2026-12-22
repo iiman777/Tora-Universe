@@ -100,6 +100,49 @@
 @media(max-width:600px){#tora-rpg-launch{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}}
 
 
+/* Readability and shop/equipment pass — 2026-12-21 */
+#tora-rpg-root .rpg-panel{line-height:1.62}
+#tora-rpg-root .rpg-panel>h2{line-height:1.2;margin:0 0 10px}
+#tora-rpg-root .rpg-panel>p{margin:0 0 16px;max-width:72ch;line-height:1.7}
+#tora-rpg-root .rpg-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:17px}
+#tora-rpg-root .rpg-card>p{margin:0;line-height:1.65;max-width:68ch}
+#tora-rpg-root .rpg-card h3{line-height:1.35;margin:2px 0}
+#tora-rpg-root .rpg-card .rpg-row{width:100%;margin-bottom:3px}
+#tora-rpg-root .rpg-card .rpg-action{margin:4px 6px 0 0}
+#tora-rpg-root .rpg-mission{margin-top:13px;padding:15px 16px;border:1px solid #e8c9ff55;border-radius:15px;background:linear-gradient(125deg,#d9b8ff17,#f3c3dc12)}
+#tora-rpg-root .rpg-mission p{margin:9px 0 12px;line-height:1.7}
+#tora-rpg-root .rpg-shop-heading{margin:24px 0 10px;color:#ffe1ef;font:400 1.25rem Georgia,serif}
+#tora-rpg-root .rpg-shop-card{min-height:220px;justify-content:space-between}
+#tora-rpg-root .rpg-shop-card h3{font-size:1.12rem}
+#tora-rpg-root .rpg-shop-balance{position:sticky;bottom:0;margin:18px 0 0;padding:12px 15px;border:1px solid #ffffff2a;border-radius:14px;background:#17112bef;font-weight:700}
+#tora-rpg-root .rpg-inventory-item{width:100%;align-items:flex-start}
+#tora-rpg-root .rpg-inventory-item>div{min-width:0}
+#tora-rpg-root .rpg-inventory-item p{margin:5px 0 0;line-height:1.6}
+#tora-rpg-root .rpg-pill{line-height:1.4;white-space:normal}
+#tora-rpg-root .rpg-log p{margin:0 0 8px;line-height:1.55}
+#tora-rpg-root .rpg-log p:last-child{margin-bottom:0}
+#tora-rpg-root .rpg-map-point{max-width:min(170px,30%);line-height:1.35;white-space:normal}
+#tora-rpg-root .rpg-map-point strong{display:block}
+#tora-rpg-root .rpg-map-point small{margin-top:4px;line-height:1.35}
+@media(max-width:600px){
+ #tora-rpg-root .rpg-panel{padding:14px}
+ #tora-rpg-root .rpg-card{padding:14px;gap:8px}
+ #tora-rpg-root .rpg-grid{grid-template-columns:1fr;gap:12px}
+ #tora-rpg-root .rpg-shop-card{min-height:0}
+ #tora-rpg-root .rpg-map{min-height:470px}
+ #tora-rpg-root .rpg-map-point{max-width:34%;min-width:0;padding:8px 7px;font-size:.78rem}
+ #tora-rpg-root .rpg-map-point small{font-size:.68rem}
+}
+
+/* Profile hub: persistent access to all RPG sections */
+#tora-rpg-root .rpg-profile-shortcuts{position:relative;margin:0 0 16px auto;padding:13px 15px;max-width:680px;border:1px solid #e6d3ff55;border-radius:18px;background:linear-gradient(135deg,#252448dd,#141a36e8);box-shadow:0 10px 28px #03081755}
+#tora-rpg-root .rpg-profile-shortcuts-head{font:400 1.08rem Georgia,serif;color:#ffe1ef}
+#tora-rpg-root .rpg-profile-shortcuts>p{margin:4px 0 10px;font-size:.82rem}
+#tora-rpg-root .rpg-profile-shortcuts-grid{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+#tora-rpg-root .rpg-profile-shortcut{margin:0;min-height:40px;padding:8px 12px;border-radius:12px;font-size:.84rem}
+@media(max-width:600px){#tora-rpg-root .rpg-profile-shortcuts{margin:0 0 14px;padding:12px}#tora-rpg-root .rpg-profile-shortcuts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#tora-rpg-root .rpg-profile-shortcut{width:100%;padding:8px 6px;font-size:.8rem}}
+
+
 /* Mobile readability and viewport sizing — 2026-12-22 */
 #tora-rpg-root{height:100dvh;min-height:0;overflow:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 #tora-rpg-root .rpg-top{flex:0 0 auto;min-width:0;flex-wrap:wrap}

@@ -5,13 +5,18 @@ on:
     branches:
       - feature/tora-universe-night-one
       - assistant/mobile-chat-adventure-ux-20261222
+      - assistant/restore-full-vlada-rpg-20261222
     paths:
       - "index.html"
       - "rpg-game.css"
+      - "rpg-game.js"
+      - "shared-progression.js"
       - "tora-memory.js"
       - "worker/**"
       - "tests/tora-persona-contract.test.mjs"
       - "tests/tora-pages-ai-wiring.test.mjs"
+      - "tests/rpg-deep-systems.test.mjs"
+      - "tests/shared-progression.test.mjs"
       - "tests/tora-mobile-layout.test.mjs"
       - ".github/workflows/tora-pages-integrity.yml"
 
@@ -26,4 +31,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/tora-persona-contract.test.mjs tests/tora-pages-ai-wiring.test.mjs
+      - run: node --test tests/tora-persona-contract.test.mjs tests/tora-pages-ai-wiring.test.mjs tests/rpg-deep-systems.test.mjs tests/shared-progression.test.mjs

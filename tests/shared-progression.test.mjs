@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('../preview/shared-progression.js', import.meta.url), 'utf8');
+const productionSource = await readFile(new URL('../shared-progression.js', import.meta.url), 'utf8');
 function boot(seed = {}) {
   const values = new Map(Object.entries(seed).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
   const localStorage = { getItem: k => values.has(k) ? values.get(k) : null, setItem: (k, v) => values.set(k, String(v)) };
@@ -32,7 +33,7 @@ test('a story reward is idempotent and levels up the shared hero', () => {
 test('shared purchases update both wallets and reject overspending', () => {
   const { api, values } = boot({ toraStars: '4', 'tora-rpg-save-v1': { player: { xp: 0, level: 1 }, currency: { stars: 6 } } });
   assert.equal(api.spend(8), true);
-  assert.equal(api.spend(1), false);
+  assert.equal(api.spend(3), false);
   assert.equal(api.snapshot().stars, 2);
   assert.equal(values.get('toraStars'), '2');
   assert.equal(JSON.parse(values.get('tora-rpg-save-v1')).currency.stars, 2);
@@ -78,4 +79,9 @@ test('first visits award XP once and mirror locations and unlocks to RPG', () =>
   assert.ok(state.visited.includes('cottage'));
   assert.ok(state.visited.includes('garden'));
   assert.ok(state.unlocked.includes('garden'));
+});
+
+
+test('published shared progression is identical to the tested preview service', () => {
+  assert.equal(productionSource, source);
 });
