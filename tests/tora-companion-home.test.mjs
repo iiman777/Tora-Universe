@@ -10,7 +10,11 @@ test('home screen presents Tora and her chat as the only visible experience', ()
   assert.match(page, /id="toraChat"/);
   assert.match(page, /header\.top,\.profile-panel,\.hero,#planets,#first-meeting,#quiz,main>footer/);
   assert.match(page, /#tora\{width:100%;min-height:calc\(100dvh/);
-  assert.match(page, /Тора рядом ♡/);
+  assert.match(page, /Мяу, Влада\. Я здесь\. И я тоже скучаю по Диме/);
+  assert.match(page, /#tora \.speech\{padding:0!important/);
+  assert.match(page, /#tora h2,#tora>\.sub,#tora \.cat-wrap,#tora \.speech strong,#tora \.pet-area \.actions\{display:none!important\}/);
+  assert.match(page, /id="toraChat" hidden/);
+  assert.match(page, /toraText.*role="button" tabindex="0"/);
 });
 
 test('Tora can be candid about Instagram boundaries without shaming or coercion', () => {
