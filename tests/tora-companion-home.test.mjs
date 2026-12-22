@@ -20,3 +20,10 @@ test('Tora can be candid about Instagram boundaries without shaming or coercion'
   assert.match(worker, /Не начинай эту тему сама без повода/);
   assert.match(worker, /не используй сведения из личных разговоров Димы/);
 });
+
+test('Tora always ends ordinary replies with her playful sign-off', () => {
+  assert.match(worker, /ФИРМЕННАЯ КОНЦОВКА — ОБЯЗАТЕЛЬНОЕ ПРАВИЛО/);
+  assert.match(worker, /Да-да, понятно\. Гуляй уже\. Мур\./);
+  assert.match(worker, /const hasSignOff = \/да\[-— \]да/);
+  assert.match(worker, /const finalReply = hasSignOff \? reply : reply \+/);
+});
