@@ -245,8 +245,8 @@ export default {
       }
       // Keep Tora's playful sign-off deterministic even when the model forgets it.
       const signOff = "Да-да, понятно. Гуляй уже. Мур.";
-      const hasSignOff = /да[-— ]да[,!]?\\s*понятно[,.!]?\\s*(?:гуляй|иди уже)[^.?!…]*[.!?…]?\\s*$/i.test(reply);
-      const finalReply = hasSignOff ? reply : reply + "\\n\\n" + signOff;
+      const hasSignOff = /да[-— ]да[,!]?\s*понятно[,.!]?\s*(?:гуляй|иди уже)[^.?!…]*[.!?…]?\s*$/i.test(reply);
+      const finalReply = hasSignOff ? reply : reply + "\n\n" + signOff;
       return json({ reply: finalReply.slice(0, 2_400) }, 200, origin);
     } catch (error) {
       // Do not expose provider internals, account details, or stack traces to visitors.
