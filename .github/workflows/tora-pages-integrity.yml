@@ -1,0 +1,26 @@
+name: Tora Pages and AI integrity
+
+on:
+  push:
+    branches:
+      - feature/tora-universe-night-one
+    paths:
+      - "index.html"
+      - "tora-memory.js"
+      - "worker/**"
+      - "tests/tora-persona-contract.test.mjs"
+      - "tests/tora-pages-ai-wiring.test.mjs"
+      - ".github/workflows/tora-pages-integrity.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/tora-persona-contract.test.mjs tests/tora-pages-ai-wiring.test.mjs
