@@ -64,3 +64,16 @@ test('all inline scripts on the full Moon Harbor page parse', () => {
   assert.ok(scripts.length > 0);
   for (const source of scripts) assert.doesNotThrow(() => new Function(source));
 });
+
+
+test('mobile chat and adventure layouts prevent text overlap and use the available viewport', async () => {
+  const rpgCss = await readFile(new URL('../rpg-game.css', import.meta.url), 'utf8');
+  assert.match(page, /<style id="mobile-chat-adventure-ux">/);
+  assert.match(page, /\.tora-chat-log\{[^}]*max-height:min\(56dvh,560px\)/);
+  assert.match(page, /\.tora-message\{[^}]*overflow-wrap:anywhere/);
+  assert.match(page, /\.game-shell\{[^}]*max-height:calc\(100dvh/);
+  assert.match(page, /\.game-choice\{[^}]*min-height:48px/);
+  assert.match(rpgCss, /#tora-rpg-root\{height:100dvh/);
+  assert.match(rpgCss, /#tora-rpg-root \.rpg-panel\{[^}]*overflow-wrap:anywhere/);
+  assert.match(rpgCss, /@media\(max-width:600px\)/);
+});
