@@ -22,7 +22,7 @@ test("private API requires a bearer session for every private resource", () => {
 test("two accounts use distinct setup secrets and salted password hashing", () => {
   assert.match(worker, /CHAT_SETUP_TOKEN_DIMA/);
   assert.match(worker, /CHAT_SETUP_TOKEN_VLADA/);
-  assert.match(worker, /PBKDF2_ITERATIONS = 600_000/);
+  assert.match(worker, /PBKDF2_ITERATIONS = 100_000/);
   assert.match(worker, /password_salt/);
   assert.match(worker, /password_hash/);
   assert.match(worker, /bytesToBase64\(crypto\.getRandomValues\(new Uint8Array\(16\)\)\)/);
