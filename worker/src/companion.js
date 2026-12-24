@@ -163,7 +163,8 @@ export async function handleCompanionRequest(request, env) {
       const profile = body?.profile;
       const password = typeof body?.password === "string" ? body.password : "";
       if (!["dima", "vlada"].includes(profile)) return response({ error: "Неизвестный профиль." }, 400, origin);
-      const setupSecret = profile === "dima" ? env.CHAT_SETUP_TOKEN_DIMA : env.CHAT_SETUP_TOKEN_VLADA;\n      if (!setupSecret || !equalConstantTime(body?.setupToken, setupSecret)) {
+      const setupSecret = profile === "dima" ? env.CHAT_SETUP_TOKEN_DIMA : env.CHAT_SETUP_TOKEN_VLADA;
+      if (!setupSecret || !equalConstantTime(body?.setupToken, setupSecret)) {
         return response({ error: "Код подключения не принят." }, 403, origin);
       }
       if (password.length < 12 || password.length > 128) {
