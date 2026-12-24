@@ -148,6 +148,9 @@ export async function handleCompanionRequest(request, env) {
     } });
   }
   if (origin !== ORIGIN) return response({ error: "Origin is not allowed." }, 403);
+  if (request.method === "POST" && !request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+    return response({ error: "Content-Type must be application/json." }, 415, origin);
+  }
   if (!env.TORA_DB) return response({ error: "Private channel storage is not configured." }, 503, origin);
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
