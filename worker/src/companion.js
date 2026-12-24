@@ -175,6 +175,12 @@ export async function handleCompanionRequest(request, env) {
 
   const route = url.pathname.slice("/companion".length);
   try {
+    if ((route === "/setup" || route === "/login") && request.method === "POST") {
+      if (!env.CHAT_PASSWORD_PEPPER || env.CHAT_PASSWORD_PEPPER.length < 32) {
+        return response({ error: "Авторизация ещё не настроена." }, 503, origin);
+      }
+      if (await authRateLimited(env, ip)) return response({ error: "Слишком много попыток входа. Подожди минуту." }, 429, origin);
+    }
     if (route === "/setup" && request.method === "POST") {
       const body = await readBody(request);
       const profile = body?.profile;
