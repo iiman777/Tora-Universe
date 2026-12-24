@@ -78,5 +78,6 @@ Cloudflare Worker secrets устанавливаются вне Git:
 - Изолированная ветка `feature/private-companion-channel-20261224` и draft PR #21 созданы от актуальной Pages branch.
 - Основная Pages branch не менялась; merge и deployment не выполнялись.
 - Email adapter заменил Telegram; код использует Resend API.
-- Remote D1 migration, Worker secrets, реальная отправка email, CI, browser E2E и mobile QA пока не подтверждены.
+- GitHub Actions run #38 (`51491694740`) passed: JavaScript syntax checks and private-channel contract tests.
+- Remote D1 migration, Worker secrets, реальная отправка email, browser E2E и mobile QA пока не подтверждены.
 - Перед реальным использованием необходимо настроить секреты и выполнить live tests.
