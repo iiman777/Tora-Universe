@@ -142,6 +142,7 @@
   $("companionSetup").addEventListener("submit", async event => {
     event.preventDefault();
     if (state.busy) return;
+    const setupProfile = $("companionSetupProfile").value;
     const password = $("companionSetupPassword").value;
     if (password !== $("companionSetupConfirm").value) { status("Пароли не совпадают.", "error"); return; }
     state.busy = true;
@@ -149,7 +150,7 @@
     button.disabled = true;
     try {
       await request("/setup", { method: "POST", body: {
-        profile: $("companionSetupProfile").value,
+        profile: setupProfile,
         password,
         setupToken: $("companionSetupToken").value
       }});
