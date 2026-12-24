@@ -7,6 +7,8 @@ const index = await readFile(new URL("../worker/src/index.js", import.meta.url),
 const migration = await readFile(new URL("../worker/migrations/0002_private_companion.sql", import.meta.url), "utf8");
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const client = await readFile(new URL("../companion-client.js", import.meta.url), "utf8");
+const deployWorkflow = await readFile(new URL("../.github/workflows/deploy-worker.yml", import.meta.url), "utf8");
+const setupScript = await readFile(new URL("../tools/setup-private-chat-secrets.ps1", import.meta.url), "utf8");
 
 test("private API is mounted before the public Tora AI routes", () => {
   assert.match(index, /handleCompanionRequest\(request, env\)/);
@@ -59,4 +61,15 @@ test("Tora AI continues to use its existing Workers AI and memory routes", () =>
 test("Worker CORS is restricted to the published Pages origin", () => {
   assert.match(worker, /https:\/\/iiman777\.github\.io/);
   assert.match(worker, /origin !== ORIGIN/);
+});
+
+test("Worker deployment applies D1 migrations before publishing and setup helper provisions only required secrets", () => {
+  const migrationStep = deployWorkflow.indexOf("command: d1 migrations apply tora-universe-memory --remote");
+  const deployStep = deployWorkflow.indexOf("command: deploy");
+  assert.ok(migrationStep >= 0 && deployStep > migrationStep);
+  assert.match(deployWorkflow, /CLOUDFLARE_API_TOKEN/);
+  assert.match(setupScript, /CHAT_SETUP_TOKEN_DIMA/);
+  assert.match(setupScript, /CHAT_SETUP_TOKEN_VLADA/);
+  assert.match(setupScript, /CHAT_PASSWORD_PEPPER/);
+  assert.match(setupScript, /0365c74e09a22ac19a034ee14ed4192b/);
 });
