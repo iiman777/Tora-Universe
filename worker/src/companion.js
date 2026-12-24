@@ -1,6 +1,8 @@
 const ORIGIN = "https://iiman777.github.io";
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
-// Cloudflare Workers Web Crypto currently has a practical PBKDF2 iteration ceiling;\n// use a server-side pepper and persistent login throttling as compensating controls.\nconst PBKDF2_ITERATIONS = 100_000;
+// Cloudflare Workers Web Crypto currently has a practical PBKDF2 iteration ceiling.
+// A server-side pepper and persistent login throttling are compensating controls.
+const PBKDF2_ITERATIONS = 100_000;
 const MAX_BODY = 8_000;
 const MAX_MESSAGE = 4_000;
 const encoder = new TextEncoder();
@@ -36,8 +38,8 @@ function randomToken(size = 32) {
 async function digest(value) {
   return bytesToBase64(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(value))));
 }
-async function passwordHash(password, salt) {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+async function passwordHash(password, salt, pepper) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password + "\u0000" + pepper), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
     { name: "PBKDF2", salt: base64ToBytes(salt), iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
     key,
