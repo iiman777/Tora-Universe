@@ -25,6 +25,7 @@ test("two accounts use distinct setup secrets and salted password hashing", () =
   assert.match(worker, /PBKDF2_ITERATIONS = 600_000/);
   assert.match(worker, /password_salt/);
   assert.match(worker, /password_hash/);
+  assert.match(worker, /bytesToBase64\(crypto\.getRandomValues\(new Uint8Array\(16\)\)\)/);
 });
 
 test("chat and SOS are isolated in dedicated tables, never Tora memory", () => {
@@ -43,6 +44,7 @@ test("SOS requires explicit user action and reports Telegram delivery truthfully
   assert.match(index, /retryPendingSos/);
   assert.match(html, /id="companionSosButton"/);
   assert.match(client, /window\.confirm\(/);
+  assert.match(client, /const setupProfile = \$("companionSetupProfile"\)\.value/);
   assert.match(client, /data\.status === "delivered"/);
   assert.doesNotMatch(client, /geolocation/);
 });
