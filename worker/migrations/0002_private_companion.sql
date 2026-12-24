@@ -1,6 +1,5 @@
--- Private Dima ↔ Vlada companion channel.
--- This is intentionally separate from tora_memories: messages and SOS events
--- must never be passed to the Tora prompt or memory endpoints.
+-- Private Dima ↔ Vlada message channel.
+-- Messages are isolated from tora_memories and are never passed to Tora AI.
 CREATE TABLE IF NOT EXISTS companion_users (
   profile TEXT PRIMARY KEY CHECK (profile IN ('dima', 'vlada')),
   password_salt TEXT NOT NULL,
@@ -26,23 +25,6 @@ CREATE TABLE IF NOT EXISTS companion_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_companion_messages_created
   ON companion_messages(created_at DESC);
-CREATE TABLE IF NOT EXISTS companion_sos_alerts (
-  id TEXT PRIMARY KEY,
-  sender TEXT NOT NULL CHECK (sender IN ('dima', 'vlada')),
-  message TEXT NOT NULL DEFAULT '' CHECK (length(message) <= 1000),
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'delivered', 'acknowledged')),
-  delivery_attempts INTEGER NOT NULL DEFAULT 0,
-  next_attempt_at INTEGER NOT NULL,
-  delivered_at INTEGER,
-  last_error TEXT,
-  created_at INTEGER NOT NULL,
-  acknowledged_at INTEGER
-);
-CREATE INDEX IF NOT EXISTS idx_companion_sos_retry
-  ON companion_sos_alerts(status, next_attempt_at);
-CREATE INDEX IF NOT EXISTS idx_companion_sos_created
-  ON companion_sos_alerts(created_at DESC);
-
 CREATE TABLE IF NOT EXISTS companion_auth_limits (
   ip_hash TEXT PRIMARY KEY,
   window_start INTEGER NOT NULL,
