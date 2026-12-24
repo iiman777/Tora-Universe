@@ -52,6 +52,11 @@
     } catch (error) { status(error.message, "error"); }
   };
   const renderAlerts = alerts => {
+    const ownLatest = alerts.filter(item => item.sender === state.profile).sort((a, b) => b.createdAt - a.createdAt)[0];
+    const feedback = $("companionSosFeedback");
+    if (feedback && state.profile === "vlada") {
+      feedback.textContent = !ownLatest ? "" : ownLatest.status === "acknowledged" ? "Дима подтвердил, что увидел сигнал." : ownLatest.status === "delivered" ? "Уведомление отправлено в Telegram. Ожидаем подтверждения Димы." : "Сигнал сохранён, но внешняя доставка ещё не подтверждена.";
+    }
     const host = $("companionAlerts");
     host.replaceChildren();
     const incoming = alerts.filter(item => item.sender !== state.profile && item.status !== "acknowledged");
