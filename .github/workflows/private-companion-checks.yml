@@ -1,0 +1,37 @@
+name: Private companion channel checks
+
+on:
+  push:
+    branches:
+      - feature/private-companion-channel-20261224
+  pull_request:
+    branches:
+      - feature/tora-universe-night-one
+    paths:
+      - "worker/src/companion.js"
+      - "worker/src/index.js"
+      - "worker/migrations/0002_private_companion.sql"
+      - "companion-client.js"
+      - "companion.css"
+      - "index.html"
+      - "tests/private-companion-contract.test.mjs"
+      - ".github/workflows/private-companion-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --input-type=module --check < worker/src/companion.js
+          node --input-type=module --check < worker/src/index.js
+          node --check companion-client.js
+      - name: Run private channel contract tests
+        run: node --test tests/private-companion-contract.test.mjs

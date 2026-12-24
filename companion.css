@@ -1,0 +1,20 @@
+.companion-shell{max-width:860px;margin:0 auto;border:1px solid #ffffff25;border-radius:22px;padding:18px;background:linear-gradient(145deg,#2c2149dd,#17142fe8);box-shadow:0 12px 35px #08061555}
+.companion-intro{color:#d8cbea;line-height:1.6;margin:0 0 16px}
+.companion-auth,.companion-chat{display:grid;gap:12px}
+.companion-auth[hidden],.companion-chat[hidden]{display:none!important}
+.companion-auth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.companion-field{display:grid;gap:6px;color:#e8dafa;font-size:.9rem}
+.companion-field input,.companion-field select,.companion-compose textarea{width:100%;min-width:0;border:1px solid #ffffff2a;border-radius:13px;background:#100d24;color:#fff;padding:12px;font:inherit}
+.companion-field input:focus,.companion-field select:focus,.companion-compose textarea:focus{outline:2px solid #c9b5ff;outline-offset:1px}
+.companion-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.companion-status{min-height:1.4em;color:#e8dafa;font-size:.88rem}
+.companion-status[data-kind="error"]{color:#ffb6c8}
+.companion-status[data-kind="success"]{color:#b9f1d5}
+.companion-log{display:flex;flex-direction:column;gap:9px;max-height:360px;overflow:auto;padding:12px;border:1px solid #ffffff19;border-radius:15px;background:#0d0a1e88}
+.companion-message{max-width:min(88%,560px);padding:10px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;background:#ffffff12;border:1px solid #ffffff17}
+.companion-message.mine{align-self:flex-end;background:#9c80c633;border-color:#d5b9ff35}
+.companion-message small{display:block;color:#cdbfe2;font-size:.72rem;margin-top:5px}
+.companion-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end}
+.companion-compose textarea{min-height:48px;max-height:130px;resize:vertical}
+.companion-divider{height:1px;background:#ffffff20;margin:8px 0}
+@media(max-width:560px){.companion-shell{padding:13px}.companion-auth-grid{grid-template-columns:1fr}.companion-compose{grid-template-columns:1fr}.companion-compose button{justify-self:end}.companion-log{max-height:45vh}}
