@@ -150,7 +150,7 @@
       }});
       $("companionSetup").reset();
       status("Аккаунт создан. Теперь можно войти.", "success");
-      $("companionLoginProfile").value = $("companionSetupProfile").value;
+      $("companionLoginProfile").value = setupProfile;
       $("companionLoginPassword").focus();
     } catch (error) { status(error.message, "error"); }
     finally { state.busy = false; button.disabled = false; }
@@ -174,7 +174,7 @@
     try {
       const data = await request("/sos", { method: "POST", body: { message: $("companionSosNote").value.trim() } });
       $("companionSosNote").value = "";
-      status(data.status === "delivered" ? "Сигнал отправлен в Telegram. Это не подтверждает, что Дима его прочитал." : "Сигнал сохранён, но внешняя доставка пока не подтверждена.", data.status === "delivered" ? "success" : "error");
+      status(data.message || (data.status === "delivered" ? "Сигнал отправлен в Telegram. Это не подтверждает, что Дима его прочитал." : "Сигнал сохранён, но внешняя доставка пока не подтверждена."), data.status === "delivered" ? "success" : "error");
     } catch (error) { status(error.message, "error"); }
     finally { $("companionSosButton").disabled = false; }
   });
