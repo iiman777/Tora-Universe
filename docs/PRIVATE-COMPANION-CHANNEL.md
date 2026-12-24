@@ -30,7 +30,7 @@ The feature is separate from Tora. Private messages and SOS content must never e
 ## SOS delivery
 
 - SOS is user-initiated only, with an explicit confirmation; no background location collection or tracking.
-- Store an idempotent alert/outbox row first. Attempt Telegram delivery using Worker secrets `TELEGRAM_BOT_TOKEN` and `DIMA_TELEGRAM_CHAT_ID`; retry transient failures on a scheduled Worker run with bounded backoff.
+- Store an alert/outbox row before attempting Telegram delivery. Delivery is at-least-once: a network timeout after Telegram accepts a message can produce a duplicate on retry. Attempt delivery using Worker secrets `TELEGRAM_BOT_TOKEN` and `DIMA_TELEGRAM_CHAT_ID`; retry transient failures on a scheduled Worker run with bounded backoff.
 - The app must distinguish `pending`, `delivered`, and `acknowledged`. Telegram API acceptance is not proof Dima has read the alert; only an explicit acknowledgement in the app means acknowledged.
 - If Telegram secrets are absent, do not claim that a notification was sent. Keep the alert in the in-app inbox and show that external delivery is not configured.
 - The SOS feature is not a substitute for local emergency services.
