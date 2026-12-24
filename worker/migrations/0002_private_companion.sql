@@ -42,3 +42,9 @@ CREATE INDEX IF NOT EXISTS idx_companion_sos_retry
   ON companion_sos_alerts(status, next_attempt_at);
 CREATE INDEX IF NOT EXISTS idx_companion_sos_created
   ON companion_sos_alerts(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS companion_auth_limits (
+  ip_hash TEXT PRIMARY KEY,
+  window_start INTEGER NOT NULL,
+  attempts INTEGER NOT NULL
+);
