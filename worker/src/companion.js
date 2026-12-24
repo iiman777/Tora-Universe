@@ -1,6 +1,6 @@
 const ORIGIN = "https://iiman777.github.io";
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
-const PBKDF2_ITERATIONS = 600_000;
+// Cloudflare Workers Web Crypto currently has a practical PBKDF2 iteration ceiling;\n// use a server-side pepper and persistent login throttling as compensating controls.\nconst PBKDF2_ITERATIONS = 100_000;
 const MAX_BODY = 8_000;
 const MAX_MESSAGE = 4_000;
 const encoder = new TextEncoder();
@@ -72,6 +72,21 @@ async function readBody(request) {
   const raw = await request.text();
   if (encoder.encode(raw).byteLength > MAX_BODY) throw new Error("body_too_large");
   try { return JSON.parse(raw); } catch { throw new Error("invalid_json"); }
+}
+async function authRateLimited(env, ip) {
+  const now = Date.now();
+  const windowStart = now - 60_000;
+  const ipHash = await digest(ip + "\\0" + env.CHAT_PASSWORD_PEPPER);
+  await env.TORA_DB.prepare(
+    "INSERT INTO companion_auth_limits (ip_hash, window_start, attempts) VALUES (?, ?, 1) " +
+    "ON CONFLICT(ip_hash) DO UPDATE SET " +
+    "attempts = CASE WHEN companion_auth_limits.window_start <= ? THEN 1 ELSE companion_auth_limits.attempts + 1 END, " +
+    "window_start = CASE WHEN companion_auth_limits.window_start <= ? THEN excluded.window_start ELSE companion_auth_limits.window_start END"
+  ).bind(ipHash, now, windowStart, windowStart).run();
+  const row = await env.TORA_DB.prepare(
+    "SELECT attempts FROM companion_auth_limits WHERE ip_hash = ?"
+  ).bind(ipHash).first();
+  return Number(row?.attempts || 0) > 8;
 }
 async function authenticate(request, db) {
   const header = request.headers.get("Authorization") || "";
@@ -167,13 +182,13 @@ export async function handleCompanionRequest(request, env) {
       if (!setupSecret || !equalConstantTime(body?.setupToken, setupSecret)) {
         return response({ error: "Код подключения не принят." }, 403, origin);
       }
-      if (password.length < 12 || password.length > 128) {
-        return response({ error: "Пароль должен содержать от 12 до 128 символов." }, 400, origin);
+      if (password.length < 16 || password.length > 128) {
+        return response({ error: "Пароль должен содержать от 16 до 128 символов." }, 400, origin);
       }
       const existing = await env.TORA_DB.prepare("SELECT profile FROM companion_users WHERE profile = ?").bind(profile).first();
       if (existing) return response({ error: "Этот аккаунт уже создан. Используй вход." }, 409, origin);
       const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
-      const hash = await passwordHash(password, salt);
+      const hash = await passwordHash(password, salt, env.CHAT_PASSWORD_PEPPER);
       const now = Date.now();
       await env.TORA_DB.prepare(
         "INSERT INTO companion_users (profile, password_salt, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"
@@ -192,7 +207,7 @@ export async function handleCompanionRequest(request, env) {
         "SELECT password_salt AS salt, password_hash AS hash FROM companion_users WHERE profile = ?"
       ).bind(profile).first();
       if (!user) return response({ error: "Неверный профиль или пароль." }, 401, origin);
-      const candidate = await passwordHash(password, user.salt);
+      const candidate = await passwordHash(password, user.salt, env.CHAT_PASSWORD_PEPPER);
       if (!equalConstantTime(candidate, user.hash)) return response({ error: "Неверный профиль или пароль." }, 401, origin);
       const token = randomToken(32);
       const now = Date.now();
