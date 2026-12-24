@@ -1,6 +1,6 @@
 const ORIGIN = "https://iiman777.github.io";
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
-const PBKDF2_ITERATIONS = 310_000;
+const PBKDF2_ITERATIONS = 600_000;
 const MAX_BODY = 8_000;
 const MAX_MESSAGE = 4_000;
 const encoder = new TextEncoder();
@@ -160,7 +160,7 @@ export async function handleCompanionRequest(request, env) {
       const profile = body?.profile;
       const password = typeof body?.password === "string" ? body.password : "";
       if (!["dima", "vlada"].includes(profile)) return response({ error: "Неизвестный профиль." }, 400, origin);
-      if (!env.CHAT_SETUP_TOKEN || !equalConstantTime(body?.setupToken, env.CHAT_SETUP_TOKEN)) {
+      const setupSecret = profile === "dima" ? env.CHAT_SETUP_TOKEN_DIMA : env.CHAT_SETUP_TOKEN_VLADA;\n      if (!setupSecret || !equalConstantTime(body?.setupToken, setupSecret)) {
         return response({ error: "Код подключения не принят." }, 403, origin);
       }
       if (password.length < 12 || password.length > 128) {
