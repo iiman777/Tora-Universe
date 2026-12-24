@@ -352,7 +352,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
 }
 </style>
 
-</head>
+<link rel="stylesheet" href="companion.css?v=1">\n</head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div>
 
@@ -377,6 +377,63 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
 <circle cx="45" cy="63" r="3" fill="#fff"/><circle cx="176" cy="72" r="4" fill="#fff"/><path d="M32 79l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#f7c4e7"/>
 </svg></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада! Наконец-то ты здесь! Я Тора — хранительница этой маленькой галактики. Я приготовила для тебя кое-что особенное. Ну что, отправимся смотреть? ✨</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
 <div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Можно поговорить с Торой ✨</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="1200" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></form></div></section>
+<section class="section" id="companionChannel" aria-labelledby="companionTitle">
+  <div class="universe-heading"><div class="eyebrow">только для вас двоих</div><h2 id="companionTitle">Связь с Димой ♡</h2><p class="sub">Отдельное личное пространство. Сообщения здесь не попадают к Торе и не сохраняются в её памяти.</p></div>
+  <div class="companion-shell">
+    <p class="companion-intro">У каждого свой аккаунт и пароль. Влада подключается только сама, если захочет пользоваться этим каналом.</p>
+    <div id="companionAuth" class="companion-auth">
+      <form id="companionLogin" class="companion-auth-grid">
+        <label class="companion-field">Кто входит?
+          <select id="companionLoginProfile"><option value="vlada">Влада</option><option value="dima">Дима</option></select>
+        </label>
+        <label class="companion-field">Пароль
+          <input id="companionLoginPassword" type="password" minlength="12" maxlength="128" autocomplete="current-password" required>
+        </label>
+        <div class="companion-actions"><button class="primary tiny" id="companionLoginButton" type="submit">Войти в личный чат</button></div>
+      </form>
+      <div class="companion-divider"></div>
+      <details>
+        <summary>Создать аккаунт впервые</summary>
+        <p class="companion-intro">Создайте только свой аккаунт. Код подключения выдаётся отдельно и не должен публиковаться.</p>
+        <form id="companionSetup" class="companion-auth">
+          <div class="companion-auth-grid">
+            <label class="companion-field">Аккаунт
+              <select id="companionSetupProfile"><option value="dima">Дима</option><option value="vlada">Влада</option></select>
+            </label>
+            <label class="companion-field">Код подключения
+              <input id="companionSetupToken" type="password" autocomplete="off" required>
+            </label>
+            <label class="companion-field">Новый пароль (не менее 12 символов)
+              <input id="companionSetupPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+            </label>
+            <label class="companion-field">Повтори пароль
+              <input id="companionSetupConfirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+            </label>
+          </div>
+          <div class="companion-actions"><button class="soft tiny" id="companionSetupButton" type="submit">Создать мой аккаунт</button></div>
+        </form>
+      </details>
+    </div>
+    <div id="companionChat" class="companion-chat" hidden>
+      <div class="companion-actions"><strong id="companionIdentity">Личный канал</strong><span style="flex:1"></span><button class="soft tiny" id="companionLogout" type="button">Выйти</button></div>
+      <div id="companionLog" class="companion-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div class="companion-compose"><textarea id="companionMessage" rows="2" maxlength="4000" placeholder="Напиши личное сообщение…" aria-label="Личное сообщение"></textarea><button class="primary tiny" id="companionSend" type="button">Отправить</button></div>
+      <div id="companionSosWrap" hidden>
+        <div class="companion-divider"></div>
+        <strong>Если нужна помощь</strong>
+        <p class="companion-intro">Кнопка отправит Диме сигнал. Никакого отслеживания местоположения в фоне нет.</p>
+        <label class="companion-field">Короткое сообщение (необязательно)
+          <input id="companionSosNote" maxlength="1000" placeholder="Например: позвони мне, пожалуйста">
+        </label>
+        <div class="companion-actions"><button class="primary tiny companion-sos" id="companionSosButton" type="button">🆘 Я в беде</button></div>
+      </div>
+      <div id="companionInbox" hidden>
+        <div class="companion-divider"></div><strong>Сигналы от Влады</strong><div id="companionAlerts" class="companion-auth"></div>
+      </div>
+    </div>
+    <p class="companion-status" id="companionStatus" role="status" aria-live="polite">Личный канал пока не подключён.</p>
+  </div>
+</section>
 <section class="section universe-section" id="planets"><div class="universe-heading"><div class="eyebrow">твои дороги среди звёзд</div><h2>Карта маленькой вселенной</h2><p class="sub">Каждый огонёк — место, где тебя уже ждёт история. Коснись его, чтобы отправиться туда.</p></div><div id="landingUniverseMap">
 <div class="universe-map-wrap" aria-label="Карта миров">
  <div class="universe-map-viewport">
@@ -1535,4 +1592,4 @@ renderLandingUniverseMap();
 
 
 
-</script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=7" defer></script></body></html>
+</script><script src="companion-client.js?v=1" defer></script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=7" defer></script></body></html>
