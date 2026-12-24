@@ -51,56 +51,10 @@
       renderMessages(data.messages || []);
     } catch (error) { status(error.message, "error"); }
   };
-  const renderAlerts = alerts => {
-    const ownLatest = alerts.filter(item => item.sender === state.profile).sort((a, b) => b.createdAt - a.createdAt)[0];
-    const feedback = $("companionSosFeedback");
-    if (feedback && state.profile === "vlada") {
-      feedback.textContent = !ownLatest ? "" : ownLatest.status === "acknowledged" ? "Дима подтвердил, что увидел сигнал." : ownLatest.status === "delivered" ? "Письмо отправлено. Ожидаем подтверждения Димы." : "Сигнал сохранён, но внешняя доставка ещё не подтверждена.";
-    }
-    const host = $("companionAlerts");
-    host.replaceChildren();
-    const incoming = alerts.filter(item => item.sender !== state.profile && item.status !== "acknowledged");
-    if (!incoming.length) {
-      const empty = document.createElement("p");
-      empty.className = "companion-intro";
-      empty.textContent = "Новых сигналов нет.";
-      host.append(empty);
-      return;
-    }
-    for (const alert of incoming) {
-      const card = document.createElement("article");
-      card.className = "companion-alert";
-      const title = document.createElement("strong");
-      title.textContent = "Сигнал «Я в беде»";
-      const note = document.createElement("p");
-      note.textContent = alert.message || "Дополнительного сообщения нет.";
-      const meta = document.createElement("small");
-      meta.textContent = formatDate(alert.createdAt) + " · " +
-        (alert.status === "delivered" ? "уведомление отправлено" : "ожидает внешней доставки");
-      const button = document.createElement("button");
-      button.className = "soft tiny";
-      button.type = "button";
-      button.textContent = "Я увидел сигнал";
-      button.addEventListener("click", async () => {
-        button.disabled = true;
-        try { await request("/sos/ack", { method: "POST", body: { id: alert.id } }); await loadAlerts(); }
-        catch (error) { button.disabled = false; status(error.message, "error"); }
-      });
-      card.append(title, note, meta, button);
-      host.append(card);
-    }
-  };
-  const loadAlerts = async () => {
-    if (!state.token || document.hidden) return;
-    try {
-      const data = await request("/sos");
-      renderAlerts(data.alerts || []);
-    } catch (error) { status(error.message, "error"); }
-  };
   const startPolling = () => {
     clearInterval(state.timer);
-    state.timer = setInterval(() => { loadMessages(); loadAlerts(); }, 20000);
-    loadMessages(); loadAlerts();
+    state.timer = setInterval(loadMessages, 20000);
+    loadMessages();
   };
   const signOut = async (notify = true) => {
     clearInterval(state.timer);
@@ -116,8 +70,6 @@
     $("companionAuth").hidden = true;
     $("companionChat").hidden = false;
     $("companionIdentity").textContent = profile === "dima" ? "Ты вошёл как Дима" : "Ты вошла как Влада";
-    $("companionSosWrap").hidden = profile !== "vlada";
-    $("companionInbox").hidden = profile !== "dima";
     status("Личный канал подключён.", "success");
     startPolling();
   };
@@ -172,17 +124,6 @@
   });
   $("companionMessage").addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); $("companionSend").click(); }
-  });
-  $("companionSosButton").addEventListener("click", async () => {
-    const confirmed = window.confirm("Отправить Диме сигнал, что тебе нужна помощь? Тебе придёт письмо, если почтовая доставка настроена.");
-    if (!confirmed) return;
-    $("companionSosButton").disabled = true;
-    try {
-      const data = await request("/sos", { method: "POST", body: { message: $("companionSosNote").value.trim() } });
-      $("companionSosNote").value = "";
-      status(data.message || (data.status === "delivered" ? "Письмо отправлено. Это не подтверждает, что Дима его прочитал." : "Сигнал сохранён, но внешняя доставка пока не подтверждена."), data.status === "delivered" ? "success" : "error");
-    } catch (error) { status(error.message, "error"); }
-    finally { $("companionSosButton").disabled = false; }
   });
   $("companionLogout").addEventListener("click", () => signOut(true));
   document.addEventListener("visibilitychange", () => {
