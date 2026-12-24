@@ -44,6 +44,8 @@ Cloudflare Worker secrets устанавливаются вне Git:
 - `CHAT_SETUP_TOKEN_VLADA`
 - `CHAT_PASSWORD_PEPPER` (случайная строка не короче 32 символов)
 
+После настройки секретов Worker публикуется workflow `.github/workflows/deploy-worker.yml`. Перед deploy он применяет D1 migrations командой `wrangler d1 migrations apply tora-universe-memory --remote`, затем выполняет `wrangler deploy`. Для этого требуется GitHub Actions secret `CLOUDFLARE_API_TOKEN`, уже используемый текущим deploy workflow.
+
 Секреты и пароли не отправлять в этот чат и не коммитить.
 
 ## Acceptance checks
@@ -61,5 +63,7 @@ Cloudflare Worker secrets устанавливаются вне Git:
 - Изолированная ветка `feature/private-companion-channel-20261224` и draft PR #21 созданы от Pages branch.
 - Основная Pages branch не менялась; merge и deployment не выполнялись.
 - В этой версии оставлен только личный чат; SOS/email/Resend/Telegram удалены из frontend, Worker и миграции до её применения.
-- GitHub Actions run #38 ранее подтвердил базовые проверки; после изменений требуется новый прогон.
+- GitHub Actions run #59 подтвердил JS syntax checks и private channel contract tests.
+- Workflow deploy-worker обновлён: на следующем deploy он применит D1 migrations до публикации Worker.
+- Локальная SQLite-проверка подтвердила, что migration 0002 выполняется повторно без ошибки, создаёт четыре ожидаемые таблицы и индексы; ограничение sender CHECK работает.
 - Remote D1 migration, Worker secrets, live auth/chat tests, browser E2E и mobile QA пока не подтверждены.
