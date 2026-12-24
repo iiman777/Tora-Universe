@@ -46,7 +46,13 @@ Cloudflare Worker secrets устанавливаются вне Git:
 
 После настройки секретов Worker публикуется workflow `.github/workflows/deploy-worker.yml`. Перед deploy он применяет D1 migrations командой `wrangler d1 migrations apply tora-universe-memory --remote`, затем выполняет `wrangler deploy`. Для этого требуется GitHub Actions secret `CLOUDFLARE_API_TOKEN`, уже используемый текущим deploy workflow.
 
-Секреты и пароли не отправлять в этот чат и не коммитить.
+Для установки трёх секретов без ручного копирования значений в Cloudflare подготовлен скрипт `tools/setup-private-chat-secrets.ps1`. Он проверяет Cloudflare account ID из Wrangler config, генерирует случайные токены и pepper, записывает их через Wrangler напрямую в Worker и показывает два кода первичной регистрации. Запускать из локального checkout ветки после `npx wrangler login`:
+
+```powershell
+.\tools\setup-private-chat-secrets.ps1
+```
+
+Секреты и пароли не отправлять в этот чат и не коммитить. Два setup-кода передавать соответствующим людям лично; после создания обоих аккаунтов setup secrets можно удалить.
 
 ## Acceptance checks
 
