@@ -1,71 +1,82 @@
 # Private Companion Channel — design and checkpoint
 
-Дата: 2026-12-24
-Ветка: `feature/private-companion-channel-20261224`
-База: `feature/tora-universe-night-one` (не изменяется)
-Статус: foundation started; not deployed; not yet safe for real personal messages or emergency use.
+Дата: 2026-12-24  
+Ветка: `feature/private-companion-channel-20261224`  
+База: `feature/tora-universe-night-one` (не изменяется)  
+Статус: код и черновой PR созданы; не опубликовано и не готово для реального SOS до конфигурации и проверок.
 
 ## Product placement
 
-Add a compact "Связь с Димой" section immediately beside/below the existing Tora chat in the same page flow:
-- private two-person chat;
-- a distinct, clearly labeled "Я в беде" SOS action;
-- explicit confirmation before sending an SOS;
-- delivery/acknowledgement state visible to sender;
-- mobile-first layout consistent with the current lilac/pink visual system.
+Блок «Связь с Димой» размещён сразу после чата Торы в потоке страницы:
+- личный чат двух участников;
+- кнопка «Я в беде» с явным подтверждением;
+- отображение статуса доставки и подтверждения получения;
+- мобильная раскладка в стилистике сайта.
 
-The feature is separate from Tora. Private messages and SOS content must never enter `tora_memories`, AI prompts, or Tora conversation history.
+Переписка и SOS хранятся отдельно и никогда не передаются в `tora_memories`, AI prompts или историю Торы.
 
 ## Security model
 
-- Exactly two principals: `dima` and `vlada`.
-- Profile selector is not identity. All private endpoints require a server-issued session.
-- Passwords are stored as salted PBKDF2 hashes; raw passwords are never stored.
-- Sessions are opaque random tokens; only SHA-256 token hashes are stored server-side; expiry and revocation are required.
-- Setup is gated by a Cloudflare Worker secret `CHAT_SETUP_TOKEN`; it is not embedded in HTML or committed to Git.
-- Each person must independently opt in and set their own password. In particular, Vlada must choose to create/use her account; Dima cannot silently enroll her.
-- All endpoints validate Origin, content type, request size, profile, and authorization. Messages are rendered as text, never HTML.
-- The pair chat is private from Tora, but this design does not claim end-to-end encryption. HTTPS protects transport; database access remains an administrative trust boundary.
+- Ровно два профиля: `dima` и `vlada`.
+- Выбор профиля не является аутентификацией; приватные endpoint требуют серверную bearer-сессию.
+- Пароли хешируются PBKDF2-HMAC-SHA256 с уникальной солью и Worker-only pepper; пароль не хранится.
+- В реализации используется 100 000 итераций PBKDF2 плюс pepper и постоянный D1 per-IP throttle (не более 8 попыток в минуту). Это компромисс для Cloudflare Workers Web Crypto runtime, а не утверждение о соответствии OWASP рекомендуемому числу итераций.
+- Сессии — случайные opaque tokens; в D1 хранится только SHA-256 hash, есть срок действия и отзыв.
+- Первичная регистрация использует отдельные Worker secrets `CHAT_SETUP_TOKEN_DIMA` и `CHAT_SETUP_TOKEN_VLADA`.
+- Каждый человек самостоятельно решает, создавать ли аккаунт. Влада не будет зарегистрирована заочно.
+- CORS ограничен origin сайта; POST принимает JSON; сообщения отображаются как текст, не HTML.
+- Это приватность между двумя аккаунтами в рамках приложения, но не end-to-end encryption. Не использовать для особо чувствительных секретов до отдельного криптографического аудита.
 
-## SOS delivery
+## SOS email delivery
 
-- SOS is user-initiated only, with an explicit confirmation; no background location collection or tracking.
-- Store an alert/outbox row before attempting Telegram delivery. Delivery is at-least-once: a network timeout after Telegram accepts a message can produce a duplicate on retry. Attempt delivery using Worker secrets `TELEGRAM_BOT_TOKEN` and `DIMA_TELEGRAM_CHAT_ID`; retry transient failures on a scheduled Worker run with bounded backoff.
-- The app must distinguish `pending`, `delivered`, and `acknowledged`. Telegram API acceptance is not proof Dima has read the alert; only an explicit acknowledgement in the app means acknowledged.
-- If Telegram secrets are absent, do not claim that a notification was sent. Keep the alert in the in-app inbox and show that external delivery is not configured.
-- The SOS feature is not a substitute for local emergency services.
+- SOS отправляется только по явному действию Влады после подтверждения. Геолокация не собирается и фонового отслеживания нет.
+- Событие сначала сохраняется в D1 outbox, затем Worker вызывает Resend email API.
+- Нужны Worker secrets:
+  - `RESEND_API_KEY` — API key Resend;
+  - `SOS_TO_EMAIL` — адрес получателя (Димы);
+  - `SOS_FROM_EMAIL` — подтверждённый отправитель на домене, настроенном в Resend.
+- Временные ошибки повторяются через Worker Cron с ограниченным exponential backoff. Доставка имеет семантику at-least-once: редкий дубль возможен, если провайдер принял письмо, но сетевой ответ потерялся.
+- Статус `delivered` означает, что Resend принял письмо, а не что письмо попало во входящие или было прочитано. Только явное подтверждение в приложении переводит SOS в `acknowledged`.
+- Если email secrets отсутствуют, SOS останется в приложении, а UI не должен говорить, что письмо отправлено.
+- SOS не заменяет местные экстренные службы.
 
 ## Data separation
 
-New D1 tables are defined in `worker/migrations/0002_private_companion.sql`:
+D1 migration: `worker/migrations/0002_private_companion.sql`:
 - `companion_users`, `companion_sessions`
 - `companion_messages`
 - `companion_sos_alerts`
+- `companion_auth_limits`
 
-No foreign key or query path connects these tables to `tora_memories`. Chat content must not be used as Tora context.
+Таблицы не связаны с `tora_memories`; Worker не передаёт их содержимое AI.
 
 ## Required configuration before live use
 
-Cloudflare Worker secrets (set out-of-band; never commit values):
-- `CHAT_SETUP_TOKEN_DIMA`\n- `CHAT_SETUP_TOKEN_VLADA`
-- `TELEGRAM_BOT_TOKEN`
-- `DIMA_TELEGRAM_CHAT_ID`
+Cloudflare Worker secrets устанавливаются вне Git:
+- `CHAT_SETUP_TOKEN_DIMA`
+- `CHAT_SETUP_TOKEN_VLADA`
+- `CHAT_PASSWORD_PEPPER` (случайная строка не короче 32 символов)
+- `RESEND_API_KEY`
+- `SOS_TO_EMAIL`
+- `SOS_FROM_EMAIL`
 
-A Telegram bot must be created and Dima must initiate it once to obtain a chat ID. Give each person only their own setup token. Share `CHAT_SETUP_TOKEN_VLADA` with Vlada only if she independently agrees to activate the private channel. Never paste secrets into this conversation or GitHub.
+Нужно подтвердить домен отправителя в Resend и указать адрес Димы в `SOS_TO_EMAIL`. Секреты и пароли не отправлять в этот чат и не коммитить. Адрес получателя не зашивать в публичный frontend.
 
 ## Acceptance checks
 
-1. Unauthenticated requests cannot read/send messages, create SOS alerts, or acknowledge alerts.
-2. Dima and Vlada can authenticate independently; a session cannot change its profile.
-3. Expired/revoked sessions fail.
-4. Message history is shared only between the two authenticated profiles; XSS payloads display literally.
-5. Tora AI and memory endpoints never receive private-chat or SOS data.
-6. SOS is persisted before notification, retries safely, and never reports delivery without Telegram confirmation.
-7. Mobile layout remains usable at 360px width and with keyboard open.
-8. Tests cover authentication, authorization, input limits, isolation, retries, and acknowledgement.
+1. Без bearer-сессии нельзя читать/отправлять сообщения, создавать SOS или подтверждать его.
+2. Дима и Влада аутентифицируются независимо; сессия не может сменить профиль.
+3. Истёкшие/отозванные сессии не работают.
+4. XSS-пayload отображается как обычный текст.
+5. Чат/SOS не попадают в контекст Торы и её память.
+6. SOS сохраняется до отправки, повторяется при временном сбое и не сообщает о доставке без ответа Resend.
+7. Подтверждение в приложении отдельно от факта принятия письма провайдером.
+8. Проверить мобильную раскладку на ширине 360 px и с открытой клавиатурой.
 
 ## Checkpoint
 
-- Created isolated feature branch from current Pages branch. No merge, Pages deployment, Worker deployment, or change to the Pages branch has been performed.
-- Migration and design contract are being staged first.
-- Live configuration and delivery cannot be verified until Cloudflare secrets and a Telegram bot/chat target are configured.
+- Изолированная ветка `feature/private-companion-channel-20261224` и draft PR #21 созданы от актуальной Pages branch.
+- Основная Pages branch не менялась; merge и deployment не выполнялись.
+- Email adapter заменил Telegram; код использует Resend API.
+- Remote D1 migration, Worker secrets, реальная отправка email, CI, browser E2E и mobile QA пока не подтверждены.
+- Перед реальным использованием необходимо настроить секреты и выполнить live tests.
