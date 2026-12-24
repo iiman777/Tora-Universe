@@ -47,7 +47,7 @@ test("SOS requires explicit user action and reports email delivery truthfully", 
   assert.match(index, /retryPendingSos/);
   assert.match(html, /id="companionSosButton"/);
   assert.match(client, /window\.confirm\(/);
-  assert.match(client, /const setupProfile = \$("companionSetupProfile"\)\.value/);
+  assert.ok(client.includes('const setupProfile = $("companionSetupProfile").value'));
   assert.match(client, /data\.status === "delivered"/);
   assert.doesNotMatch(client, /geolocation/);
 });
