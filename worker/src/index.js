@@ -256,7 +256,4 @@ export default {
       }, status, origin);
     }
   },
-  async scheduled(controller, env, ctx) {
-    ctx.waitUntil(retryPendingSos(env));
-  },
 };
