@@ -106,7 +106,7 @@ async function sendSosEmail(env, alert) {
     return { ok: false, error: "email_notification_not_configured" };
   }
   try {
-    const timestamp = new Date(alert.created_at).toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
+    const timestamp = new Date(alert.created_at).toISOString();
     const text = [
       "СИГНАЛ ПОМОЩИ — Вселенная Торы",
       "",
