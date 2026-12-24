@@ -101,69 +101,6 @@ async function authenticate(request, db) {
   ).bind(tokenHash, now).first();
   return row ? { profile: row.profile, tokenHash } : null;
 }
-async function sendSosEmail(env, alert) {
-  if (!env.RESEND_API_KEY || !env.SOS_TO_EMAIL || !env.SOS_FROM_EMAIL) {
-    return { ok: false, error: "email_notification_not_configured" };
-  }
-  try {
-    const timestamp = new Date(alert.created_at).toISOString();
-    const text = [
-      "СИГНАЛ ПОМОЩИ — Вселенная Торы",
-      "",
-      "Влада нажала кнопку «Я в беде».",
-      alert.message ? "Сообщение: " + alert.message : "Дополнительного сообщения нет.",
-      "Время: " + timestamp,
-      "",
-      "Открой личный чат на сайте и подтверди, что увидел сигнал:",
-      "https://iiman777.github.io/Tora-Universe/",
-      "",
-      "Письмо отправлено автоматически. Доставка письма не подтверждает, что получатель его прочитал.",
-    ].join("\n");
-    const result = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "authorization": "Bearer " + env.RESEND_API_KEY,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        from: env.SOS_FROM_EMAIL,
-        to: [env.SOS_TO_EMAIL],
-        subject: "🆘 Сигнал помощи от Влады",
-        text,
-      }),
-    });
-    const data = await result.json().catch(() => ({}));
-    if (!result.ok || !data.id) return { ok: false, error: "email_delivery_failed" };
-    return { ok: true, providerId: data.id };
-  } catch {
-    return { ok: false, error: "email_provider_unreachable" };
-  }
-}
-async function attemptSosDelivery(env, alert) {
-  const result = await sendSosEmail(env, alert);
-  const attempts = Number(alert.delivery_attempts || 0) + 1;
-  if (result.ok) {
-    await env.TORA_DB.prepare(
-      "UPDATE companion_sos_alerts SET status = 'delivered', delivery_attempts = ?, delivered_at = ?, last_error = NULL WHERE id = ? AND status = 'pending'"
-    ).bind(attempts, Date.now(), alert.id).run();
-    return true;
-  }
-  const delay = Math.min(60 * 60_000, 30_000 * (2 ** Math.min(attempts - 1, 7)));
-  await env.TORA_DB.prepare(
-    "UPDATE companion_sos_alerts SET delivery_attempts = ?, next_attempt_at = ?, last_error = ? WHERE id = ? AND status = 'pending'"
-  ).bind(attempts, Date.now() + delay, result.error, alert.id).run();
-  return false;
-}
-
-export async function retryPendingSos(env) {
-  if (!env.TORA_DB || !env.RESEND_API_KEY || !env.SOS_TO_EMAIL || !env.SOS_FROM_EMAIL) return;
-  const now = Date.now();
-  const rows = await env.TORA_DB.prepare(
-    "SELECT id, sender, message, created_at, delivery_attempts FROM companion_sos_alerts WHERE status = 'pending' AND next_attempt_at <= ? AND sender = 'vlada' ORDER BY created_at ASC LIMIT 10"
-  ).bind(now).all();
-  for (const alert of rows.results || []) await attemptSosDelivery(env, alert);
-}
-
 export async function handleCompanionRequest(request, env) {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/companion/")) return null;
@@ -274,51 +211,6 @@ export async function handleCompanionRequest(request, env) {
         "INSERT INTO companion_messages (id, sender, body, created_at) VALUES (?, ?, ?, ?)"
       ).bind(id, profile, message, now).run();
       return response({ ok: true, message: { id, sender: profile, body: message, createdAt: now, readAt: null } }, 201, origin);
-    }
-
-    if (route === "/sos" && request.method === "POST") {
-      const body = await readBody(request);
-      const note = typeof body?.message === "string" ? body.message.trim().slice(0, 1000) : "";
-      const id = crypto.randomUUID();
-      const now = Date.now();
-      await env.TORA_DB.prepare(
-        "INSERT INTO companion_sos_alerts (id, sender, message, status, next_attempt_at, created_at) VALUES (?, ?, ?, 'pending', ?, ?)"
-      ).bind(id, profile, note, now, now).run();
-      const alert = { id, sender: profile, message: note, created_at: now, delivery_attempts: 0 };
-      if (profile === "vlada") await attemptSosDelivery(env, alert);
-      const saved = await env.TORA_DB.prepare(
-        "SELECT status, delivery_attempts AS deliveryAttempts, last_error AS lastError FROM companion_sos_alerts WHERE id = ?"
-      ).bind(id).first();
-      return response({
-        ok: true,
-        id,
-        status: saved?.status || "pending",
-        deliveryConfigured: Boolean(env.RESEND_API_KEY && env.SOS_TO_EMAIL && env.SOS_FROM_EMAIL),
-        message: saved?.status === "delivered"
-          ? "Сигнал отправлен. Это ещё не означает, что Дима его прочитал."
-          : "Сигнал сохранён, но внешняя доставка пока не подтверждена.",
-      }, 201, origin);
-    }
-
-    if (route === "/sos" && request.method === "GET") {
-      const result = await env.TORA_DB.prepare(
-        "SELECT id, sender, message, status, delivery_attempts AS deliveryAttempts, delivered_at AS deliveredAt, created_at AS createdAt, acknowledged_at AS acknowledgedAt FROM companion_sos_alerts ORDER BY created_at DESC LIMIT 30"
-      ).all();
-      return response({ alerts: result.results || [], profile }, 200, origin);
-    }
-
-    if (route === "/sos/ack" && request.method === "POST") {
-      const body = await readBody(request);
-      const id = typeof body?.id === "string" ? body.id : "";
-      const alert = await env.TORA_DB.prepare(
-        "SELECT sender FROM companion_sos_alerts WHERE id = ?"
-      ).bind(id).first();
-      if (!alert || alert.sender === profile) return response({ error: "Сигнал не найден." }, 404, origin);
-      const now = Date.now();
-      await env.TORA_DB.prepare(
-        "UPDATE companion_sos_alerts SET status = 'acknowledged', acknowledged_at = ? WHERE id = ? AND status IN ('pending', 'delivered')"
-      ).bind(now, id).run();
-      return response({ ok: true, acknowledgedAt: now }, 200, origin);
     }
 
     return response({ error: "Маршрут не найден." }, 404, origin);
