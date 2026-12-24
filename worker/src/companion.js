@@ -101,32 +101,46 @@ async function authenticate(request, db) {
   ).bind(tokenHash, now).first();
   return row ? { profile: row.profile, tokenHash } : null;
 }
-async function sendTelegram(env, alert) {
-  if (!env.TELEGRAM_BOT_TOKEN || !env.DIMA_TELEGRAM_CHAT_ID) {
-    return { ok: false, error: "notification_not_configured" };
+async function sendSosEmail(env, alert) {
+  if (!env.RESEND_API_KEY || !env.SOS_TO_EMAIL || !env.SOS_FROM_EMAIL) {
+    return { ok: false, error: "email_notification_not_configured" };
   }
   try {
-    const result = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
+    const timestamp = new Date(alert.created_at).toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
+    const text = [
+      "СИГНАЛ ПОМОЩИ — Вселенная Торы",
+      "",
+      "Влада нажала кнопку «Я в беде».",
+      alert.message ? "Сообщение: " + alert.message : "Дополнительного сообщения нет.",
+      "Время: " + timestamp,
+      "",
+      "Открой личный чат на сайте и подтверди, что увидел сигнал:",
+      "https://iiman777.github.io/Tora-Universe/",
+      "",
+      "Письмо отправлено автоматически. Доставка письма не подтверждает, что получатель его прочитал.",
+    ].join("\n");
+    const result = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "authorization": "Bearer " + env.RESEND_API_KEY,
+        "content-type": "application/json",
+      },
       body: JSON.stringify({
-        chat_id: env.DIMA_TELEGRAM_CHAT_ID,
-        text: "🆘 Сигнал из Вселенной Торы\nВлада нажала «Я в беде».\n" +
-          (alert.message ? "Сообщение: " + alert.message + "\n" : "") +
-          "Время: " + new Date(alert.created_at).toISOString() +
-          "\nОткрой сайт и подтверди, что увидел сигнал.",
-        disable_web_page_preview: true,
+        from: env.SOS_FROM_EMAIL,
+        to: [env.SOS_TO_EMAIL],
+        subject: "🆘 Сигнал помощи от Влады",
+        text,
       }),
     });
     const data = await result.json().catch(() => ({}));
-    if (!result.ok || data.ok !== true) return { ok: false, error: "telegram_delivery_failed" };
-    return { ok: true };
+    if (!result.ok || !data.id) return { ok: false, error: "email_delivery_failed" };
+    return { ok: true, providerId: data.id };
   } catch {
-    return { ok: false, error: "telegram_unreachable" };
+    return { ok: false, error: "email_provider_unreachable" };
   }
 }
 async function attemptSosDelivery(env, alert) {
-  const result = await sendTelegram(env, alert);
+  const result = await sendSosEmail(env, alert);
   const attempts = Number(alert.delivery_attempts || 0) + 1;
   if (result.ok) {
     await env.TORA_DB.prepare(
@@ -142,7 +156,7 @@ async function attemptSosDelivery(env, alert) {
 }
 
 export async function retryPendingSos(env) {
-  if (!env.TORA_DB || !env.TELEGRAM_BOT_TOKEN || !env.DIMA_TELEGRAM_CHAT_ID) return;
+  if (!env.TORA_DB || !env.RESEND_API_KEY || !env.SOS_TO_EMAIL || !env.SOS_FROM_EMAIL) return;
   const now = Date.now();
   const rows = await env.TORA_DB.prepare(
     "SELECT id, sender, message, created_at, delivery_attempts FROM companion_sos_alerts WHERE status = 'pending' AND next_attempt_at <= ? AND sender = 'vlada' ORDER BY created_at ASC LIMIT 10"
@@ -279,7 +293,7 @@ export async function handleCompanionRequest(request, env) {
         ok: true,
         id,
         status: saved?.status || "pending",
-        deliveryConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.DIMA_TELEGRAM_CHAT_ID),
+        deliveryConfigured: Boolean(env.RESEND_API_KEY && env.SOS_TO_EMAIL && env.SOS_FROM_EMAIL),
         message: saved?.status === "delivered"
           ? "Сигнал отправлен. Это ещё не означает, что Дима его прочитал."
           : "Сигнал сохранён, но внешняя доставка пока не подтверждена.",
