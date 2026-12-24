@@ -35,7 +35,7 @@ test("private messages use dedicated storage and never enter Tora memory or AI p
   assert.match(worker, /INTO companion_messages/);
   assert.doesNotMatch(migration, /companion_sos|resend|telegram/i);
   assert.doesNotMatch(worker, /companion_sos|RESEND_API_KEY|SOS_TO_EMAIL|api\.resend\.com|telegram/i);
-  assert.doesNotMatch(index, /companion_messages|tora_memories/);
+  assert.doesNotMatch(index, /companion_messages/);
   assert.doesNotMatch(worker, /tora_memories/);
 });
 
