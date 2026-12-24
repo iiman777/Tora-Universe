@@ -47,11 +47,11 @@ No foreign key or query path connects these tables to `tora_memories`. Chat cont
 ## Required configuration before live use
 
 Cloudflare Worker secrets (set out-of-band; never commit values):
-- `CHAT_SETUP_TOKEN`
+- `CHAT_SETUP_TOKEN_DIMA`\n- `CHAT_SETUP_TOKEN_VLADA`
 - `TELEGRAM_BOT_TOKEN`
 - `DIMA_TELEGRAM_CHAT_ID`
 
-A Telegram bot must be created and Dima must initiate it once to obtain a chat ID. The setup token must be shared with Vlada only if she independently agrees to activate the private channel. Never paste secrets into this conversation or GitHub.
+A Telegram bot must be created and Dima must initiate it once to obtain a chat ID. Give each person only their own setup token. Share `CHAT_SETUP_TOKEN_VLADA` with Vlada only if she independently agrees to activate the private channel. Never paste secrets into this conversation or GitHub.
 
 ## Acceptance checks
 
