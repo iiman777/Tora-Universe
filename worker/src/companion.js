@@ -168,7 +168,7 @@ export async function handleCompanionRequest(request, env) {
       }
       const existing = await env.TORA_DB.prepare("SELECT profile FROM companion_users WHERE profile = ?").bind(profile).first();
       if (existing) return response({ error: "Этот аккаунт уже создан. Используй вход." }, 409, origin);
-      const salt = randomToken(16);
+      const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
       const hash = await passwordHash(password, salt);
       const now = Date.now();
       await env.TORA_DB.prepare(
