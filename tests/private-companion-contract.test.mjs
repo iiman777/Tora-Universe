@@ -36,7 +36,7 @@ test("chat and SOS are isolated in dedicated tables, never Tora memory", () => {
   assert.doesNotMatch(worker, /tora_memories/);
 });
 
-test("SOS requires explicit user action and reports Telegram delivery truthfully", () => {
+test("SOS requires explicit user action and reports email delivery truthfully", () => {
   assert.match(worker, /TELEGRAM_BOT_TOKEN/);
   assert.match(worker, /DIMA_TELEGRAM_CHAT_ID/);
   assert.match(worker, /status = 'delivered'/);
