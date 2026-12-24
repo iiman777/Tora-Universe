@@ -1,4 +1,4 @@
-import { handleCompanionRequest, retryPendingSos } from "./companion.js";
+import { handleCompanionRequest } from "./companion.js";
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const ALLOWED_ORIGIN = "https://iiman777.github.io";
 const MAX_BODY_BYTES = 16_000;
