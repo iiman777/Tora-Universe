@@ -55,7 +55,7 @@
     const ownLatest = alerts.filter(item => item.sender === state.profile).sort((a, b) => b.createdAt - a.createdAt)[0];
     const feedback = $("companionSosFeedback");
     if (feedback && state.profile === "vlada") {
-      feedback.textContent = !ownLatest ? "" : ownLatest.status === "acknowledged" ? "Дима подтвердил, что увидел сигнал." : ownLatest.status === "delivered" ? "Уведомление отправлено в Telegram. Ожидаем подтверждения Димы." : "Сигнал сохранён, но внешняя доставка ещё не подтверждена.";
+      feedback.textContent = !ownLatest ? "" : ownLatest.status === "acknowledged" ? "Дима подтвердил, что увидел сигнал." : ownLatest.status === "delivered" ? "Письмо отправлено. Ожидаем подтверждения Димы." : "Сигнал сохранён, но внешняя доставка ещё не подтверждена.";
     }
     const host = $("companionAlerts");
     host.replaceChildren();
@@ -174,13 +174,13 @@
     if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); $("companionSend").click(); }
   });
   $("companionSosButton").addEventListener("click", async () => {
-    const confirmed = window.confirm("Отправить Диме сигнал, что тебе нужна помощь? Он получит уведомление, если канал доставки настроен.");
+    const confirmed = window.confirm("Отправить Диме сигнал, что тебе нужна помощь? Тебе придёт письмо, если почтовая доставка настроена.");
     if (!confirmed) return;
     $("companionSosButton").disabled = true;
     try {
       const data = await request("/sos", { method: "POST", body: { message: $("companionSosNote").value.trim() } });
       $("companionSosNote").value = "";
-      status(data.message || (data.status === "delivered" ? "Сигнал отправлен в Telegram. Это не подтверждает, что Дима его прочитал." : "Сигнал сохранён, но внешняя доставка пока не подтверждена."), data.status === "delivered" ? "success" : "error");
+      status(data.message || (data.status === "delivered" ? "Письмо отправлено. Это не подтверждает, что Дима его прочитал." : "Сигнал сохранён, но внешняя доставка пока не подтверждена."), data.status === "delivered" ? "success" : "error");
     } catch (error) { status(error.message, "error"); }
     finally { $("companionSosButton").disabled = false; }
   });
