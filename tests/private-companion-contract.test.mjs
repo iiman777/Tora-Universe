@@ -37,8 +37,11 @@ test("chat and SOS are isolated in dedicated tables, never Tora memory", () => {
 });
 
 test("SOS requires explicit user action and reports email delivery truthfully", () => {
-  assert.match(worker, /TELEGRAM_BOT_TOKEN/);
-  assert.match(worker, /DIMA_TELEGRAM_CHAT_ID/);
+  assert.match(worker, /RESEND_API_KEY/);
+  assert.match(worker, /SOS_TO_EMAIL/);
+  assert.match(worker, /SOS_FROM_EMAIL/);
+  assert.match(worker, /https:\/\/api\.resend\.com\/emails/);
+  assert.doesNotMatch(worker, /TELEGRAM_BOT_TOKEN|DIMA_TELEGRAM_CHAT_ID|api\.telegram\.org/);
   assert.match(worker, /status = 'delivered'/);
   assert.match(worker, /status = 'acknowledged'/);
   assert.match(index, /retryPendingSos/);
