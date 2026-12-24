@@ -27,7 +27,7 @@ try {
 
   function Set-WorkerSecret([string]$name, [string]$value) {
     $tempFile = Join-Path $env:TEMP ("tora-" + [guid]::NewGuid().ToString("N") + ".txt")
-    [IO.File]::WriteAllText($tempFile, $value, (New-Object System.Text.UTF8Encoding($false)))
+    [IO.File]::WriteAllText($tempFile, $value, ([System.Text.UTF8Encoding]::new($false)))
     try {
       $command = "npx --yes wrangler@4.176.0 secret put $name --config wrangler.toml < `"$tempFile`""
       cmd.exe /d /s /c $command
