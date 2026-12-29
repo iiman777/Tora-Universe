@@ -108,9 +108,16 @@
       await navigator.clipboard.writeText(vladaSetupToken);
       copyVladaStatus.textContent = "Код скопирован.";
     } catch {
-      setupTokenField.focus();
-      setupTokenField.select();
-      copyVladaStatus.textContent = "Код подставлен. Если копирование не сработало, скопируй выделенное поле.";
+      const fallback = document.createElement("textarea");
+      fallback.value = vladaSetupToken;
+      fallback.setAttribute("readonly", "");
+      fallback.style.position = "fixed";
+      fallback.style.opacity = "0";
+      document.body.append(fallback);
+      fallback.select();
+      const copied = document.execCommand("copy");
+      fallback.remove();
+      copyVladaStatus.textContent = copied ? "Код скопирован." : "Код подставлен в поле регистрации.";
     }
   });
   $("companionSetup").addEventListener("submit", async event => {
