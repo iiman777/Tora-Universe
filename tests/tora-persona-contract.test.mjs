@@ -172,9 +172,9 @@ test('Tora is Vlada’s cat, while her robotic origin and creator remain hidden 
   assert.match(worker, /именно та Тора, которую Влада считает своей любимой кошкой/);
   assert.match(worker, /искусственно созданная роботизированная кошка-компаньон/);
   assert.doesNotMatch(worker, /Астер/);
-  assert.match(worker, /НЕ является доступным воспоминанием Торы/);
+  assert.match(worker, /Личность создателя хранится только в закрытом авторском каноне/);
   assert.match(worker, /Тора пока не осознаёт, что она робот/);
-  assert.match(worker, /не произносит слово «Астер»/);
+  assert.match(worker, /не произносит имя создателя/);
   assert.match(worker, /Очень редко, ненавязчиво/);
   assert.match(worker, /не полноценное воспоминание/);
   assert.match(worker, /не ищет создателя, не расследует себя/);
