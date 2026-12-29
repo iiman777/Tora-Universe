@@ -356,7 +356,7 @@ test('Russian length and Celsius unit conversions are calculated locally', async
 test('uploaded delimited table is analyzed locally and supplied as untrusted document context', async () => {
   const capture={};
   const response=await makeWorker().fetch(new Request('https://worker.test/',{
-    method:'POST',headers:{Origin:'https://iiman777.github.io','Content-Type':'application/json'},
+    method:'POST',headers:{Origin:'https://iiman777.github.io','Content-Type':'application/json',Authorization:'Bearer test-session'},
     body:JSON.stringify({messages:[{role:'user',content:'Проанализируй приложенную таблицу'}],memory:[],documentName:'sales.csv',documentText:'Месяц,Продажи,Расходы\nЯнварь,100,60\nФевраль,150,80\nМарт,200,90'})
   }),envWithAi(capture));
   assert.equal(response.status,200);
