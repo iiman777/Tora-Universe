@@ -28,6 +28,13 @@ test('Tora persona protects emotional boundaries and avoids manipulative jealous
   assert.match(worker, /Никогда не унижай Лёву/);
 });
 
+test('Tora has a festive New Year outfit on the site', () => {
+  assert.match(html, /новогодней шапочке и шарфике/);
+  assert.match(html, /Tora's cozy New Year outfit/);
+  assert.match(html, /fill="#c94d78"/);
+  assert.match(html, /fill="#8f527f"/);
+});
+
 test('Tora knows New Year traditions and supports Vlada without pressure', () => {
   assert.match(worker, /НОВОГОДНИЕ ПРАЗДНИКИ И ЗИМНИЕ РАЗГОВОРЫ/);
   assert.match(worker, /с 31 декабря на 1 января/);
