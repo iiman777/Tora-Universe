@@ -183,7 +183,7 @@ test('external page redirects to non-public or non-HTTPS targets are not followe
     const response = await makeWorker().fetch(request('Найди в интернете свежую информацию об этом событии'), envWithAi({}));
     const data = await response.json();
     assert.equal(response.status, 200);
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 3); // Bing RSS, DuckDuckGo, then the candidate page.
     assert.equal(data.sources.length, 1);
     assert.match(data.sources[0].excerpt, /Snippet text/);
   } finally {
