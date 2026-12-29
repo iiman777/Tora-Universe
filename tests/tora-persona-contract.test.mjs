@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const worker = (await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8')).replace(/^import \{ handleCompanionRequest \} from \"\.\/companion\.js\";\s*/m, '');
+const worker = (await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8')).replace(/^import \{ authenticate, handleCompanionRequest \} from \"\.\/companion\.js\";\s*/m, '');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const memory = await readFile(new URL('../preview/tora-memory.js', import.meta.url), 'utf8');
 const rootMemory = await readFile(new URL('../tora-memory.js', import.meta.url), 'utf8');
 
 test('Tora worker script parses as JavaScript', () => {
-  assert.doesNotThrow(() => new Function('handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null));
+  assert.doesNotThrow(() => new Function('authenticate', 'handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null, async () => null));
 });
 
 test('Tora starts with the sincere belief that she is an ordinary cat', () => {
@@ -70,12 +70,17 @@ test('memory profiles are separated in local storage and sent to the Worker', ()
   assert.match(memory, /'shared'/);
   assert.match(worker, /profile IN \(\?, 'shared'\)/);
   assert.match(worker, /согласия/);
-  assert.match(worker, /body\.profile/);
+  assert.match(worker, /const profile = session\.profile/);
 });
 
 test('D1 memory endpoint reads the selected profile and writes explicit memories', async () => {
   const source = worker.replace('export default {', 'return {');
-  const workerModule = new Function('handleCompanionRequest', source)(async () => null);
+  const workerModule = new Function('authenticate', 'handleCompanionRequest', source)(
+    async request => request.headers.get('Authorization') === 'Bearer vlada-session'
+      ? { profile: 'vlada' }
+      : request.headers.get('Authorization') === 'Bearer dima-session' ? { profile: 'dima' } : null,
+    async () => null
+  );
   const calls = [];
   const rows = [{ id: 'm1', text: 'Влада любит море', source: 'explicit', createdAt: 1, updatedAt: 2 }];
   const db = {
@@ -94,7 +99,7 @@ test('D1 memory endpoint reads the selected profile and writes explicit memories
   const env = { TORA_DB: db };
   const origin = 'https://iiman777.github.io';
   const get = await workerModule.fetch(new Request('https://worker.test/memory?profile=vlada', {
-    headers: { Origin: origin },
+    headers: { Origin: origin, Authorization: 'Bearer vlada-session' },
   }), env);
   assert.equal(get.status, 200);
   assert.equal((await get.json()).memories[0].text, 'Влада любит море');
@@ -102,22 +107,24 @@ test('D1 memory endpoint reads the selected profile and writes explicit memories
 
   const post = await workerModule.fetch(new Request('https://worker.test/memory', {
     method: 'POST',
-    headers: { Origin: origin, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ profile: 'dima', action: 'upsert', text: 'Дима пишет музыку' }),
+    headers: { Origin: origin, 'Content-Type': 'application/json', Authorization: 'Bearer dima-session' },
+    body: JSON.stringify({ profile: 'vlada', action: 'upsert', text: 'Дима пишет музыку' }),
   }), env);
   assert.equal(post.status, 200);
-  assert.equal(calls[1].args[1], 'dima');
-  assert.equal(calls[1].args[2], 'Дима пишет музыку');
+  assert.equal(calls[1].args[0], 'dima');
+  assert.equal(calls[1].args[1], 'Дима пишет музыку');
 });
 
 test('D1 memory endpoint rejects unknown profiles and unsupported origins', async () => {
-  const workerModule = new Function('handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null);
+  const workerModule = new Function('authenticate', 'handleCompanionRequest', worker.replace('export default {', 'return {'))(
+    async () => null, async () => null
+  );
   const env = { TORA_DB: { prepare() { throw new Error('must not query'); } } };
-  const invalid = await workerModule.fetch(new Request('https://worker.test/memory?profile=other', {
+  const invalid = await workerModule.fetch(new Request('https://worker.test/memory?profile=vlada', {
     headers: { Origin: 'https://iiman777.github.io' },
   }), env);
-  assert.equal(invalid.status, 400);
-  const denied = await workerModule.fetch(new Request('https://worker.test/memory?profile=vlada', {
+  assert.equal(invalid.status, 401);
+  const denied = await workerModule.fetch(new Request('https://worker.test/memory', {
     headers: { Origin: 'https://example.com' },
   }), env);
   assert.equal(denied.status, 403);
