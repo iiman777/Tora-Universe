@@ -50,6 +50,10 @@ test('current-information questions search the web and return relevant world-new
     assert.ok(researchContext);
     assert.match(researchContext.content, /reuters\.com/);
     assert.match(researchContext.content, /bbc\.com/);
+    const researchRules = capture.messages.find(item => item.role === 'system' && item.content.includes('ИНТЕРНЕТ-ИСТОЧНИКИ, АНАЛИЗ И НОВОСТИ'));
+    assert.ok(researchRules);
+    assert.match(researchRules.content, /не просто перечислить ссылки/);
+    assert.match(researchRules.content, /редакционную сводку/);
   } finally {
     globalThis.fetch = originalFetch;
   }
