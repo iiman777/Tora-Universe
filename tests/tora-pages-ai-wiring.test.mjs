@@ -103,3 +103,12 @@ test('winter visual polish keeps Tora and chat readable while adding a light fes
   assert.match(page, /fill="#f6dfa7"/);
   assert.match(page, /@media\(prefers-reduced-motion:reduce\)/);
 });
+
+
+test('Tora and the private companion chat are the first page sections before the game entry', () => {
+  const tora = page.indexOf('<section class="section" id="tora">');
+  const companion = page.indexOf('<section class="section" id="companionChannel"');
+  const welcome = page.indexOf('<section class="hero" id="home">');
+  const gameMap = page.indexOf('<section class="section universe-section" id="planets">');
+  assert.ok(tora >= 0 && companion > tora && welcome > companion && gameMap > welcome);
+});
