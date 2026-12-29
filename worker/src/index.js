@@ -1,3 +1,4 @@
+import { handleCompanionRequest } from "./companion.js";
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const ALLOWED_ORIGIN = "https://iiman777.github.io";
 const MAX_BODY_BYTES = 16_000;
@@ -72,6 +73,9 @@ function isRateLimited(ip) {
 
 export default {
   async fetch(request, env) {
+    const companionResponse = await handleCompanionRequest(request, env);
+    if (companionResponse) return companionResponse;
+
     const origin = request.headers.get("Origin") || "";
     const url = new URL(request.url);
 
