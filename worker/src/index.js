@@ -1,4 +1,4 @@
-import { handleCompanionRequest } from "./companion.js";
+import { authenticate, handleCompanionRequest } from "./companion.js";
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const ALLOWED_ORIGIN = "https://iiman777.github.io";
 const MAX_BODY_BYTES = 24_000;
@@ -745,22 +745,22 @@ export default {
         headers: {
           "access-control-allow-origin": ALLOWED_ORIGIN,
           "access-control-allow-methods": "GET, POST, OPTIONS",
-          "access-control-allow-headers": "Content-Type",
+          "access-control-allow-headers": "Content-Type, Authorization",
           "access-control-max-age": "86400",
           "vary": "Origin",
         },
       });
     }
-    // Persistent, profile-scoped memory. Profile selection is a convenience boundary,
-    // not authentication; the UI currently selects "vlada" or "dima".
+    // Persistent memory is scoped to the authenticated companion account, never a client-selected profile.
     if (url.pathname === "/memory") {
       if (!env.TORA_DB) return json({ error: "Memory storage is not configured." }, 503, origin);
       try {
+        const session = await authenticate(request, env.TORA_DB);
+        if (!session) return json({ error: "Сначала войди в личный канал." }, 401, origin);
+        const profile = session.profile;
         if (request.method === "GET") {
-          const profile = (url.searchParams.get("profile") || "vlada").toLowerCase();
-          if (!["vlada", "dima", "shared"].includes(profile)) return json({ error: "Invalid memory profile." }, 400, origin);
           const result = await env.TORA_DB.prepare(
-            "SELECT id, text, source, created_at AS createdAt, updated_at AS updatedAt FROM tora_memories WHERE profile = ? ORDER BY updated_at DESC LIMIT 200"
+            "SELECT id, profile, text, source, created_at AS createdAt, updated_at AS updatedAt FROM tora_memories WHERE profile IN (?, 'shared') ORDER BY updated_at DESC LIMIT 200"
           ).bind(profile).all();
           return json({ memories: result.results || [] }, 200, origin);
         }
@@ -769,8 +769,6 @@ export default {
             return json({ error: "Content-Type must be application/json." }, 415, origin);
           }
           const body = await request.json();
-          const profile = typeof body?.profile === "string" ? body.profile.toLowerCase() : "vlada";
-          if (!["vlada", "dima", "shared"].includes(profile)) return json({ error: "Invalid memory profile." }, 400, origin);
           const action = body?.action;
           const text = typeof body?.text === "string" ? body.text.trim().slice(0, 500) : "";
           if (!text) return json({ error: "Memory text is required." }, 400, origin);
@@ -790,6 +788,18 @@ export default {
       } catch {
         return json({ error: "Не удалось обратиться к памяти Торы. Попробуй позже." }, 503, origin);
       }
+    }
+
+    // Production AI requests require the same verified account as the private channel.
+    // Preview deployments intentionally have no D1 binding and therefore no persistent memory.
+    let session = null;
+    if (env.TORA_DB) {
+      try {
+        session = await authenticate(request, env.TORA_DB);
+      } catch {
+        return json({ error: "Проверка сессии временно недоступна." }, 503, origin);
+      }
+      if (!session) return json({ error: "Сначала войди в личный канал." }, 401, origin);
     }
 
     if (request.method !== "POST") {
@@ -843,9 +853,8 @@ export default {
       totalChars += content.length;
       messages.push({ role: item.role, content });
     }
-    const profile = typeof body.profile === "string" && ["vlada", "dima", "shared"].includes(body.profile.toLowerCase())
-      ? body.profile.toLowerCase() : "vlada";
-    const localMemory = Array.isArray(body.memory)
+    const profile = session?.profile || "preview";
+    const localMemory = session && Array.isArray(body.memory)
       ? body.memory.slice(0, 8).filter(item => typeof item === "string").map(item => item.trim().slice(0, 500)).filter(Boolean)
       : [];
     let cloudMemory = [];
