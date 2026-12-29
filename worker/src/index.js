@@ -5,7 +5,8 @@ const MAX_BODY_BYTES = 16_000;
 const MAX_MESSAGES = 10;
 const MAX_MESSAGE_CHARS = 1_200;
 const MAX_TOTAL_CHARS = 8_000;
-const MAX_OUTPUT_TOKENS = 700;
+const MAX_OUTPUT_TOKENS = 450;
+const MAX_RESEARCH_OUTPUT_TOKENS = 700;
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 6;
 
@@ -486,7 +487,7 @@ export default {
           }] : []),
           ...messages,
         ],
-        max_completion_tokens: MAX_OUTPUT_TOKENS,
+        max_completion_tokens: webSearchAttempted ? MAX_RESEARCH_OUTPUT_TOKENS : MAX_OUTPUT_TOKENS,
         temperature: 0.65,
         // GLM-4.7 is a reasoning model; disable hidden reasoning for short chat replies.
         chat_template_kwargs: { enable_thinking: false },
