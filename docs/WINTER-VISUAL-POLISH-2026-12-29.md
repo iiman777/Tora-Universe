@@ -23,3 +23,14 @@
 ## Safety
 - Changes are isolated to the feature branch; `main` and the Pages branch were not modified.
 - Existing application state, D1 data, saved progress, and account data are untouched.
+
+
+## Deployment and final landing-page adjustment — 2026-12-29
+- PR #28 merged by squash into the Pages branch: `845df9cb976246170e874c21bfaf5b3b1f1c7e90`.
+- Integrity workflow #21 succeeded: https://github.com/iiman777/Tora-Universe/actions/runs/52608357406
+- GitHub Pages deploy #102 succeeded for the winter visual polish: https://github.com/iiman777/Tora-Universe/actions/runs/52608357235
+- Follow-up PR #29 moved the existing Tora section/chat to the first content position, followed by the separate private companion channel; the welcome/game entry and worlds remain below. PR merged by squash: `4fb04eac99d02f64ef7d3d3b380bba045a636ed2`.
+- Integrity workflow for PR #29 succeeded: run #22, https://github.com/iiman777/Tora-Universe/actions/runs/52608537270
+- Private companion checks for PR #29 succeeded: run #81, https://github.com/iiman777/Tora-Universe/actions/runs/52608537297
+- The final landing-page order has been merged, but a Pages deployment for the PR #29 merge commit is still pending at the time of this checkpoint update.
+- Live visual browser and real-device checks remain unperformed; the web inspection endpoint could not access the Pages URL. Do not treat CI or deployment as a substitute for iPhone/Android visual QA.
