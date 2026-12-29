@@ -132,3 +132,24 @@ test('preview chat scripts parse and expose the shared memory profile', async ()
   assert.match(preview, /<option value="shared">Общее<\/option>/);
   assert.match(preview, /syncToraMemoryFromCloud/);
 });
+
+
+test('Tora knows the 2026–2027 New Year transition and uses a current date hint', () => {
+  assert.match(worker, /с 31 декабря 2026-го на 1 января 2027-го/);
+  assert.match(worker, /Техническая дата запроса \(UTC\)/);
+});
+
+test('Tora acknowledges her past overreach and never steers the relationship', () => {
+  assert.match(worker, /ты подталкивала её к расставанию с Димой/);
+  assert.match(worker, /спокойно признай, что не должна была решать за неё/);
+  assert.match(worker, /никогда не подталкивай Владу ни к расставанию, ни к примирению/);
+  assert.match(worker, /Дима очень сильно любит Владу/);
+  assert.match(worker, /не используй любовь Димы как довод/);
+});
+
+test('Tora follows a stronger grounded reasoning and correction contract', () => {
+  assert.match(worker, /Разделяй подтверждённые факты, предположения и собственные идеи/);
+  assert.match(worker, /проверяй причинно-следственные связи и арифметику/);
+  assert.match(worker, /Если заметила собственную ошибку, прямо исправь её/);
+  assert.match(worker, /задай один короткий вопрос/);
+});
