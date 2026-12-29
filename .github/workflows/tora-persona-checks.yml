@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - assistant/tora-persona-foundation-20261222
+      - feature/tora-universe-night-one
+    paths:
+      - ".github/workflows/tora-persona-checks.yml"
+  pull_request:
+    branches:
+      - feature/tora-universe-night-one
     paths:
       - "worker/**"
       - "preview/index.html"
