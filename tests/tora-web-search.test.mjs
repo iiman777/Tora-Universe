@@ -30,7 +30,7 @@ test('current-information questions search the web and return bounded source lin
   globalThis.fetch = async (input) => {
     const url = String(input);
     calls.push(url);
-    if (url.startsWith('https://html.duckduckgo.com/')) {
+    if (url.startsWith('https://news.google.com/rss/search?')) {\n      return new Response('<rss><channel><item><title>Мировая новость — Reuters</title><link>https://www.reuters.com/world/example</link><description>Подробности события и подтверждённые факты.</description><pubDate>Mon, 29 Dec 2026 10:00:00 GMT</pubDate><source>Reuters</source></item><item><title>Международные события — BBC</title><link>https://www.bbc.com/news/world-example</link><description>Другие важные сведения о мировом событии.</description><pubDate>Mon, 29 Dec 2026 09:00:00 GMT</pubDate><source>BBC News</source></item><item><title>Перевод фразы на английский</title><link>https://context.reverso.net/translation/example</link><description>Translation result</description></item></channel></rss>', { headers: { 'content-type': 'application/rss+xml' } });\n    }\n    if (url.startsWith('https://html.duckduckgo.com/')) {
       return new Response(
         '<a class="result__a" href="https://news.example.org/story">Example news</a>' +
         '<a class="result__snippet">A factual search snippet.</a>',
@@ -44,7 +44,7 @@ test('current-information questions search the web and return bounded source lin
   };
   try {
     const capture = {};
-    const response = await makeWorker().fetch(request('Какие последние новости сегодня?'), envWithAi(capture));
+    const response = await makeWorker().fetch(request('Ты можешь мне новости в мире рассказать?'), envWithAi(capture));
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.sources.length, 1);
@@ -84,6 +84,25 @@ test('lightweight DuckDuckGo endpoint is used when the primary HTML search is bl
     assert.equal(data.webSearch.attempted, true);
     assert.equal(data.webSearch.sourceCount, 1);
     assert.ok(calls.some(url => url.startsWith('https://lite.duckduckgo.com/')));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('broad world-news questions are rewritten as news searches and translation results are excluded', async () => {
+  const originalFetch = globalThis.fetch;
+  let requested = '';
+  globalThis.fetch = async (input) => {
+    requested = String(input);
+    return new Response('<rss><channel><item><title>Мировые новости — AP</title><link>https://apnews.com/article/world-news</link><description>Описание международного события.</description><source>AP News</source></item><item><title>Перевод "новости в мире"</title><link>https://context.reverso.net/translation/example</link><description>Перевод</description></item></channel></rss>', { headers: { 'content-type': 'application/rss+xml' } });
+  };
+  try {
+    const response = await makeWorker().fetch(request('Ты можешь мне новости в мире рассказать?'), envWithAi({}));
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.ok(decodeURIComponent(requested).includes('мировые новости сегодня международные события'));
+    assert.equal(data.sources.length, 1);
+    assert.equal(data.sources[0].publisher, 'AP News');
   } finally {
     globalThis.fetch = originalFetch;
   }
