@@ -190,3 +190,76 @@ test('external page redirects to non-public or non-HTTPS targets are not followe
     globalThis.fetch = originalFetch;
   }
 });
+
+test('weather requests use structured Open-Meteo current conditions and resolve Russian region', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (input) => {
+    const url = new URL(String(input));
+    calls.push(url);
+    if (url.hostname === 'geocoding-api.open-meteo.com') {
+      assert.equal(url.searchParams.get('name'), 'Благовещенск');
+      return Response.json({ results: [
+        { name: 'Благовещенск', latitude: 50.29, longitude: 127.53, country: 'Россия', country_code: 'RU', admin1: 'Амурская область' },
+        { name: 'Благовещенск', latitude: 55.0, longitude: 55.0, country: 'Россия', country_code: 'RU', admin1: 'Республика Башкортостан' },
+      ] });
+    }
+    if (url.hostname === 'api.open-meteo.com') {
+      assert.equal(url.searchParams.get('timezone'), 'auto');
+      return Response.json({ current: {
+        time: '2026-12-30T09:00', temperature_2m: -18.4, apparent_temperature: -24.1,
+        relative_humidity_2m: 72, precipitation: 0, weather_code: 3,
+        wind_speed_10m: 4.2, pressure_msl: 1018,
+      } });
+    }
+    throw new Error('Weather must not fall through to generic web search');
+  };
+  try {
+    const capture = {};
+    const response = await makeWorker().fetch(request('Какая погода в Благовещенске Амурской области?'), envWithAi(capture));
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(calls.length, 2);
+    assert.equal(data.sources.length, 1);
+    assert.equal(data.sources[0].kind, 'weather');
+    const weatherContext = capture.messages.find(item => item.content.includes('Текущая погода — Open-Meteo'));
+    assert.ok(weatherContext);
+    assert.match(weatherContext.content, /-18\.4 °C/);
+    assert.match(weatherContext.content, /-24\.1 °C/);
+    assert.match(weatherContext.content, /Амурская область/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('weather requests without a location do not fabricate conditions', async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error('No location should be queried'); };
+  try {
+    const capture = {};
+    const response = await makeWorker().fetch(request('Какая погода?'), envWithAi(capture));
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(calls, 0);
+    assert.equal(data.sources[0].kind, 'weather-error');
+    const weatherContext = capture.messages.find(item => item.content.includes('Не указан город'));
+    assert.ok(weatherContext);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('research instructions keep links in the UI and out of Tora replies', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('<rss><channel><item><title>World story</title><link>https://example.org/story</link><description>Confirmed facts.</description></item></channel></rss>', { headers: { 'content-type': 'application/rss+xml' } });
+  try {
+    const capture = {};
+    await makeWorker().fetch(request('Расскажи новости в мире'), envWithAi(capture));
+    const rules = capture.messages.find(item => item.role === 'system' && item.content.includes('ИНТЕРНЕТ-ИСТОЧНИКИ, АНАЛИЗ И НОВОСТИ'));
+    assert.match(rules.content, /Не перечисляй URL и не вставляй ссылки в текст ответа/);
+    assert.match(rules.content, /источники отображаются интерфейсом отдельно/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
