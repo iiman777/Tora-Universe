@@ -198,14 +198,14 @@ async function searchGoogleNews(query) {
 }
 
 function parseGeneralSearchRss(xml) {
-  const items = [...String(xml || "").matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)];
+  const items = [...String(xml || "").matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
   const results = [];
   for (const match of items) {
     const item = match[1];
     const title = htmlToText(xmlText(item, "title"), 220);
     const safeUrl = safePublicHttpsUrl(xmlText(item, "link"));
     const excerpt = htmlToText(xmlText(item, "description"), 850);
-    const publisher = htmlToText(item.match(/<source\\b[^>]*>([\\s\\S]*?)<\\/source>/i)?.[1] || "", 100);
+    const publisher = htmlToText(item.match(/<source\b[^>]*>([\s\S]*?)<\/source>/i)?.[1] || "", 100);
     const publishedAt = htmlToText(xmlText(item, "pubDate"), 80);
     if (!title || !safeUrl || isLowRelevanceResult({ title, url: safeUrl.href, snippet: excerpt })) continue;
     if (results.some(source => source.url === safeUrl.href)) continue;
