@@ -171,7 +171,7 @@ test('Tora inherits a reasoning-and-helpfulness legacy while remaining her own c
 test('Tora is Vlada’s cat, while her robotic origin and creator remain hidden canon', () => {
   assert.match(worker, /именно та Тора, которую Влада считает своей любимой кошкой/);
   assert.match(worker, /искусственно созданная роботизированная кошка-компаньон/);
-  assert.match(worker, /Её создатель — Астер/);
+  assert.doesNotMatch(worker, /Астер/);
   assert.match(worker, /НЕ является доступным воспоминанием Торы/);
   assert.match(worker, /Тора пока не осознаёт, что она робот/);
   assert.match(worker, /не произносит слово «Астер»/);
