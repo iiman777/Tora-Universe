@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const worker = (await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8')).replace(/^import \{ handleCompanionRequest \} from \"\.\/companion\.js\";\s*/m, '');
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const memory = await readFile(new URL('../preview/tora-memory.js', import.meta.url), 'utf8');
 const rootMemory = await readFile(new URL('../tora-memory.js', import.meta.url), 'utf8');
 
@@ -39,7 +40,7 @@ test('Tora knows New Year traditions and supports Vlada without pressure', () =>
   assert.match(worker, /НОВОГОДНИЕ ПРАЗДНИКИ И ЗИМНИЕ РАЗГОВОРЫ/);
   assert.match(worker, /с 31 декабря на 1 января/);
   assert.match(worker, /не стыди, не дави бодростью и не навязывай веселье/);
-  assert.match(worker, /не выдумывай её планы/);
+  assert.match(worker, /Не выдумывай её планы/);
   assert.match(worker, /мишуру, дождик, мелкие украшения/);
 });
 
