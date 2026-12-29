@@ -447,3 +447,35 @@ test('scientific research still works when arXiv is unavailable', async () => {
     assert.equal(data.sources[0].publisher,'OpenAlex');
   }finally{globalThis.fetch=originalFetch;}
 });
+
+
+test('arXiv requests are throttled to avoid repeated rapid calls', async () => {
+  const originalFetch=globalThis.fetch;
+  let arxivCalls=0;
+  globalThis.fetch=async input=>{
+    const url=String(input);
+    if(url.includes('api.openalex.org/works'))return new Response(JSON.stringify({results:[]}),{headers:{'content-type':'application/json'}});
+    if(url.includes('export.arxiv.org/api/query')){arxivCalls++;return new Response('<feed></feed>',{headers:{'content-type':'application/atom+xml'}});}
+    throw new Error('Unexpected research endpoint');
+  };
+  try{
+    const worker=makeWorker(),env=envWithAi({});
+    await worker.fetch(request('Найди научные статьи о нейросетях'),env);
+    await worker.fetch(request('Найди научные статьи о робототехнике'),env);
+    assert.equal(arxivCalls,1);
+  }finally{globalThis.fetch=originalFetch;}
+});
+
+test('currency questions without an explicit amount use one unit and still search', async () => {
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async input=>{
+    assert.match(String(input),/rate\/eur\/usd/);
+    return new Response(JSON.stringify({date:'2026-12-29',base:'EUR',quote:'USD',rate:1.07}),{headers:{'content-type':'application/json'}});
+  };
+  try{
+    const response=await makeWorker().fetch(request('Сколько евро в долларах?'),envWithAi({}));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.match(data.sources[0].excerpt,/1 EUR/);
+  }finally{globalThis.fetch=originalFetch;}
+});
