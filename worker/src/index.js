@@ -160,7 +160,7 @@ function buildSearchPlan(message) {
 }
 
 function xmlText(item, tag) {
-  const match = item.match(new RegExp("<" + tag + "\b[^>]*>([\s\\S]*?)<\\/" + tag + ">", "i"));
+  const match = item.match(new RegExp("<" + tag + "\\b[^>]*>([\\s\\S]*?)<\\/" + tag + ">", "i"));
   if (!match) return "";
   return decodeHtml(match[1].replace(/^<!\[CDATA\[|\]\]>$/g, "").trim());
 }
