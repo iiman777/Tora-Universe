@@ -28,6 +28,14 @@ test('Tora persona protects emotional boundaries and avoids manipulative jealous
   assert.match(worker, /Никогда не унижай Лёву/);
 });
 
+test('Tora knows New Year traditions and supports Vlada without pressure', () => {
+  assert.match(worker, /НОВОГОДНИЕ ПРАЗДНИКИ И ЗИМНИЕ РАЗГОВОРЫ/);
+  assert.match(worker, /с 31 декабря на 1 января/);
+  assert.match(worker, /не стыди, не дави бодростью и не навязывай веселье/);
+  assert.match(worker, /не выдумывай её планы/);
+  assert.match(worker, /мишуру, дождик, мелкие украшения/);
+});
+
 test('memory capture accepts normal Russian spacing after explicit save phrases', () => {
   assert.ok(memory.includes('не забудь)\\s*[,:-]?\\s*'));
   assert.ok(rootMemory.includes('не забудь)\\s*[,:-]?\\s*'));
