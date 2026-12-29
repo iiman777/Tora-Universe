@@ -22,6 +22,7 @@
 - D1, RPG и companion chat не изменялись.
 
 ## Проверки и публикация
-- Изменения кода и тестов записаны; CI запускается PR в основную рабочую ветку.
-- До прохождения CI и Cloudflare Workers Builds этап не считается опубликованным.
+- GitHub CI для PR #39 завершился успешно: integrity, persona/memory contract и private companion checks — 3/3.
+- Cloudflare Workers Builds check для PR #39 не появился в GitHub; успешная сборка/публикация Worker не подтверждена.
+- PR #39 оставлен открытым до согласованного merge и последующей проверки deploy; production не изменён.
 - Live smoke test остаётся отдельной обязательной проверкой.
