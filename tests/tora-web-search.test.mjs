@@ -348,3 +348,27 @@ test('Russian length and Celsius unit conversions are calculated locally', async
   await makeWorker().fetch(request('Переведи 20 C в F'),envWithAi(temperature));
   assert.match(temperature.messages.find(item=>item.content.includes('РЕЗУЛЬТАТ ЛОКАЛЬНОГО'))?.content||'',/68/);
 });
+
+
+test('uploaded delimited table is analyzed locally and supplied as untrusted document context', async () => {
+  const capture={};
+  const response=await makeWorker().fetch(new Request('https://worker.test/',{
+    method:'POST',headers:{Origin:'https://iiman777.github.io','Content-Type':'application/json'},
+    body:JSON.stringify({messages:[{role:'user',content:'Проанализируй приложенную таблицу'}],memory:[],documentName:'sales.csv',documentText:'Месяц,Продажи,Расходы\\nЯнварь,100,60\\nФевраль,150,80\\nМарт,200,90'})
+  }),envWithAi(capture));
+  assert.equal(response.status,200);
+  const documentContext=capture.messages.find(item=>item.content.includes('ПРИЛОЖЕННЫЙ ПОЛЬЗОВАТЕЛЕМ ФАЙЛ'));
+  const analysisContext=capture.messages.find(item=>item.content.includes('СТРУКТУРНЫЙ АНАЛИЗ ТАБЛИЦЫ'));
+  assert.ok(documentContext);
+  assert.match(documentContext.content,/sales\.csv/);
+  assert.match(analysisContext.content,/Продажи/);
+  assert.match(analysisContext.content,/150/);
+});
+
+test('uploaded documents above the text limit are rejected before AI inference', async () => {
+  const response=await makeWorker().fetch(new Request('https://worker.test/',{
+    method:'POST',headers:{Origin:'https://iiman777.github.io','Content-Type':'application/json'},
+    body:JSON.stringify({messages:[{role:'user',content:'Проанализируй файл'}],documentText:'x'.repeat(8001)})
+  }),envWithAi({}));
+  assert.equal(response.status,413);
+});
