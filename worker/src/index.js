@@ -21,8 +21,9 @@ const WEB_PAGE_MAX_BYTES = 48_000;
 function shouldSearchWeb(message) {
   const value = String(message || "").toLowerCase();
   if (/(?:парол|api.?key|секретн(?:ый|ого)\s+ключ|мой\s+адрес|мой\s+номер|личн(?:ые|ую)\s+данн|приватн(?:ая|ую)\s+переписк|адрес\s+влады|где\s+жив[её]т)/i.test(value)) return false;
-  const explicitSearch = /(?:^|\s)(?:найди|поищи|поискать|проверь|посмотри)(?:\s|$)/i.test(value) ||
-    /(?:можешь|сможешь)\s+(?:найти|проверить|посмотреть|поискать)/i.test(value);
+  const explicitSearch = /(?:^|\s)(?:найди|поищи|поискать|проверь|посмотри|исследуй|проанализируй|сравни|разберись)(?:\s|$)/i.test(value) ||
+    /(?:можешь|сможешь)\s+(?:найти|проверить|посмотреть|поискать|исследовать|проанализировать|сравнить)/i.test(value) ||
+    /(?:подробн(?:ое|ый)\s+исследован|глубок(?:ое|ий)\s+анализ|первоисточник|официальн(?:ые|ых)\s+источник)/i.test(value);
   const freshness = /(?:новост|что\s+происходит|событи[яй]\s+в\s+мире|что\s+в\s+мире|сейчас|на\s+данный\s+момент|сегодня|прямо\s+сейчас|последн(?:ие|яя|ий|их)\s+(?:новост|данн|событ|верси|изменен)|актуальн|свеж(?:ие|ая|ую)\s+(?:новост|информац|данн)|курс\s+(?:евро|доллар|рубл|валют)|погод[аыу]|цены?\s+(?:на|сейчас)|стоимость\s+(?:сейчас|на)|расписани[ея]|результат(?:ы)?\s+(?:матч|игр)|сч[её]т\s+(?:матч|игр)|вышел(?:а|о)?\s+ли|обновил(?:ся|ась|ось)\s+ли|ввп|инфляц|безработиц|экономик|населени[ея]|экспорт|научн(?:ые|ая|ых)\s+(?:стать|публикац|исследован)|исследовани[еяй]|сколько\s+(?:евро|доллар|рубл|фунт|франк|злот|юан|иен|тенге)\s+(?:в|к)|сколько\s+\d+(?:[.,]\d+)?\s*(?:евро|доллар|рубл|фунт|франк|злот|юан|иен|тенге)\s+(?:в|к)|\d+(?:[.,]\d+)?\s*(?:евро|доллар|рубл|фунт|франк|злот|юан|иен|тенге)\s+(?:в|к)\s*(?:евро|доллар|рубл|фунт|франк|злот|юан|иен|тенге))/i.test(value);
   return explicitSearch || freshness;
 }
@@ -152,7 +153,8 @@ function buildSearchPlan(message) {
   }
   const query = clean
     .replace(/^(?:а\s+)?(?:ты\s+)?(?:можешь|сможешь)\s+/i, "")
-    .replace(/^(?:мне\s+)?(?:рассказать|расскажи|найди|поищи|поискать|проверь|посмотри)\s+/i, "")
+    .replace(/^(?:мне\s+)?(?:рассказать|расскажи|найди|поищи|поискать|проверь|посмотри|проведи|исследуй|проанализируй|сравни|разберись)\s+/i, "")
+    .replace(/^(?:подробн(?:ое|ый)\s+исследован(?:ие|ия)|глубок(?:ое|ий)\s+анализ)\s+/i, "")
     .replace(/(?:в\s+)?интернете/gi, " ")
     .replace(/(?:последн(?:ие|яя|ий|их)|свеж(?:ие|ая|ую))\s+новост[ьи]?\s*(?:о|об|про)?/i, " ")
     .replace(/\s+/g, " ").trim();
@@ -534,6 +536,63 @@ async function searchArxiv(query) {
  }).filter(item=>item.title);
 }
 
+function isDeepResearchRequest(message) {
+  const value = String(message || "").toLowerCase();
+  return /(?:подробн(?:о|ый|ое)|глубок(?:о|ий|ое)\s+(?:исследован|анализ)|исследуй|проанализируй|сравни|разберись|проверь\s+(?:факт|утвержден|достоверност)|насколько\s+достовер|первоисточник|официальн(?:ые|ых)\s+(?:данн|документ|источник|отч[её]т)|документальн(?:ое|ую)\s+подтвержден)/i.test(value);
+}
+
+function sourcePublisherFromHost(value) {
+  try { return new URL(value).hostname.toLowerCase().replace(/^www\./, ""); }
+  catch { return "неизвестный издатель"; }
+}
+
+function classifyResearchSource(value) {
+  const host = sourcePublisherFromHost(value);
+  const officialDomains = [
+    /\.gov(?:\.[a-z]{2})?$/,
+    /\.gov\.uk$/,
+    /\.gouv\.fr$/,
+    /\.bund\.de$/,
+    /\.bundesregierung\.de$/,
+    /\.europa\.eu$/,
+    /\.int$/,
+    /\.un\.org$/,
+    /(^|\.)who\.int$/,
+    /(^|\.)worldbank\.org$/,
+    /(^|\.)oecd\.org$/,
+    /(^|\.)destatis\.de$/,
+    /(^|\.)nasa\.gov$/,
+    /(^|\.)noaa\.gov$/,
+    /(^|\.)nih\.gov$/,
+    /(^|\.)cdc\.gov$/,
+  ];
+  if (officialDomains.some(pattern => pattern.test(host))) return "official-institution";
+  if (/(?:reuters\.com|apnews\.com|bbc\.com|theguardian\.com|dw\.com|nytimes\.com|ft\.com|spiegel\.de)$/.test(host)) return "news-publisher";
+  if (/(?:arxiv\.org|openalex\.org|doi\.org|pubmed\.ncbi\.nlm\.nih\.gov)$/.test(host)) return "research-index-or-paper";
+  return "unclassified";
+}
+
+async function searchDuckDuckGoCandidates(query, researchPass) {
+  const endpoints = [WEB_SEARCH_ENDPOINT, "https://lite.duckduckgo.com/lite/"];
+  for (const endpoint of endpoints) {
+    try {
+      const response = await fetch(endpoint + "?q=" + encodeURIComponent(query) + "&kl=wt-wt", {
+        headers: { "accept": "text/html", "user-agent": "Mozilla/5.0 (compatible; ToraUniverse/1.2)" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) continue;
+      const html = await readTextLimited(response, 160_000);
+      const candidates = parseDuckDuckGoResults(html, endpoint)
+        .filter(item => !isLowRelevanceResult(item))
+        .map(item => ({ ...item, researchPass }));
+      if (candidates.length) return candidates;
+    } catch {
+      // Try the lightweight HTML endpoint if the primary endpoint is blocked or unavailable.
+    }
+  }
+  return [];
+}
+
 async function searchWeb(query) {
   const plan = buildSearchPlan(query);
   if (!plan) return [];
@@ -570,28 +629,45 @@ async function searchWeb(query) {
       // Fall through to the free HTML search provider if the RSS feed is unavailable.
     }
   }
-  const endpoints = [WEB_SEARCH_ENDPOINT, "https://lite.duckduckgo.com/lite/"];
-  let candidates = [];
-  for (const endpoint of endpoints) {
-    try {
-      const response = await fetch(endpoint + "?q=" + encodeURIComponent(plan.query) + "&kl=wt-wt", {
-        headers: { "accept": "text/html", "user-agent": "Mozilla/5.0 (compatible; ToraUniverse/1.2)" },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok) continue;
-      const html = await readTextLimited(response, 160_000);
-      candidates = parseDuckDuckGoResults(html, endpoint).filter(item => !isLowRelevanceResult(item));
-      if (candidates.length) break;
-    } catch {
-      // Try the lightweight HTML endpoint if the primary endpoint is blocked or unavailable.
-    }
+  const deepResearch = isDeepResearchRequest(query);
+  const searchPasses = [{ query: plan.query, pass: "topic" }];
+  if (deepResearch && plan.kind === "topic") {
+    searchPasses.push({
+      query: "официальный источник первоисточник документы данные " + plan.query,
+      pass: "primary-source",
+    });
   }
+  const candidateGroups = await Promise.allSettled(
+    searchPasses.map(item => searchDuckDuckGoCandidates(item.query, item.pass))
+  );
+  const mergedCandidates = candidateGroups.flatMap((result, index) =>
+    result.status === "fulfilled" ? result.value : []
+  );
+  const seenUrls = new Set();
+  const candidates = mergedCandidates.filter(item => {
+    const key = item.url.toLowerCase();
+    if (seenUrls.has(key)) return false;
+    seenUrls.add(key);
+    return true;
+  }).slice(0, deepResearch ? 5 : WEB_RESULT_LIMIT);
   const pages = await Promise.all(candidates.map(async item => {
     try {
       const content = await fetchPublicPage(item.url);
-      return { title: item.title, url: item.url, excerpt: content || item.snippet || "Поисковый результат; полный текст страницы получить не удалось." };
+      return {
+        title: item.title, url: item.url, publisher: item.publisher || sourcePublisherFromHost(item.url),
+        excerpt: content || item.snippet || "Поисковый результат; полный текст страницы получить не удалось.",
+        evidenceDepth: content ? "page-text" : "search-snippet",
+        researchPass: item.researchPass,
+        sourceRole: classifyResearchSource(item.url),
+      };
     } catch {
-      return { title: item.title, url: item.url, excerpt: item.snippet || "Поисковый результат; полный текст страницы получить не удалось." };
+      return {
+        title: item.title, url: item.url, publisher: item.publisher || sourcePublisherFromHost(item.url),
+        excerpt: item.snippet || "Поисковый результат; полный текст страницы получить не удалось.",
+        evidenceDepth: "search-snippet",
+        researchPass: item.researchPass,
+        sourceRole: classifyResearchSource(item.url),
+      };
     }
   }));
   return pages;
@@ -657,6 +733,10 @@ const SYSTEM_PROMPT = `ТЫ — ТОРА. ЛИЧНОСТЬ И ГРАНИЦЫ
 Если к запросу переданы результаты поиска, ты обязана ответить по существу вопроса, а не просто перечислить ссылки. Сначала определи, что именно хочет узнать Влада, затем прочитай выдержки, сравни заголовки, содержание, даты и издателей. Отбрасывай нерелевантные результаты. Не называй новостью страницу-переводчик, словарь, рекламу или поисковую страницу. Не делай выводов по одному совпавшему слову.
 Для просьбы рассказать новости в мире дай короткую редакционную сводку на русском: 3 наиболее значимые темы из доступных материалов (если материалов меньше — столько, сколько действительно подтверждено). Для каждой: ясный заголовок, 1–3 предложения с конкретикой, дата/время публикации если они переданы, почему событие важно. Не выдумывай цифры, имена, даты, причины или последствия. Если в выдержке нет подробностей, обозначь, что подтверждён только заголовок/краткое описание. Различай факт, заявление стороны и собственный вывод. В конце добавь одну короткую строку о главном общем выводе, только если он действительно следует из материалов.
 Для тематического поиска дай сжатый ответ по существу: главное найденное, что подтверждают данные, где есть расхождения или пробелы. Не перечисляй URL и не вставляй ссылки в текст ответа — интерфейс отдельно показывает источники. Не называй издателей без необходимости и не превращай ответ в библиографию.
+ГЛУБОКОЕ ИССЛЕДОВАНИЕ И ПЕРВОИСТОЧНИКИ
+Если пользователь просит подробное исследование, сравнение, проверку утверждения или первоисточники, результаты могут содержать два поисковых прохода: тематический и отдельный запрос на официальные документы/первичные данные. Используй поле researchPass, чтобы понять, каким запросом найден материал, но не принимай его за доказательство качества.
+Поле sourceRole — эвристическая подсказка по домену: official-institution, news-publisher, research-index-or-paper или unclassified. Это не сертификат подлинности, беспристрастности или истинности. Проверяй конкретную страницу, автора, организацию, дату, методологию и то, что именно источник способен подтвердить. Официальное заявление подтверждает позицию организации, но не обязательно независимую истину; научный индекс не означает, что прочитан полный текст статьи.
+Для сложного вопроса строй ответ по структуре: (1) что именно проверялось; (2) что подтверждают первичные материалы; (3) что добавляют независимые вторичные источники; (4) где данные расходятся или чего не хватает; (5) краткий вывод и границы уверенности. Если второй поисковый проход не дал первоисточников, прямо сообщи об этом. Не заполняй пробелы выдуманными источниками или деталями.
 Для научных запросов используй объединённые метаданные OpenAlex и arXiv, если оба источника доступны. Различай дату публикации, авторов и аннотацию; не утверждай, что прочитала полный текст, если передана только аннотация или карточка. Число цитирований не является самостоятельной оценкой качества работы.
 Для валютных запросов используй только структурированный ответ Frankfurter. Это справочный курс центральных банков с указанной датой, а не цена сделки в банке или обменнике; комиссии и спреды не учитываются. Не называй его биржевым курсом в реальном времени.
 Для макроэкономических показателей используй данные Всемирного банка и обязательно указывай год наблюдения, страну, единицы измерения и название показателя. Не называй годовое значение текущим состоянием экономики. Если данные старые или отсутствуют, прямо скажи об этом.
