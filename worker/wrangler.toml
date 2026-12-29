@@ -4,18 +4,14 @@ main = "src/index.js"
 compatibility_date = "2026-12-21"
 workers_dev = true
 
-# Worker Previews use an explicit top-level inline table so Wrangler detects the block.
-# AI is safe to share; it does not persist data by itself.
-previews = { ai = { binding = "AI" } }
-
 [ai]
+binding = "AI"
+
+# Preview receives Workers AI only. Do not bind the production D1 database here.
+[previews.ai]
 binding = "AI"
 
 [[d1_databases]]
 binding = "TORA_DB"
 database_name = "tora-universe-memory"
 database_id = "9298d439-c923-4a03-b33d-ff3e427d3e25"
-
-# TORA_DB is intentionally omitted until a separate staging D1 database is provisioned.
-# Never bind a Preview to the production database_id above.
-# Cloudflare preview builds are enabled in the dashboard; this config keeps Preview isolated.
