@@ -53,9 +53,14 @@ test("chat is mounted directly after Tora chat and has no SOS controls", () => {
   assert.match(client, /setInterval\(loadMessages, 20000\)/);
 });
 
-test("Tora AI continues to use its existing Workers AI and memory routes", () => {
-  assert.match(index, /env\.AI\.run\(MODEL/);
+test("Tora AI and persistent memory bind identity to the authenticated companion session", () => {
+  assert.match(index, /authenticate\(request, env\.TORA_DB\)/);
+  assert.match(index, /const profile = session\.profile/);
+  assert.match(index, /Authorization/);
   assert.match(index, /url\.pathname === "\/memory"/);
+  assert.doesNotMatch(index, /url\.searchParams\.get\("profile"\)/);
+  assert.match(html, /Authorization':'Bearer '\+activeSession\.token/);
+  assert.match(client, /ToraMemory\?\.setProfile\(profile\)/);
 });
 
 test("Worker CORS is restricted to the published Pages origin", () => {
