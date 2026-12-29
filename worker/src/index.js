@@ -166,7 +166,7 @@ function parseGoogleNewsRss(xml) {
     const snippet = htmlToText(xmlText(item, "description"), 850);
     const publisher = htmlToText(item.match(/<source\b[^>]*>([\s\S]*?)<\/source>/i)?.[1] || "", 100);
     const publishedAt = htmlToText(xmlText(item, "pubDate"), 80);
-    if (!title || !safeUrl || /переводчик|перевод\s+на\s+английский|dictionary|translation|thesaurus/i.test(title + " " + safeUrl.hostname)) continue;
+    if (!title || !safeUrl || /перевод|translate|dictionary|translation|thesaurus|reverso|wordreference|linguee/i.test(title + " " + safeUrl.hostname)) continue;
     if (results.some(source => source.url === safeUrl.href)) continue;
     results.push({ title, url: safeUrl.href, publisher, publishedAt, excerpt: snippet || "В RSS-ленте есть заголовок, но нет выдержки из статьи." });
     if (results.length >= WEB_RESULT_LIMIT) break;
