@@ -98,6 +98,7 @@
   };
   const signedIn = profile => {
     state.profile = profile;
+    window.ToraMemory?.setProfile(profile);
     $("companionAuth").hidden = true;
     $("companionChat").hidden = false;
     $("companionIdentity").textContent = profile === "dima" ? "Ты вошёл как Дима" : "Ты вошла как Влада";
