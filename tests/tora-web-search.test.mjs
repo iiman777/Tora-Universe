@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const source = (await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8'))
-  .replace(/^import \{ handleCompanionRequest \} from "\.\/companion\.js";\s*/m, '');
-const makeWorker = () => new Function('handleCompanionRequest', source.replace('export default {', 'return {'))(async () => null);
+  .replace(/^import \{ authenticate, handleCompanionRequest \} from "\.\/companion\.js";\s*/m, '');
+const makeWorker = () => new Function('authenticate', 'handleCompanionRequest', source.replace('export default {', 'return {'))(
+  async (req) => req.headers.get('Authorization') === 'Bearer test-session' ? { profile: 'vlada' } : null,
+  async () => null
+);
 
 function envWithAi(capture = {}) {
   return {
@@ -19,7 +22,7 @@ function envWithAi(capture = {}) {
 function request(message) {
   return new Request('https://worker.test/', {
     method: 'POST',
-    headers: { Origin: 'https://iiman777.github.io', 'Content-Type': 'application/json' },
+    headers: { Origin: 'https://iiman777.github.io', 'Content-Type': 'application/json', Authorization: 'Bearer test-session' },
     body: JSON.stringify({ messages: [{ role: 'user', content: message }], memory: [] }),
   });
 }
