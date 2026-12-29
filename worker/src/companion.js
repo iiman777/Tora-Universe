@@ -90,7 +90,7 @@ async function authRateLimited(env, ip) {
   ).bind(ipHash).first();
   return Number(row?.attempts || 0) > 8;
 }
-async function authenticate(request, db) {
+export async function authenticate(request, db) {
   const header = request.headers.get("Authorization") || "";
   const match = header.match(/^Bearer ([A-Za-z0-9_-]{30,80})$/);
   if (!match) return null;
