@@ -157,7 +157,7 @@ function buildSearchPlan(message) {
 }
 
 function xmlText(item, tag) {
-  const match = item.match(new RegExp("<" + tag + "\\b[^>]*>([\\s\\S]*?)<\\/" + tag + ">", "i"));
+  const match = item.match(new RegExp("<" + tag + "\\b[^>]*>([\s\\S]*?)<\\/" + tag + ">", "i"));
   if (!match) return "";
   return decodeHtml(match[1].replace(/^<!\[CDATA\[|\]\]>$/g, "").trim());
 }
@@ -183,7 +183,7 @@ function parseGoogleNewsRss(xml) {
 
 function isLowRelevanceResult(item) {
   const haystack = (item.title + " " + item.url + " " + (item.snippet || "")).toLowerCase();
-  return /(?:translate\\.google|context\\.reverso|reverso\\.net|wordreference|linguee|dictionary|wiktionary|deepl\\.com|переводчик|словар[ья]|перевод\\s+фраз)/i.test(haystack);
+  return /(?:translate\.google|context\.reverso|reverso\.net|wordreference|linguee|dictionary|wiktionary|deepl\.com|переводчик|словар[ья]|перевод\s+фраз)/i.test(haystack);
 }
 
 async function searchGoogleNews(query) {
@@ -360,13 +360,13 @@ const UNIT_FACTORS = {
 function computeRequest(message) {
   const raw = String(message || "").trim();
   const normalized = raw.replace(/,/g, ".");
-  const temperature = normalized.match(/(?:переведи|конвертируй|сколько\\s+будет)\\s+(-?\\d+(?:\\.\\d+)?)\\s*(?:°?([cf]))\\s+(?:в|to)\\s*(?:°?([cf]))/i);
+  const temperature = normalized.match(/(?:переведи|конвертируй|сколько\s+будет)\s+(-?\d+(?:\.\d+)?)\s*(?:°?([cf]))\s+(?:в|to)\s*(?:°?([cf]))/i);
   if (temperature) {
     const value=Number(temperature[1]), from=temperature[2].toLowerCase(), to=temperature[3].toLowerCase();
     const converted=from===to?value:from==="c"?value*9/5+32:(value-32)*5/9;
     return {kind:"conversion",result:converted,detail:value+" °"+from.toUpperCase()+" = "+Number(converted.toPrecision(12))+" °"+to.toUpperCase()};
   }
-  const conversion = normalized.match(/(?:переведи|конвертируй|сколько\\s+будет)\\s+(-?\\d+(?:\\.\\d+)?)\\s*([a-zа-яё]+)\\s+(?:в|to)\\s+([a-zа-яё]+)/i);
+  const conversion = normalized.match(/(?:переведи|конвертируй|сколько\s+будет)\s+(-?\d+(?:\.\d+)?)\s*([a-zа-яё]+)\s+(?:в|to)\s+([a-zа-яё]+)/i);
   if (conversion) {
     const [, amount, from, to] = conversion, source = UNIT_FACTORS[from.toLowerCase()], target = UNIT_FACTORS[to.toLowerCase()];
     if (source && target && source[0] === target[0]) {
@@ -414,12 +414,12 @@ async function searchWeb(query) {
   const plan = buildSearchPlan(query);
   if (!plan) return [];
   if (plan.kind === "weather") return await searchWeather(plan.location);
-  if (/^(?:википедия|энциклопедия|кто такой|кто такая|что такое|расскажи о)\\s+/i.test(plan.query)) {
-    const wikiQuery=plan.query.replace(/^(?:википедия|энциклопедия|кто такой|кто такая|что такое|расскажи о)\\s+/i,"");
+  if (/^(?:википедия|энциклопедия|кто такой|кто такая|что такое|расскажи о)\s+/i.test(plan.query)) {
+    const wikiQuery=plan.query.replace(/^(?:википедия|энциклопедия|кто такой|кто такая|что такое|расскажи о)\s+/i,"");
     const wiki=await searchWikipedia(wikiQuery); if(wiki.length)return wiki;
   }
-  if (/^(?:научные статьи|научные исследования|исследования|научные работы)\\s+/i.test(plan.query) || /\\b(?:научн(?:ая|ые|ых) статья|исследовани[еяй]|academic papers|scientific papers)\\b/i.test(plan.query)) {
-    const researchQuery=plan.query.replace(/^(?:научные статьи|научные исследования|исследования|научные работы)\\s+/i,"");
+  if (/^(?:научные статьи|научные исследования|исследования|научные работы)\s+/i.test(plan.query) || /\\b(?:научн(?:ая|ые|ых) статья|исследовани[еяй]|academic papers|scientific papers)\\b/i.test(plan.query)) {
+    const researchQuery=plan.query.replace(/^(?:научные статьи|научные исследования|исследования|научные работы)\s+/i,"");
     const papers=await searchOpenAlex(researchQuery); if(papers.length)return papers;
   }
   if (plan.kind === "world-news") {
