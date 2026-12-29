@@ -25,6 +25,6 @@
 - PR #27 merged squash в `feature/tora-universe-night-one`.
 - Merge commit: `3caf8e38c0f0e8fe1852e5b8612c1654af3f1f09`.
 - PR checks: Tora persona and memory, Tora Pages and AI integrity, Private companion channel — все завершились успешно. Integrity job включает `tests/tora-web-search.test.mjs`.
-- Production workflows: GitHub Pages deploy run #100 (ID `52604773137`) — success; Cloudflare Worker deploy run #15 (ID `52604773053`) — success; D1 migration step и Deploy Worker завершились успешно.
+- Production workflows: GitHub Pages deploy run #99 (ID `52604773137`) — success; Cloudflare Worker deploy run #15 (ID `52604773053`) — success; D1 migration step и Deploy Worker завершились успешно; integrity run #19 и persona run #18 также success.
 - Прямой запрос к публичному `/health` из проверочной среды не прошёл из-за недоступности endpoint в web-инструменте. Поэтому успешный деплой подтверждён GitHub Actions, но отдельный живой end-to-end запрос к DuckDuckGo из production пока не подтверждён.
 - Следующий практический smoke test: открыть сайт, спросить Тору «Какие последние новости сегодня?» и проверить, что в её ответе появляются кликабельные источники. Если DuckDuckGo вернёт challenge/пустую выдачу, обычный чат должен продолжить работать без поиска.
