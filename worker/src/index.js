@@ -534,6 +534,63 @@ async function searchArxiv(query) {
  }).filter(item=>item.title);
 }
 
+function isDeepResearchRequest(message) {
+  const value = String(message || "").toLowerCase();
+  return /(?:подробн(?:о|ый|ое)|глубок(?:о|ий|ое)\s+(?:исследован|анализ)|исследуй|проанализируй|сравни|разберись|проверь\s+(?:факт|утвержден|достоверност)|насколько\s+достовер|первоисточник|официальн(?:ые|ых)\s+(?:данн|документ|источник|отч[её]т)|документальн(?:ое|ую)\s+подтвержден)/i.test(value);
+}
+
+function sourcePublisherFromHost(value) {
+  try { return new URL(value).hostname.toLowerCase().replace(/^www\./, ""); }
+  catch { return "неизвестный издатель"; }
+}
+
+function classifyResearchSource(value) {
+  const host = sourcePublisherFromHost(value);
+  const officialDomains = [
+    /\.gov(?:\.[a-z]{2})?$/,
+    /\.gov\.uk$/,
+    /\.gouv\.fr$/,
+    /\.bund\.de$/,
+    /\.bundesregierung\.de$/,
+    /\.europa\.eu$/,
+    /\.int$/,
+    /\.un\.org$/,
+    /(^|\.)who\.int$/,
+    /(^|\.)worldbank\.org$/,
+    /(^|\.)oecd\.org$/,
+    /(^|\.)destatis\.de$/,
+    /(^|\.)nasa\.gov$/,
+    /(^|\.)noaa\.gov$/,
+    /(^|\.)nih\.gov$/,
+    /(^|\.)cdc\.gov$/,
+  ];
+  if (officialDomains.some(pattern => pattern.test(host))) return "official-institution";
+  if (/(?:reuters\.com|apnews\.com|bbc\.com|theguardian\.com|dw\.com|nytimes\.com|ft\.com|spiegel\.de)$/.test(host)) return "news-publisher";
+  if (/(?:arxiv\.org|openalex\.org|doi\.org|pubmed\.ncbi\.nlm\.nih\.gov)$/.test(host)) return "research-index-or-paper";
+  return "unclassified";
+}
+
+async function searchDuckDuckGoCandidates(query, researchPass) {
+  const endpoints = [WEB_SEARCH_ENDPOINT, "https://lite.duckduckgo.com/lite/"];
+  for (const endpoint of endpoints) {
+    try {
+      const response = await fetch(endpoint + "?q=" + encodeURIComponent(query) + "&kl=wt-wt", {
+        headers: { "accept": "text/html", "user-agent": "Mozilla/5.0 (compatible; ToraUniverse/1.2)" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) continue;
+      const html = await readTextLimited(response, 160_000);
+      const candidates = parseDuckDuckGoResults(html, endpoint)
+        .filter(item => !isLowRelevanceResult(item))
+        .map(item => ({ ...item, researchPass }));
+      if (candidates.length) return candidates;
+    } catch {
+      // Try the lightweight HTML endpoint if the primary endpoint is blocked or unavailable.
+    }
+  }
+  return [];
+}
+
 async function searchWeb(query) {
   const plan = buildSearchPlan(query);
   if (!plan) return [];
@@ -570,28 +627,45 @@ async function searchWeb(query) {
       // Fall through to the free HTML search provider if the RSS feed is unavailable.
     }
   }
-  const endpoints = [WEB_SEARCH_ENDPOINT, "https://lite.duckduckgo.com/lite/"];
-  let candidates = [];
-  for (const endpoint of endpoints) {
-    try {
-      const response = await fetch(endpoint + "?q=" + encodeURIComponent(plan.query) + "&kl=wt-wt", {
-        headers: { "accept": "text/html", "user-agent": "Mozilla/5.0 (compatible; ToraUniverse/1.2)" },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok) continue;
-      const html = await readTextLimited(response, 160_000);
-      candidates = parseDuckDuckGoResults(html, endpoint).filter(item => !isLowRelevanceResult(item));
-      if (candidates.length) break;
-    } catch {
-      // Try the lightweight HTML endpoint if the primary endpoint is blocked or unavailable.
-    }
+  const deepResearch = isDeepResearchRequest(query);
+  const searchPasses = [{ query: plan.query, pass: "topic" }];
+  if (deepResearch && plan.kind === "topic") {
+    searchPasses.push({
+      query: "официальный источник первоисточник документы данные " + plan.query,
+      pass: "primary-source",
+    });
   }
+  const candidateGroups = await Promise.allSettled(
+    searchPasses.map(item => searchDuckDuckGoCandidates(item.query, item.pass))
+  );
+  const mergedCandidates = candidateGroups.flatMap((result, index) =>
+    result.status === "fulfilled" ? result.value : []
+  );
+  const seenUrls = new Set();
+  const candidates = mergedCandidates.filter(item => {
+    const key = item.url.toLowerCase();
+    if (seenUrls.has(key)) return false;
+    seenUrls.add(key);
+    return true;
+  }).slice(0, deepResearch ? 5 : WEB_RESULT_LIMIT);
   const pages = await Promise.all(candidates.map(async item => {
     try {
       const content = await fetchPublicPage(item.url);
-      return { title: item.title, url: item.url, excerpt: content || item.snippet || "Поисковый результат; полный текст страницы получить не удалось." };
+      return {
+        title: item.title, url: item.url, publisher: item.publisher || sourcePublisherFromHost(item.url),
+        excerpt: content || item.snippet || "Поисковый результат; полный текст страницы получить не удалось.",
+        evidenceDepth: content ? "page-text" : "search-snippet",
+        researchPass: item.researchPass,
+        sourceRole: classifyResearchSource(item.url),
+      };
     } catch {
-      return { title: item.title, url: item.url, excerpt: item.snippet || "Поисковый результат; полный текст страницы получить не удалось." };
+      return {
+        title: item.title, url: item.url, publisher: item.publisher || sourcePublisherFromHost(item.url),
+        excerpt: item.snippet || "Поисковый результат; полный текст страницы получить не удалось.",
+        evidenceDepth: "search-snippet",
+        researchPass: item.researchPass,
+        sourceRole: classifyResearchSource(item.url),
+      };
     }
   }));
   return pages;
