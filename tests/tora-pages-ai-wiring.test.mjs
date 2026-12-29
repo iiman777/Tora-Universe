@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const worker = await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8');
+const worker = (await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8')).replace(/^import \{ handleCompanionRequest \} from \"\.\/companion\.js\";\s*/m, '');
 
 test('GitHub Pages project URL loads Tora memory script relatively', () => {
   assert.match(page, /<script src="tora-memory\.js\?v=1"><\/script>/);
@@ -18,7 +18,7 @@ test('the chat sends messages to the configured Worker endpoint', () => {
 });
 
 test('Worker root POST invokes Workers AI and returns a reply', async () => {
-  const workerModule = new Function(worker.replace('export default {', 'return {'))();
+  const workerModule = new Function('handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null);
   let calledModel = '';
   let calledMessages = [];
   const env = {
@@ -49,7 +49,7 @@ test('Worker root POST invokes Workers AI and returns a reply', async () => {
 });
 
 test('Worker rejects chat requests from untrusted origins', async () => {
-  const workerModule = new Function(worker.replace('export default {', 'return {'))();
+  const workerModule = new Function('handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null);
   const response = await workerModule.fetch(new Request('https://worker.test/', {
     method: 'POST',
     headers: { Origin: 'https://example.com', 'Content-Type': 'application/json' },
