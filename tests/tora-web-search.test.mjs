@@ -263,3 +263,16 @@ test('research instructions keep links in the UI and out of Tora replies', async
     globalThis.fetch = originalFetch;
   }
 });
+
+test('server strips inline URLs and Markdown links from generated replies', async () => {
+  const worker = makeWorker();
+  const env = envWithAi({});
+  env.AI.run = async () => ({
+    choices: [{ message: { content: 'Вот источник: [Open-Meteo](https://open-meteo.com/) и https://example.org/weather. Готово.' }, finish_reason: 'stop' }],
+  });
+  const response = await worker.fetch(request('Привет, Тора!'), env);
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.reply, 'Вот источник: Open-Meteo и . Готово.');
+  assert.doesNotMatch(data.reply, /https?:\\/\\//i);
+});
