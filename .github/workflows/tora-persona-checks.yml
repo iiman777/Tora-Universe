@@ -16,6 +16,7 @@ on:
       - "preview/tora-memory.js"
       - "tora-memory.js"
       - "tests/tora-persona-contract.test.mjs"
+      - "tests/tora-web-search.test.mjs"
       - ".github/workflows/tora-persona-checks.yml"
 
 permissions:
@@ -29,4 +30,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/tora-persona-contract.test.mjs
+      - run: node --test tests/tora-persona-contract.test.mjs tests/tora-web-search.test.mjs
