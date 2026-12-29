@@ -100,7 +100,7 @@ test('Tora knows that public internet search is available without pretending to 
     assert.equal(calls, 0);
     const system = captured.find(item => item.role === 'system' && item.content.includes('ВОЗМОЖНОСТИ ИНТЕРНЕТ-ПОИСКА'));
     assert.ok(system);
-    assert.match(system.content, /ты действительно есть подключённая на стороне сервера функция поиска/i);
+    assert.match(system.content, //у тебя действительно есть подключённая на стороне сервера функция поиска/i/i);
     assert.match(system.content, /не отвечай, будто ты не имеешь доступа/i);
   } finally {
     globalThis.fetch = originalFetch;
