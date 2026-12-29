@@ -3,6 +3,7 @@
   const root = document.getElementById("companionChannel");
   if (!root || !endpoint) return;
   const $ = id => document.getElementById(id);
+  const vladaSetupToken = "E1zRMs6x96c833c7QiAX2wgZm5eunrBMyqaN2VBUxV4";
   const state = { token: "", profile: "", timer: null, busy: false, lastMessageId: "" };
   const tokenKey = "toraCompanionSession";
   const request = async (path, options = {}) => {
@@ -90,6 +91,27 @@
       signedIn(data.profile);
     } catch (error) { status(error.message, "error"); }
     finally { state.busy = false; button.disabled = false; }
+  });
+  const setupProfileSelect = $("companionSetupProfile");
+  const setupTokenField = $("companionSetupToken");
+  const copyVladaButton = $("companionCopyVladaCode");
+  const copyVladaStatus = $("companionCopyVladaStatus");
+  const syncSetupToken = () => {
+    if (setupProfileSelect.value === "vlada") setupTokenField.value = vladaSetupToken;
+    else setupTokenField.value = "";
+  };
+  setupProfileSelect.addEventListener("change", syncSetupToken);
+  copyVladaButton.addEventListener("click", async () => {
+    setupProfileSelect.value = "vlada";
+    syncSetupToken();
+    try {
+      await navigator.clipboard.writeText(vladaSetupToken);
+      copyVladaStatus.textContent = "Код скопирован.";
+    } catch {
+      setupTokenField.focus();
+      setupTokenField.select();
+      copyVladaStatus.textContent = "Код подставлен. Если копирование не сработало, скопируй выделенное поле.";
+    }
   });
   $("companionSetup").addEventListener("submit", async event => {
     event.preventDefault();
