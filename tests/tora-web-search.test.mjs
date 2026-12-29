@@ -273,6 +273,6 @@ test('server strips inline URLs and Markdown links from generated replies', asyn
   const response = await worker.fetch(request('Привет, Тора!'), env);
   const data = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(data.reply, 'Вот источник: Open-Meteo и . Готово.');
+  assert.equal(data.reply, 'Вот источник: Open-Meteo и Готово.');
   assert.doesNotMatch(data.reply, /https?:\/\//i);
 });
