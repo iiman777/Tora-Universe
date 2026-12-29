@@ -413,7 +413,7 @@ function analyzeDelimitedData(text) {
   const data=rows.slice(1,41).map(r=>Array.from({length:width},(_,i)=>r[i]??""));
   const columns=[];
   for(let col=0;col<width;col++){
-    const values=data.map(r=>Number(r[col].replace(/\s/g,"").replace(",", "."))).filter(Number.isFinite);
+    const values=data.map(r=>r[col].trim()).filter(v=>v!=="").map(v=>Number(v.replace(/\s/g,"").replace(",", "."))).filter(Number.isFinite);
     if(values.length>=2){
       const sorted=[...values].sort((a,b)=>a-b),sum=values.reduce((a,b)=>a+b,0);
       columns.push({name:headers[col]||"Столбец "+(col+1),count:values.length,min:sorted[0],max:sorted.at(-1),mean:sum/values.length,median:(sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.ceil((sorted.length-1)/2)])/2});
