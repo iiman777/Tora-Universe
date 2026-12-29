@@ -5,6 +5,37 @@
   const $ = id => document.getElementById(id);
   const state = { token: "", profile: "", timer: null, busy: false, lastMessageId: "" };
   const tokenKey = "toraCompanionSession";
+  // This public invite code is intentionally exposed in the registration UI at the owner's request.
+  const vladaSetupCode = "E1zRMs6x96c833c7QiAX2wgZm5eunrBMyqaN2VBUxV4";
+  const setupProfile = $("companionSetupProfile");
+  const setupToken = $("companionSetupToken");
+  const copyVladaCode = $("companionCopyVladaCode");
+  const vladaCodeHint = $("companionVladaCodeHint");
+  const syncSetupCode = () => {
+    const isVlada = setupProfile?.value === "vlada";
+    if (copyVladaCode) copyVladaCode.hidden = !isVlada;
+    if (vladaCodeHint) vladaCodeHint.hidden = !isVlada;
+    if (setupToken) {
+      if (isVlada) {
+        setupToken.value = vladaSetupCode;
+        setupToken.readOnly = true;
+        setupToken.type = "password";
+      } else {
+        setupToken.value = "";
+        setupToken.readOnly = false;
+      }
+    }
+  };
+  setupProfile?.addEventListener("change", syncSetupCode);
+  syncSetupCode();
+  copyVladaCode?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(vladaSetupCode);
+      status("Код подключения скопирован. Его можно вставить, если понадобится.", "success");
+    } catch {
+      status("Автозаполнение уже работает. Браузер не разрешил копирование в буфер обмена.", "error");
+    }
+  });
   const request = async (path, options = {}) => {
     const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
     if (state.token) headers.Authorization = "Bearer " + state.token;
