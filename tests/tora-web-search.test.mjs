@@ -370,7 +370,7 @@ test('uploaded delimited table is analyzed locally and supplied as untrusted doc
 
 test('uploaded documents above the text limit are rejected before AI inference', async () => {
   const response=await makeWorker().fetch(new Request('https://worker.test/',{
-    method:'POST',headers:{Origin:'https://iiman777.github.io','Content-Type':'application/json'},
+    method:'POST',headers:{Origin:'https://iiman777.github.io','Content-Type':'application/json',Authorization:'Bearer test-session'},
     body:JSON.stringify({messages:[{role:'user',content:'Проанализируй файл'}],documentText:'x'.repeat(8001)})
   }),envWithAi({}));
   assert.equal(response.status,413);
