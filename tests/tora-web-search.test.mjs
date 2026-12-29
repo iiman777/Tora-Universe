@@ -502,3 +502,50 @@ test('World Bank economy overview keeps successful indicators when one request f
     assert.equal(data.webSearch.sourceCount,2);
   }finally{globalThis.fetch=originalFetch;}
 });
+
+
+test('research synthesis distinguishes independent publishers and evidence depth', async () => {
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async input=>{
+    const url=String(input);
+    if(url.startsWith('https://html.duckduckgo.com/'))return new Response([
+      '<a class="result__a" href="https://www.reuters.com/world/story-one">Reuters report one</a>',
+      '<a class="result__a" href="https://www.reuters.com/world/story-two">Reuters report two</a>',
+      '<a class="result__a" href="https://www.bbc.com/news/story-three">BBC independent report</a>',
+    ].join(''),{headers:{'content-type':'text/html'}});
+    if(url.includes('reuters.com/story-one'))return new Response('<html><head><title>Reuters story one</title></head><body><p>Confirmed details about the international event.</p></body></html>',{headers:{'content-type':'text/html'}});
+    if(url.includes('reuters.com/story-two'))return new Response('<html><head><title>Reuters story two</title></head><body><p>Additional reporting from the same publisher.</p></body></html>',{headers:{'content-type':'text/html'}});
+    if(url.includes('bbc.com'))return new Response('<html><head><title>BBC report</title></head><body><p>Independent reporting about the same international event.</p></body></html>',{headers:{'content-type':'text/html'}});
+    throw new Error('Unexpected research URL: '+url);
+  };
+  try{
+    const capture={};
+    const response=await makeWorker().fetch(request('Поищи в интернете последние сведения о международном событии'),envWithAi(capture));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.equal(data.sources.length,3);
+    const evidence=capture.messages.find(item=>item.content.includes('ПРОВЕРКА ДОКАЗАТЕЛЬСТВ (детерминированная сводка'));
+    assert.ok(evidence);
+    assert.match(evidence.content,/"sourceCount":3/);
+    assert.match(evidence.content,/"independentPublisherCount":2/);
+    assert.match(evidence.content,/"evidenceDepth":"page-text"/);
+    const rules=capture.messages.find(item=>item.role==='system'&&item.content.includes('ПРОВЕРКА ДОКАЗАТЕЛЬСТВ И НЕЗАВИСИМОСТИ'));
+    assert.ok(rules);
+    assert.match(rules.content,/не означают разные независимые подтверждения/);
+    assert.match(rules.content,/не выдуманным процентом/);
+  }finally{globalThis.fetch=originalFetch;}
+});
+
+test('research instructions prevent overstating a single specialized data provider', async () => {
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async input=>{
+    assert.match(String(input),/api\\.frankfurter\\.dev/);
+    return new Response(JSON.stringify({date:'2026-12-29',base:'EUR',quote:'USD',rate:1.07}),{headers:{'content-type':'application/json'}});
+  };
+  try{
+    const capture={};
+    await makeWorker().fetch(request('Сколько 100 евро в долларах?'),envWithAi(capture));
+    const rules=capture.messages.find(item=>item.role==='system'&&item.content.includes('ПРОВЕРКА ДОКАЗАТЕЛЬСТВ И НЕЗАВИСИМОСТИ'));
+    assert.match(rules.content,/данные конкретного провайдера/);
+  }finally{globalThis.fetch=originalFetch;}
+});
