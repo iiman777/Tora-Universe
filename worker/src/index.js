@@ -506,7 +506,7 @@ function buildWorldBankPlan(message) {
  return {country:country[0],indicators};
 }
 async function searchWorldBank(plan) {
- const results=await Promise.all(plan.indicators.map(async indicator=>{
+ const settled=await Promise.allSettled(plan.indicators.map(async indicator=>{
   const url="https://api.worldbank.org/v2/country/"+plan.country+"/indicator/"+indicator.code+"?format=json&per_page=10";
   const response=await fetch(url,{headers:{accept:"application/json"},signal:AbortSignal.timeout(8000)});if(!response.ok)return null;
   const payload=await response.json(),entry=Array.isArray(payload?.[1])?payload[1].find(item=>item?.value!=null):null;
@@ -515,7 +515,8 @@ async function searchWorldBank(plan) {
   return {kind:"economic-data",title:indicator.label+" — "+(entry.country?.value||plan.country),url,publisher:"Всемирный банк",publishedAt:String(entry.date||""),
    excerpt:indicator.label+": "+value+indicator.unit+". Страна: "+(entry.country?.value||plan.country)+". Год наблюдения: "+entry.date+". Это годовой статистический показатель, не значение в реальном времени."};
  }));
- return results.filter(Boolean);
+ // Keep successful indicators when another World Bank request times out or fails.
+ return settled.flatMap(result=>result.status==="fulfilled"&&result.value?[result.value]:[]);
 }
 let lastArxivRequestAt=0;
 async function searchArxiv(query) {
