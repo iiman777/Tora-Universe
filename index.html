@@ -352,9 +352,24 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
 }
 </style>
 
-<link rel="stylesheet" href="companion.css?v=1">\n</head>
+<link rel="stylesheet" href="companion.css?v=1">\n<style>
+/* New Year 2027: gentle winter lights, snowfall and warm festive accents. */
+.holiday-snow{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:.72}
+.holiday-snow:before,.holiday-snow:after{content:"";position:absolute;inset:-110% 0 0;background-repeat:repeat;background-image:radial-gradient(2px 2px at 18px 34px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 86px 112px,#f9e9ff 98%,transparent),radial-gradient(2px 2px at 151px 67px,#d8eaff 98%,transparent),radial-gradient(1px 1px at 220px 170px,#fff 98%,transparent);background-size:260px 230px;animation:holidaySnow 19s linear infinite}
+.holiday-snow:after{opacity:.48;background-size:190px 280px;animation-duration:27s;animation-direction:reverse}
+@keyframes holidaySnow{to{transform:translate3d(24px,55%,0)}}
+.top{position:relative}
+.top:after{content:"✦  ✧  ✦  ✧  ✦";position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffe1a8;letter-spacing:.8em;font-size:.7rem;text-shadow:0 0 12px #ffd78a;opacity:.9;pointer-events:none}
+.holiday-greeting{width:fit-content;max-width:100%;margin:0 auto 23px;padding:10px 17px;border:1px solid #ffe1b866;border-radius:99px;background:linear-gradient(110deg,#f9d99a18,#e9c5ff20);color:#ffe7bd;font-size:.86rem;letter-spacing:.04em;box-shadow:0 0 28px #f7d7a51a}
+.holiday-greeting span{color:#ffd2e9}
+.holiday-note{max-width:580px;margin:17px auto 0;color:#d9cbe9;font-size:.86rem;line-height:1.55}
+#tora{border-color:#f5d6a844;box-shadow:0 12px 40px #dca9e512}
+#tora h2:after{content:" ✨";font-size:.8em;color:#ffe1a8}
+@media(prefers-reduced-motion:reduce){.holiday-snow:before,.holiday-snow:after{animation:none!important}}
+</style>
+</head>
 <body>
-<div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div>
+<div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div><div class="holiday-snow" aria-hidden="true"></div>
 
 
 <main>
@@ -363,12 +378,19 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
  <div class="profile-panel-head"><div><h2 id="profileTitle">Профиль Владочки</h2><p>Твой уровень, звёзды, вещи, спутники, открытия и истории — всё, что ты уже собрала в этой вселенной.</p></div><button class="soft tiny" id="profileClose" type="button" aria-label="Закрыть профиль">Закрыть</button></div>
  <div id="profileSummary" class="profile-summary"></div><div id="profileGameplay" class="profile-block"></div><div id="profileLocations" class="profile-block"></div><div id="profileMissions" class="profile-block"></div><div id="profilePeople" class="profile-block"></div>
 </section>
-<section class="hero" id="home"><div class="eyebrow">где-то среди миллиарда звёзд</div><h1>Твоя маленькая<br>вселенная</h1><p>Я создал эту маленькую вселенную для тебя. Здесь можно выдохнуть, улыбнуться, помечтать и хотя бы ненадолго оставить весь шум за пределами этого мира. И главное — помнить, как сильно ты дорога мне.</p><button class="primary" id="enter">Начать наше путешествие ✨</button></section>
+<section class="hero" id="home"><div class="eyebrow">где-то среди миллиарда звёзд</div><h1>Твоя маленькая<br>вселенная</h1><p>Я создал эту маленькую вселенную для тебя. Здесь можно выдохнуть, улыбнуться, помечтать и хотя бы ненадолго оставить весь шум за пределами этого мира. И главное — помнить, как сильно ты дорога мне.</p><div class="holiday-greeting">❄️ <span>С наступающим Новым годом, Владочка!</span> ✨</div><button class="primary" id="enter">Начать наше путешествие ✨</button><p class="holiday-note">Пусть в этой маленькой вселенной будет чуточку больше света, уюта и добрых чудес.</p></section>
 <section class="section" id="tora"><h2>А это Тора — твоя звёздная подруга</h2><p class="sub">Она живёт среди звёзд, обожает новые истории и очень рада, что ты наконец заглянула.</p>
-<div class="pet-area"><div class="cat-wrap"><svg class="cat" id="cat" role="button" tabindex="0" aria-label="Погладить Тору" viewBox="0 0 220 210" xmlns="http://www.w3.org/2000/svg">
+<div class="pet-area"><div class="cat-wrap"><svg class="cat" id="cat" role="button" tabindex="0" aria-label="Погладить Тору в новогодней шапочке и шарфике" viewBox="0 0 220 210" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0fb"/><stop offset="1" stop-color="#c9baff"/></linearGradient><radialGradient id="belly"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#f4dafa" stop-opacity=".2"/></radialGradient></defs>
 <path d="M53 75 47 24 Q45 12 57 20 L91 48 Q111 39 132 48 L163 20 Q176 11 174 29 L168 78 Q187 103 179 143 Q170 184 112 185 Q51 184 41 143 Q31 104 53 75Z" fill="url(#fur)" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
 <path d="M56 49 58 31 80 51M143 51 164 30 161 53" fill="#e9b5e9" opacity=".8"/>
+<!-- Tora's cozy New Year outfit: a soft Santa hat and a warm festive scarf. -->
+<path d="M64 54 Q72 22 94 9 Q119 -1 143 17 L160 48 Q112 40 64 54Z" fill="#c94d78" stroke="#ffe8f0" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M64 52 Q111 37 160 48 L163 59 Q111 48 61 64Z" fill="#fff1f4" stroke="#e9c7d9" stroke-width="2"/>
+<circle cx="145" cy="17" r="10" fill="#fff5fa" stroke="#e9c7d9" stroke-width="2"/>
+<path d="M46 151 Q109 164 176 149 L172 165 Q108 180 49 166Z" fill="#8f527f" stroke="#f8d8e8" stroke-width="2"/>
+<path d="M132 160 L153 156 L158 195 Q147 201 136 193Z" fill="#b95d86" stroke="#f8d8e8" stroke-width="2" stroke-linejoin="round"/>
+<path d="M137 171 L153 168 M139 182 L155 179" stroke="#f8d8e8" stroke-width="3" stroke-linecap="round"/>
 <ellipse cx="110" cy="133" rx="45" ry="38" fill="url(#belly)"/>
 <ellipse cx="82" cy="101" rx="8" ry="12" fill="#8064a9"/><ellipse cx="139" cy="101" rx="8" ry="12" fill="#8064a9"/><circle cx="84" cy="97" r="3" fill="white"/><circle cx="141" cy="97" r="3" fill="white"/>
 <path d="M105 115 Q110 121 116 115 Q111 128 105 115" fill="#e78dbd"/><path d="M110 125 Q103 134 96 127 M110 125 Q117 134 124 127" fill="none" stroke="#997aa9" stroke-width="2" stroke-linecap="round"/>
