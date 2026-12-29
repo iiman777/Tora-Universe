@@ -454,8 +454,8 @@ async function searchWeb(query) {
     const researchQuery=plan.query.replace(/^(?:научные статьи|научные исследования|исследования|научные работы)\s+/i,"");
     const papers=await searchOpenAlex(researchQuery); if(papers.length)return papers;
   }
-  const broadNewsRequest = /(?:новост|что происходит|событи[яй]\\s+в\\s+мире|что\\s+в\\s+мире)/i.test(query) &&
-    !/новост[ьи]?\\s+(?:о|об|про|по)\\s+/i.test(query);
+  const broadNewsRequest = /(?:новост|что происходит|событи[яй]\s+в\s+мире|что\s+в\s+мире)/i.test(query) &&
+    !/новост[ьи]?\s+(?:о|об|про|по)\s+/i.test(query);
   if (broadNewsRequest) {
     try {
       const news = await searchGoogleNews("мировые новости сегодня международные события");
