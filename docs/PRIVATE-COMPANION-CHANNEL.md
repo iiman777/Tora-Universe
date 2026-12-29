@@ -73,3 +73,14 @@ Cloudflare Worker secrets устанавливаются вне Git:
 - Workflow deploy-worker обновлён: на следующем deploy он применит D1 migrations до публикации Worker.
 - Локальная SQLite-проверка подтвердила, что migration 0002 выполняется повторно без ошибки, создаёт четыре ожидаемые таблицы и индексы; ограничение sender CHECK работает.
 - Remote D1 migration, Worker secrets, live auth/chat tests, browser E2E и mobile QA пока не подтверждены.
+
+
+## Security hardening — 2026-12-30
+
+- Production Tora AI chat and `/memory` now require the same bearer session as the private companion channel. The Worker derives the profile from the verified session and ignores client-supplied profile values.
+- The memory endpoint returns only the authenticated user's profile plus explicitly shared memories; writes and deletes are scoped to the authenticated profile.
+- The Tora chat client sends the existing session token and switches local IndexedDB memory to the authenticated profile.
+- Preview deployments intentionally have no D1 binding; they do not receive production memory. Preview AI is non-persistent.
+- The previous Vlada setup code was present in public frontend source. It has been removed. A new invitation is now returned only to an authenticated Dima account, and the UI copies a URL-fragment invitation so Vlada's code fills automatically without being exposed in the repository.
+- Because the previous code appeared in public source history, rotate `CHAT_SETUP_TOKEN_VLADA` after the updated Worker is deployed by running `tools/rotate-vlada-invite.ps1` from the repository root.
+- The separate private message endpoints continue to require bearer sessions. This is application-level privacy, not end-to-end encryption.
