@@ -20,7 +20,7 @@ const WEB_PAGE_MAX_BYTES = 48_000;
 function shouldSearchWeb(message) {
   const value = String(message || "").toLowerCase();
   if (/(?:парол|api.?key|секретн(?:ый|ого)\s+ключ|мой\s+адрес|мой\s+номер|личн(?:ые|ую)\s+данн|приватн(?:ая|ую)\s+переписк|адрес\s+влады|где\s+жив[её]т)/i.test(value)) return false;
-  return /(?:найди|поищи|проверь|посмотри)\s+(?:это\s+)?(?:в\s+)?интернет|источники?\s+и\s+ссылк|ссылки\s+на\s+источник|что\s+сейчас|на\s+данный\s+момент|сегодня|прямо\s+сейчас|последн(?:ие|яя|ий|их)\s+(?:новост|данн|событ|верси|изменен)|актуальн|свеж(?:ие|ая|ую)\s+(?:новост|информац|данн)|новост[ьи]|курс\s+(?:евро|доллар|рубл|валют)|погод[аыу]|цены?\s+(?:на|сейчас)|стоимость\s+(?:сейчас|на)|расписани[ея]|результат(?:ы)?\s+(?:матч|игр)|сч[её]т\s+(?:матч|игр)|вышел(?:а|о)?\s+ли|обновил(?:ся|ась|ось)\s+ли/.test(value);
+  return /(?:найди|поищи|проверь|посмотри)\s+(?:это\s+)?(?:в\s+)?интернет|(?:^|\b)(?:найди|поищи|проверь|посмотри)\b|(?:можешь|сможешь)\s+(?:найти|проверить|посмотреть)|источники?\s+и\s+ссылк|ссылки\s+на\s+источник|что\s+сейчас|на\s+данный\s+момент|сегодня|прямо\s+сейчас|последн(?:ие|яя|ий|их)\s+(?:новост|данн|событ|верси|изменен)|актуальн|свеж(?:ие|ая|ую)\s+(?:новост|информац|данн)|новост[ьи]|курс\s+(?:евро|доллар|рубл|валют)|погод[аыу]|цены?\s+(?:на|сейчас)|стоимость\s+(?:сейчас|на)|расписани[ея]|результат(?:ы)?\s+(?:матч|игр)|сч[её]т\s+(?:матч|игр)|вышел(?:а|о)?\s+ли|обновил(?:ся|ась|ось)\s+ли/.test(value);
 }
 
 function decodeHtml(value) {
@@ -104,6 +104,29 @@ async function fetchPublicPage(value) {
   return "";
 }
 
+function parseDuckDuckGoResults(html, baseUrl) {
+  const anchors = [...html.matchAll(/<a\b([^>]*class=["'][^"']*(?:result__a|result-link)[^"']*["'][^>]*)>([\s\S]*?)<\/a>/gi)];
+  const snippets = [...html.matchAll(/<(?:a|td|div)\b[^>]*class=["'][^"']*(?:result__snippet|result-snippet)[^"']*["'][^>]*>([\s\S]*?)<\/(?:a|td|div)>/gi)];
+  const candidates = [];
+  for (let i = 0; i < anchors.length && candidates.length < WEB_RESULT_LIMIT; i++) {
+    const rawHref = anchors[i][1].match(/\bhref=["']([^"']+)["']/i)?.[1];
+    if (!rawHref) continue;
+    let href = decodeHtml(rawHref);
+    try {
+      const parsed = new URL(href, baseUrl);
+      if (parsed.hostname.endsWith("duckduckgo.com") && parsed.pathname.includes("/l/")) href = parsed.searchParams.get("uddg") || "";
+    } catch { continue; }
+    const safeUrl = safePublicHttpsUrl(href);
+    if (!safeUrl || candidates.some(item => item.url === safeUrl.href)) continue;
+    candidates.push({
+      title: htmlToText(anchors[i][2], 180) || safeUrl.hostname,
+      url: safeUrl.href,
+      snippet: htmlToText(snippets[i]?.[1] || "", 600),
+    });
+  }
+  return candidates;
+}
+
 async function searchWeb(query) {
   const cleanQuery = String(query || "")
     .replace(/[\u0000-\u001f]/g, " ")
@@ -112,34 +135,21 @@ async function searchWeb(query) {
     .replace(/\b[A-F0-9]{28,}\b/gi, " ")
     .replace(/\s+/g, " ").trim().slice(0, 220);
   if (!cleanQuery) return [];
-  const searchUrl = WEB_SEARCH_ENDPOINT + "?q=" + encodeURIComponent(cleanQuery) + "&kl=wt-wt";
-  const response = await fetch(searchUrl, {
-    headers: { "accept": "text/html", "user-agent": "Mozilla/5.0 (compatible; ToraUniverse/1.0)" },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) return [];
-  const html = await readTextLimited(response, 160_000);
-  const anchors = [...html.matchAll(/<a\b([^>]*class=["'][^"']*result__a[^"']*["'][^>]*)>([\s\S]*?)<\/a>/gi)];
-  const snippets = [...html.matchAll(/<a\b[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/a>|<td\b[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/td>/gi)];
-  const candidates = [];
-  for (let i = 0; i < anchors.length && candidates.length < WEB_RESULT_LIMIT; i++) {
-    const attrs = anchors[i][1];
-    const rawHref = attrs.match(/\bhref=["']([^"']+)["']/i)?.[1];
-    if (!rawHref) continue;
-    let href = decodeHtml(rawHref);
+  const endpoints = [WEB_SEARCH_ENDPOINT, "https://lite.duckduckgo.com/lite/"];
+  let candidates = [];
+  for (const endpoint of endpoints) {
     try {
-      let parsed = new URL(href, WEB_SEARCH_ENDPOINT);
-      if (parsed.hostname.endsWith("duckduckgo.com") && parsed.pathname.includes("/l/")) {
-        href = parsed.searchParams.get("uddg") || "";
-      }
-    } catch { continue; }
-    const safeUrl = safePublicHttpsUrl(href);
-    if (!safeUrl || candidates.some(item => item.url === safeUrl.href)) continue;
-    candidates.push({
-      title: htmlToText(anchors[i][2], 180) || safeUrl.hostname,
-      url: safeUrl.href,
-      snippet: htmlToText(snippets[i]?.[1] || snippets[i]?.[2] || "", 600),
-    });
+      const response = await fetch(endpoint + "?q=" + encodeURIComponent(cleanQuery) + "&kl=wt-wt", {
+        headers: { "accept": "text/html", "user-agent": "Mozilla/5.0 (compatible; ToraUniverse/1.1)" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) continue;
+      const html = await readTextLimited(response, 160_000);
+      candidates = parseDuckDuckGoResults(html, endpoint);
+      if (candidates.length) break;
+    } catch {
+      // Try the lightweight HTML endpoint if the primary endpoint is blocked or unavailable.
+    }
   }
   const pages = await Promise.all(candidates.map(async item => {
     try {
@@ -151,7 +161,6 @@ async function searchWeb(query) {
   }));
   return pages;
 }
-
 
 const SYSTEM_PROMPT = `ТЫ — ТОРА. ЛИЧНОСТЬ И ГРАНИЦЫ
 
@@ -424,7 +433,7 @@ export default {
             : "Модель вернула пустой ответ. Попробуй ещё раз.",
         }, 502, origin);
       }
-      return json({ reply: reply.slice(0, 2_400), sources: webSources }, 200, origin);
+      return json({ reply: reply.slice(0, 2_400), sources: webSources, webSearch: { attempted: webSearchAttempted, sourceCount: webSources.length } }, 200, origin);
     } catch (error) {
       // Do not expose provider internals, account details, or stack traces to visitors.
       const message = String(error?.message || "");

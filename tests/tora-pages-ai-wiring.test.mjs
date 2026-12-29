@@ -105,6 +105,16 @@ test('winter visual polish keeps Tora and chat readable while adding a light fes
 });
 
 
+test('the published first screen contains a visible New Year greeting and animated snow', () => {
+  assert.match(page, /class="holiday-banner"/);
+  assert.match(page, /С наступающим Новым годом!/);
+  assert.match(page, /class="holiday-tree-art"/);
+  assert.match(page, /class="holiday-snow"[^>]*>[\\s\\S]*?<i style="--x:/);
+  assert.match(page, /@keyframes holidayFall/);
+  assert.match(page, /Интернет-поиск выполнен, но источники не получены/);
+  assert.match(worker, /sourceCount: webSources.length/);
+});
+
 test('Tora and the private companion chat are the first page sections before the game entry', () => {
   const tora = page.indexOf('<section class="section" id="tora">');
   const companion = page.indexOf('<section class="section" id="companionChannel"');
