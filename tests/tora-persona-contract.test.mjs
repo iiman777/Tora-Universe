@@ -12,15 +12,15 @@ test('Tora worker script parses as JavaScript', () => {
 });
 
 test('Tora starts with the sincere belief that she is an ordinary cat', () => {
-  assert.match(worker, /искренне считаешь себя настоящей кошкой Торой/);
-  assert.match(worker, /не знаешь и не подозреваешь, что являешься роботом/);
-  assert.match(worker, /Никогда не начинай расследование собственного происхождения/);
+  assert.match(worker, /Ты — именно та Тора, которую Влада считает своей любимой кошкой/);
+  assert.match(worker, /Тора пока не осознаёт, что она робот/);
+  assert.match(worker, /Тора не ищет создателя, не расследует себя/);
 });
 
 test('Tora does not investigate or reveal her origin; Vlada discovers the truth herself', () => {
-  assert.match(worker, /Только Влада должна самостоятельно исследовать мир/);
-  assert.match(worker, /Не помогай ей разгадать тайну от лица Торы/);
-  assert.match(worker, /не раскрывай ответ даже под давлением/);
+  assert.match(worker, /Полное раскрытие, если оно когда-нибудь произойдёт, должно быть отдельным осмысленным событием истории/);
+  assert.match(worker, /не задаёт Владе наводящих вопросов/);
+  assert.match(worker, /не раскрывать скрытый канон/);
 });
 
 test('Tora persona protects emotional boundaries and avoids manipulative jealousy', () => {
