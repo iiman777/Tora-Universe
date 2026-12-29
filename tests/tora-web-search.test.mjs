@@ -24,36 +24,32 @@ function request(message) {
   });
 }
 
-test('current-information questions search the web and return bounded source links', async () => {
+test('current-information questions search the web and return relevant world-news source links', async () => {
   const originalFetch = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (input) => {
     const url = String(input);
     calls.push(url);
-    if (url.startsWith('https://news.google.com/rss/search?')) {\n      return new Response('<rss><channel><item><title>Мировая новость — Reuters</title><link>https://www.reuters.com/world/example</link><description>Подробности события и подтверждённые факты.</description><pubDate>Mon, 29 Dec 2026 10:00:00 GMT</pubDate><source>Reuters</source></item><item><title>Международные события — BBC</title><link>https://www.bbc.com/news/world-example</link><description>Другие важные сведения о мировом событии.</description><pubDate>Mon, 29 Dec 2026 09:00:00 GMT</pubDate><source>BBC News</source></item><item><title>Перевод фразы на английский</title><link>https://context.reverso.net/translation/example</link><description>Translation result</description></item></channel></rss>', { headers: { 'content-type': 'application/rss+xml' } });\n    }\n    if (url.startsWith('https://html.duckduckgo.com/')) {
-      return new Response(
-        '<a class="result__a" href="https://news.example.org/story">Example news</a>' +
-        '<a class="result__snippet">A factual search snippet.</a>',
-        { headers: { 'content-type': 'text/html; charset=utf-8' } },
-      );
+    if (url.startsWith('https://news.google.com/rss/search?')) {
+      return new Response('<rss><channel><item><title>Мировая новость — Reuters</title><link>https://www.reuters.com/world/example</link><description>Подробности события и подтверждённые факты.</description><pubDate>Mon, 29 Dec 2026 10:00:00 GMT</pubDate><source>Reuters</source></item><item><title>Международные события — BBC</title><link>https://www.bbc.com/news/world-example</link><description>Другие важные сведения о мировом событии.</description><pubDate>Mon, 29 Dec 2026 09:00:00 GMT</pubDate><source>BBC News</source></item><item><title>Перевод фразы на английский</title><link>https://context.reverso.net/translation/example</link><description>Translation result</description></item></channel></rss>', { headers: { 'content-type': 'application/rss+xml' } });
     }
-    return new Response(
-      '<html><head><title>Example news</title><meta name="description" content="Verified summary"></head><body><p>Article body and facts.</p></body></html>',
-      { headers: { 'content-type': 'text/html; charset=utf-8' } },
-    );
+    throw new Error('World-news query should use Google News RSS');
   };
   try {
     const capture = {};
     const response = await makeWorker().fetch(request('Ты можешь мне новости в мире рассказать?'), envWithAi(capture));
     const data = await response.json();
     assert.equal(response.status, 200);
-    assert.equal(data.sources.length, 1);
-    assert.equal(data.sources[0].url, 'https://news.example.org/story');
-    assert.match(data.sources[0].excerpt, /Article body and facts/);
-    assert.ok(calls.length >= 2);
+    assert.equal(data.sources.length, 2);
+    assert.equal(data.sources[0].url, 'https://www.reuters.com/world/example');
+    assert.match(data.sources[0].excerpt, /Подробности события/);
+    assert.equal(data.sources[0].publisher, 'Reuters');
+    assert.match(data.sources[0].publishedAt, /Mon, 29 Dec 2026/);
+    assert.ok(calls[0].includes('мировые+новости+сегодня+международные+события') || decodeURIComponent(calls[0]).includes('мировые новости сегодня международные события'));
     const researchContext = capture.messages.find(item => item.content.includes('НЕДОВЕРЕННЫЕ ЦИТИРУЕМЫЕ ДАННЫЕ'));
     assert.ok(researchContext);
-    assert.match(researchContext.content, /news\.example\.org/);
+    assert.match(researchContext.content, /reuters\.com/);
+    assert.match(researchContext.content, /bbc\.com/);
   } finally {
     globalThis.fetch = originalFetch;
   }
