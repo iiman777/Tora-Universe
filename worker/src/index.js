@@ -142,8 +142,8 @@ function buildSearchPlan(message) {
     if (location) return { kind: "weather", location };
   }
   if (/^(?:какая\s+)?погод[аыу][?!.,;:]*$/i.test(clean)) return { kind: "weather", location: "" };
-  const broadNews = /(?:новост|что происходит|событи[яй]\\s+в\\s+мире|что\\s+в\\s+мире)/i.test(clean) &&
-    !/(?:новост[ьи]?\\s+(?:о|об|про|по)\\s+|(?:о|об|про)\\s+[А-Яа-яЁёA-Za-z])/i.test(clean);
+  const broadNews = /(?:новост|что происходит|событи[яй]\s+в\s+мире|что\s+в\s+мире)/i.test(clean) &&
+    !/(?:новост[ьи]?\s+(?:о|об|про|по)\s+|(?:о|об|про)\s+[А-Яа-яЁёA-Za-z])/i.test(clean);
   if (broadNews) {
     return { kind: "world-news", query: "мировые новости сегодня международные события" };
   }
