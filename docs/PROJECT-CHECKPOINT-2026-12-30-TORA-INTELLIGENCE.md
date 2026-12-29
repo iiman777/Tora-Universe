@@ -19,6 +19,7 @@
 
 ## Проверки CI
 - Tora Pages and AI integrity run #72 — success; Node test runner: **76 passed, 0 failed**.
+- Post-merge integrity run #73 — success.
 - Tora persona and memory checks run #61 — success.
 - Private companion channel checks run #124 — success.
 - Проверки включали persona, web search, Pages/AI wiring, RPG deep systems и shared progression.
