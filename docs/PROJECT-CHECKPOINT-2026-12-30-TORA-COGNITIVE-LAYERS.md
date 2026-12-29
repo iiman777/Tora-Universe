@@ -28,7 +28,7 @@
 - Direct live HTTP smoke test from the assistant's web environment was unavailable (endpoint returned an access/internal error), so do not claim independent live request verification. Deployment success is confirmed by GitHub Actions.
 
 ## Ограничения
-- PDF/DOCX/XLSX and large-document ingestion are not implemented.
+- PDF/DOCX/XLSX ingestion is intentionally out of scope; Tora's priority is research, reasoning and source evaluation, while document workflows remain with Vlada's own tools.
 - OpenAlex returns bibliographic metadata, not guaranteed full text.
 - Wikipedia/OpenAlex/Google News availability is external and best-effort.
 - No new model, no additional AI inference call, no paid API introduced.
@@ -38,4 +38,12 @@
 1. Smoke-test public Tora chat with arithmetic, Russian unit conversion, a CSV attachment, an encyclopedia query and a scientific-paper query.
 2. Verify actual live search results and source links from the deployed Worker.
 3. If desired, implement PDF/DOCX/XLSX ingestion with isolated parsing and stricter file-size limits.
-4. Consider World Bank/Frankfurter/NASA/arXiv adapters only with intent-specific routing and contract tests.
+4. Extend source triangulation and Russian-language query understanding with contract tests; keep free specialist APIs intent-specific.
+
+
+## Уточнение направления — интеллект и исследование (2026-12-30)
+- Пользователь уточнил, что Торе не требуется становиться файловым обработчиком или заменять устройства/инструменты Влады. Основной приоритет — интернет-ориентация, проверка источников, аналитика и рассуждение.
+- Ветка `feat/tora-documents-economics-research` создана от post-PR35 checkpoint; экспериментальные изменения PDF/DOCX/XLSX и несвязанные файлы были отменены в этой ветке.
+- Добавлена `docs/TORA-INTELLIGENCE-ROADMAP.md` с пятью этапами и критериями готовности.
+- Текущий кодовый этап добавляет OpenAlex + arXiv для научных публикаций, Frankfurter для датированных справочных курсов и World Bank для макроэкономических рядов. Все источники бесплатные, без API-ключей; дополнительных вызовов модели нет.
+- Добавлены контрактные тесты на объединение научных источников, частичный отказ одного источника, валютный курс и год статистического наблюдения. Проверки CI ещё не запущены на момент записи; до их завершения ничего не считается готовым к публикации.
