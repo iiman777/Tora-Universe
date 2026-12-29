@@ -276,3 +276,37 @@ test('server strips inline URLs and Markdown links from generated replies', asyn
   assert.equal(data.reply, 'Вот источник: Open-Meteo и Готово.');
   assert.doesNotMatch(data.reply, /https?:\/\//i);
 });
+
+test('general research combines Bing RSS and DuckDuckGo results, deduplicates, and reads up to five pages', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (input) => {
+    const url = new URL(String(input));
+    calls.push(url);
+    if (url.hostname === 'www.bing.com') {
+      return new Response('<rss><channel><item><title>Primary source A</title><link>https://example.org/a</link><description>First verified excerpt.</description><source>Example A</source></item><item><title>Primary source B</title><link>https://example.org/b</link><description>Second verified excerpt.</description></item></channel></rss>', { headers: { 'content-type': 'application/rss+xml' } });
+    }
+    if (url.hostname === 'html.duckduckgo.com') {
+      return new Response('<a class="result__a" href="https://example.org/b">Duplicate B</a><a class="result__a" href="https://example.org/c">Primary source C</a><a class="result__a" href="https://example.org/d">Primary source D</a><a class="result__a" href="https://example.org/e">Primary source E</a>', { headers: { 'content-type': 'text/html' } });
+    }
+    if (url.hostname === 'example.org') {
+      return new Response('<html><head><title>Full page</title><meta name="description" content="Page description"></head><body><p>Readable source content.</p></body></html>', { headers: { 'content-type': 'text/html' } });
+    }
+    throw new Error('Unexpected request: ' + url.href);
+  };
+  try {
+    const response = await makeWorker().fetch(request('Найди в интернете исследования о влиянии городского озеленения на здоровье'), envWithAi({}));
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.sources.length, 5);
+    assert.deepEqual(data.sources.map(item => item.url), [
+      'https://example.org/a','https://example.org/b','https://example.org/c','https://example.org/d','https://example.org/e'
+    ]);
+    assert.ok(calls.some(url => url.hostname === 'www.bing.com'));
+    assert.ok(calls.some(url => url.hostname === 'html.duckduckgo.com'));
+    assert.equal(calls.filter(url => url.hostname === 'example.org').length, 5);
+    assert.equal(data.webSearch.sourceCount, 5);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
