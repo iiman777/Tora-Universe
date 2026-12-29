@@ -517,9 +517,13 @@ async function searchWorldBank(plan) {
  }));
  return results.filter(Boolean);
 }
+let lastArxivRequestAt=0;
 async function searchArxiv(query) {
+ const now=Date.now();
+ if(now-lastArxivRequestAt<3000)return [];
+ lastArxivRequestAt=now;
  const url="https://export.arxiv.org/api/query?search_query="+encodeURIComponent("all:"+query)+"&start=0&max_results=3";
- const response=await fetch(url,{headers:{accept:"application/atom+xml"},signal:AbortSignal.timeout(8000)});if(!response.ok)return [];
+ const response=await fetch(url,{headers:{accept:"application/atom+xml","user-agent":"Tora-Universe-Research/1.0"},signal:AbortSignal.timeout(8000)});if(!response.ok)return [];
  const xml=await readTextLimited(response,160_000);
  return [...xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)].slice(0,3).map(match=>{
   const entry=match[1],rawId=xmlText(entry,"id"),id=rawId.match(/abs\/([^?#]+)/i)?.[1];
