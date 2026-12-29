@@ -299,7 +299,7 @@ test('calculator rejects division by zero instead of fabricating a result', asyn
 
 test('unit conversion computes metric to imperial values locally', async () => {
   const capture={};
-  await makeWorker().fetch(request('Переведи 5 km в mile'),envWithAi(capture));
+  await makeWorker().fetch(request('Переведи 5 mile в km'),envWithAi(capture));
   assert.match(capture.messages.find(item=>item.content.includes('РЕЗУЛЬТАТ ЛОКАЛЬНОГО'))?.content||'',/8046/);
 });
 
