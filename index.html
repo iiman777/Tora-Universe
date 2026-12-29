@@ -367,6 +367,120 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
 #tora h2:after{content:" ✨";font-size:.8em;color:#ffe1a8}
 @media(prefers-reduced-motion:reduce){.holiday-snow:before,.holiday-snow:after{animation:none!important}}
 </style>
+
+<style id="winter-visual-polish-2027">
+/* Winter visual polish: compact rhythm, readable type, calm festive atmosphere. */
+:root{
+  --winter-ice:#c9e8ff;
+  --winter-mint:#bce9e4;
+  --winter-gold:#f5dca8;
+  --winter-line:rgba(207,224,255,.19);
+  --winter-panel:rgba(13,24,53,.78);
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -14%,rgba(126,154,214,.34),transparent 42%),
+    radial-gradient(ellipse at 7% 26%,rgba(182,130,194,.13),transparent 30%),
+    radial-gradient(ellipse at 94% 58%,rgba(100,185,194,.11),transparent 32%),
+    linear-gradient(160deg,#081426 0%,#171a3b 48%,#0b1930 100%);
+}
+main{max-width:920px;padding:18px 20px 54px}
+.top{gap:12px;min-height:44px;letter-spacing:.08em}
+.site-brand{color:#f4efff;text-decoration:none}
+.site-nav{display:flex;align-items:center;gap:clamp(10px,2vw,22px)}
+.site-nav a{color:#d8dff6;text-decoration:none;transition:color .18s ease}
+.site-nav a:hover,.site-nav a:focus-visible{color:var(--winter-gold)}
+.site-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{padding:7px 11px;border-color:var(--winter-line);background:rgba(255,255,255,.055)}
+.hero{padding:clamp(24px,5vh,48px) 0 22px}
+.hero h1{font-size:clamp(2.35rem,6.3vw,4.45rem);line-height:1.06;letter-spacing:-.035em;margin:12px 0}
+.hero p{max-width:590px;margin:0 auto 18px;line-height:1.65;text-wrap:pretty}
+.eyebrow{color:#c6e5f5;letter-spacing:.17em}
+.holiday-greeting{margin:0 auto 15px;padding:8px 15px;border-color:rgba(245,220,168,.38);background:linear-gradient(110deg,rgba(245,220,168,.09),rgba(189,220,255,.08));box-shadow:0 0 24px rgba(151,194,225,.09)}
+.holiday-note{margin:12px auto 0;max-width:500px;line-height:1.55}
+.section{margin:20px 0;padding:clamp(16px,2.5vw,23px);border:1px solid var(--winter-line);border-radius:23px;background:linear-gradient(145deg,rgba(22,39,72,.83),rgba(22,24,56,.78));box-shadow:0 12px 34px rgba(3,10,26,.2)}
+.section h2{line-height:1.2;letter-spacing:-.015em}
+.section>.sub,.universe-heading .sub{max-width:650px;margin:0 auto 16px;text-align:center;line-height:1.6;text-wrap:pretty}
+.universe-heading{text-align:center}
+.pet-area{grid-template-columns:minmax(140px,190px) minmax(0,1fr);gap:18px}
+.cat-wrap{min-height:185px;border:1px solid rgba(202,225,255,.12);border-radius:20px;background:radial-gradient(ellipse at 50% 56%,rgba(151,177,226,.18),rgba(107,128,183,.04) 58%,transparent 72%)}
+.cat{width:158px;filter:drop-shadow(0 12px 23px rgba(190,166,255,.28))}
+.speech{padding:15px 17px;border-radius:18px;border-color:rgba(207,224,255,.18);background:linear-gradient(135deg,rgba(217,230,255,.085),rgba(255,255,255,.035));line-height:1.62;text-wrap:pretty}
+.speech strong,.tora-chat-head strong{color:#f3d9ee}
+.actions{gap:8px}
+.soft,.primary{transition:transform .18s ease,filter .18s ease,background .18s ease}
+.tora-chat{margin-top:14px;padding:14px;border:1px solid rgba(191,216,255,.2);border-radius:19px;background:linear-gradient(145deg,rgba(12,27,54,.96),rgba(27,27,62,.94));box-shadow:0 10px 28px rgba(3,10,26,.24)}
+.tora-chat-head{align-items:center}
+.tora-chat-log{min-height:clamp(175px,26dvh,270px);max-height:min(39dvh,420px);gap:9px;padding:5px 3px 12px}
+.tora-message{max-width:min(92%,680px);padding:11px 14px;line-height:1.58;border-radius:15px;text-wrap:pretty}
+.tora-message.pet{background:rgba(209,224,255,.085);border-color:rgba(209,224,255,.12)}
+.tora-message.guest{background:linear-gradient(120deg,rgba(139,174,226,.23),rgba(177,134,193,.2));border-color:rgba(204,222,255,.24)}
+.tora-chat-compose textarea,.companion-compose textarea,.companion-field input,.companion-field select{
+  border:1px solid rgba(197,220,255,.24);border-radius:13px;background:rgba(6,17,39,.82);color:#f8f4ff;
+}
+.tora-chat-compose textarea:focus,.companion-compose textarea:focus,.companion-field input:focus,.companion-field select:focus{outline:2px solid rgba(188,220,255,.75);outline-offset:2px}
+#companionChannel .companion-shell{max-width:760px;margin:0 auto}
+#companionChannel .companion-intro{line-height:1.6;text-align:center}
+#companionChannel .companion-chat{border:1px solid var(--winter-line);border-radius:18px;background:rgba(8,20,43,.56);padding:13px}
+#companionChannel .companion-log{max-height:min(36dvh,360px);line-height:1.58}
+#companionChannel .companion-compose{gap:9px;align-items:stretch}
+#companionChannel .companion-status{line-height:1.5;text-align:center}
+.holiday-snow{opacity:.58}
+.holiday-snow:before,.holiday-snow:after{
+  inset:-115% -8% 0;
+  background-image:
+    radial-gradient(2px 2px at 18px 34px,rgba(255,255,255,.95) 98%,transparent),
+    radial-gradient(1.5px 1.5px at 86px 112px,rgba(228,242,255,.9) 98%,transparent),
+    radial-gradient(2.4px 2.4px at 151px 67px,rgba(255,244,226,.92) 98%,transparent),
+    radial-gradient(1px 1px at 220px 170px,rgba(255,255,255,.8) 98%,transparent),
+    radial-gradient(1.3px 1.3px at 45px 205px,rgba(207,230,255,.8) 98%,transparent);
+  background-size:260px 230px;
+  animation:holidaySnow 22s linear infinite;
+}
+.holiday-snow:after{opacity:.42;background-size:190px 280px;animation-duration:31s;animation-direction:reverse}
+.top:after{color:rgba(220,237,255,.8);text-shadow:0 0 12px rgba(174,207,255,.55)}
+#tora{border-color:rgba(196,220,255,.25);background:radial-gradient(ellipse at 15% 0%,rgba(174,144,210,.12),transparent 48%),linear-gradient(145deg,rgba(20,37,69,.9),rgba(19,24,57,.92))}
+#tora h2:after{color:var(--winter-gold)}
+.primary{background:linear-gradient(110deg,#f3c7df,#c9d8ff 58%,#b9e6df);color:#18233c;box-shadow:0 7px 22px rgba(153,177,230,.2)}
+.soft{background:rgba(198,218,255,.075);border-color:rgba(198,218,255,.2)}
+#planets .universe-map-wrap{border-color:rgba(198,220,255,.26);box-shadow:0 18px 45px rgba(3,10,26,.34),0 0 26px rgba(150,185,225,.08)}
+@media(max-width:700px){
+  main{padding:12px 12px 38px}
+  .top{align-items:center;flex-wrap:wrap;gap:9px}
+  .site-brand{font-size:.82rem}
+  .site-nav{order:3;width:100%;justify-content:center;gap:20px;padding:3px 0 0;font-size:.78rem}
+  .site-tools{margin-left:auto}
+  .hero{padding:23px 0 14px}
+  .hero h1{font-size:clamp(2.15rem,10vw,3.35rem);margin:10px 0}
+  .hero p{font-size:.94rem;line-height:1.58;margin-bottom:14px}
+  .section{margin:14px 0;padding:16px;border-radius:19px}
+  .section h2{font-size:clamp(1.45rem,6vw,1.9rem)}
+  .pet-area{grid-template-columns:1fr;gap:10px}
+  .cat-wrap{min-height:145px;border:0;background:radial-gradient(ellipse at 50% 60%,rgba(151,177,226,.16),transparent 70%)}
+  .cat{width:140px}
+  .speech{padding:13px 14px}
+  .tora-chat{padding:11px;border-radius:16px}
+  .tora-chat-head{gap:8px}
+  .tora-chat-head .actions{margin-left:auto}
+  .tora-chat-log{min-height:175px;max-height:38dvh}
+  .tora-message{max-width:96%;padding:10px 12px}
+  .tora-chat-compose{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .tora-chat-compose button{min-width:84px}
+  #companionChannel .companion-chat{padding:10px}
+  #companionChannel .companion-compose{grid-template-columns:minmax(0,1fr) auto}
+}
+@media(max-width:390px){
+  .site-nav{gap:13px;font-size:.72rem}
+  .site-tools .pill{padding:6px 8px;font-size:.72rem}
+  .tora-chat-compose{grid-template-columns:1fr}
+  .tora-chat-compose button{justify-self:end}
+  #companionChannel .companion-compose{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .holiday-snow:before,.holiday-snow:after{animation:none!important}
+  .cat,.primary,.soft{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div><div class="holiday-snow" aria-hidden="true"></div>
@@ -396,7 +510,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
 <path d="M105 115 Q110 121 116 115 Q111 128 105 115" fill="#e78dbd"/><path d="M110 125 Q103 134 96 127 M110 125 Q117 134 124 127" fill="none" stroke="#997aa9" stroke-width="2" stroke-linecap="round"/>
 <path d="M65 120 31 114 M65 130 29 132 M155 120 189 114 M155 130 191 132" stroke="#a88db9" stroke-width="2" stroke-linecap="round"/>
 <path d="M100 54 Q110 38 120 54" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M111 42 116 31 122 44" fill="#ffd1eb"/>
-<circle cx="45" cy="63" r="3" fill="#fff"/><circle cx="176" cy="72" r="4" fill="#fff"/><path d="M32 79l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#f7c4e7"/>
+<circle cx="45" cy="63" r="3" fill="#fff"/><circle cx="176" cy="72" r="4" fill="#fff"/><path d="M32 79l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#f7c4e7"/><path d="M105 25l3 5 5 1-4 4 1 5-5-3-5 3 1-5-4-4 5-1z" fill="#f6dfa7" stroke="#fff4d8" stroke-width="1"/>
+<circle cx="110" cy="158" r="7" fill="#f4d99e" stroke="#fff1d0" stroke-width="2"/><path d="M110 153v10m-5-5h10m-8-3 6 6m0-6-6 6" stroke="#fffaf0" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M77 158l4-4 4 4-4 4zM139 157l4-4 4 4-4 4z" fill="#f7e5b9" opacity=".9"/>
 </svg></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада! Наконец-то ты здесь! Я Тора — хранительница этой маленькой галактики. Я приготовила для тебя кое-что особенное. Ну что, отправимся смотреть? ✨</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
 <div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Можно поговорить с Торой ✨</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="1200" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></form></div></section>
 <section class="section" id="companionChannel" aria-labelledby="companionTitle">

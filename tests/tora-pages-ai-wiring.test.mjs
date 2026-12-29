@@ -92,3 +92,14 @@ test('production page exposes Vlada profile and loads the shared RPG engine in o
   assert.match(game, /function useCompanionSkill\(\)/);
   assert.match(progression, /window\.ToraProgression=/);
 });
+
+
+test('winter visual polish keeps Tora and chat readable while adding a light festive layer', () => {
+  assert.match(page, /<style id="winter-visual-polish-2027">/);
+  assert.match(page, /\.holiday-snow:before,\.holiday-snow:after/);
+  assert.match(page, /max-height:min\(39dvh,420px\)/);
+  assert.match(page, /#companionChannel \.companion-shell\{max-width:760px/);
+  assert.match(page, /grid-template-columns:minmax\(140px,190px\) minmax\(0,1fr\)/);
+  assert.match(page, /fill="#f6dfa7"/);
+  assert.match(page, /@media\(prefers-reduced-motion:reduce\)/);
+});
