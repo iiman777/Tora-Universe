@@ -157,7 +157,7 @@ function buildSearchPlan(message) {
 }
 
 function xmlText(item, tag) {
-  const match = item.match(new RegExp("<" + tag + "\\b[^>]*>([\s\\S]*?)<\\/" + tag + ">", "i"));
+  const match = item.match(new RegExp("<" + tag + "\b[^>]*>([\s\\S]*?)<\\/" + tag + ">", "i"));
   if (!match) return "";
   return decodeHtml(match[1].replace(/^<!\[CDATA\[|\]\]>$/g, "").trim());
 }
@@ -418,7 +418,7 @@ async function searchWeb(query) {
     const wikiQuery=plan.query.replace(/^(?:википедия|энциклопедия|кто такой|кто такая|что такое|расскажи о)\s+/i,"");
     const wiki=await searchWikipedia(wikiQuery); if(wiki.length)return wiki;
   }
-  if (/^(?:научные статьи|научные исследования|исследования|научные работы)\s+/i.test(plan.query) || /\\b(?:научн(?:ая|ые|ых) статья|исследовани[еяй]|academic papers|scientific papers)\\b/i.test(plan.query)) {
+  if (/^(?:научные статьи|научные исследования|исследования|научные работы)\s+/i.test(plan.query) || /\b(?:научн(?:ая|ые|ых) статья|исследовани[еяй]|academic papers|scientific papers)\b/i.test(plan.query)) {
     const researchQuery=plan.query.replace(/^(?:научные статьи|научные исследования|исследования|научные работы)\s+/i,"");
     const papers=await searchOpenAlex(researchQuery); if(papers.length)return papers;
   }
