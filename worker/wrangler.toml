@@ -18,3 +18,4 @@ database_id = "9298d439-c923-4a03-b33d-ff3e427d3e25"
 
 # TORA_DB is intentionally omitted until a separate staging D1 database is provisioned.
 # Never bind a Preview to the production database_id above.
+# Cloudflare preview builds are enabled in the dashboard; this config keeps Preview isolated.
