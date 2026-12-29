@@ -479,3 +479,65 @@ test('currency questions without an explicit amount use one unit and still searc
     assert.match(data.sources[0].excerpt,/1 EUR/);
   }finally{globalThis.fetch=originalFetch;}
 });
+
+
+test('deep research performs a bounded primary-source pass and labels source roles', async () => {
+  const originalFetch=globalThis.fetch;
+  const searchQueries=[];
+  globalThis.fetch=async input=>{
+    const url=new URL(String(input));
+    if(url.hostname==='html.duckduckgo.com'){
+      const query=url.searchParams.get('q')||'';
+      searchQueries.push(query);
+      if(query.includes('официальный источник первоисточник')){
+        return new Response('<a class="result__a" href="https://www.nasa.gov/example-report">NASA official report</a><a class="result__snippet">Official data and methodology.</a>',{headers:{'content-type':'text/html'}});
+      }
+      return new Response('<a class="result__a" href="https://www.reuters.com/world/example-report">Reuters coverage</a><a class="result__snippet">Independent reporting on the subject.</a>',{headers:{'content-type':'text/html'}});
+    }
+    const host=url.hostname;
+    const title=host==='www.nasa.gov'?'NASA report':'Reuters report';
+    return new Response('<html><head><title>'+title+'</title><meta name="description" content="Report details and evidence."></head><body><p>Full page text with details, sources and methodology.</p></body></html>',{headers:{'content-type':'text/html'}});
+  };
+  try{
+    const capture={};
+    const response=await makeWorker().fetch(request('Проведи подробное исследование причин изменения климата и найди официальные первоисточники'),envWithAi(capture));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.equal(searchQueries.length,2);
+    assert.ok(searchQueries.some(query=>query.includes('официальный источник первоисточник')));
+    assert.equal(data.sources.length,2);
+    const official=data.sources.find(item=>item.url.includes('nasa.gov'));
+    assert.ok(official);
+    assert.equal(official.sourceRole,'official-institution');
+    assert.equal(official.researchPass,'primary-source');
+    assert.equal(official.evidenceDepth,'page-text');
+    const secondary=data.sources.find(item=>item.url.includes('reuters.com'));
+    assert.equal(secondary.sourceRole,'news-publisher');
+    const context=capture.messages.find(item=>item.content.includes('НЕДОВЕРЕННЫЕ ЦИТИРУЕМЫЕ ДАННЫЕ'));
+    assert.match(context.content,/primary-source/);
+    const rules=capture.messages.find(item=>item.role==='system'&&item.content.includes('ГЛУБОКОЕ ИССЛЕДОВАНИЕ И ПЕРВОИСТОЧНИКИ'));
+    assert.ok(rules);
+    assert.match(rules.content,/не сертификат подлинности/);
+  }finally{globalThis.fetch=originalFetch;}
+});
+
+test('ordinary topic search uses one search pass to conserve external requests', async () => {
+  const originalFetch=globalThis.fetch;
+  const queries=[];
+  globalThis.fetch=async input=>{
+    const url=new URL(String(input));
+    if(url.hostname==='html.duckduckgo.com'){
+      queries.push(url.searchParams.get('q'));
+      return new Response('<a class="result__a" href="https://example.org/topic">Topic result</a><a class="result__snippet">Topic snippet.</a>',{headers:{'content-type':'text/html'}});
+    }
+    return new Response('<html><head><title>Topic</title></head><body><p>Topic details.</p></body></html>',{headers:{'content-type':'text/html'}});
+  };
+  try{
+    const response=await makeWorker().fetch(request('Поищи информацию о спутниках Юпитера'),envWithAi({}));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.equal(queries.length,1);
+    assert.equal(data.sources.length,1);
+    assert.equal(data.sources[0].researchPass,'topic');
+  }finally{globalThis.fetch=originalFetch;}
+});
