@@ -372,3 +372,78 @@ test('uploaded documents above the text limit are rejected before AI inference',
   }),envWithAi({}));
   assert.equal(response.status,413);
 });
+
+
+test('currency conversion uses a dated free Frankfurter reference rate', async () => {
+  const originalFetch=globalThis.fetch;
+  const calls=[];
+  globalThis.fetch=async input=>{
+    const url=String(input);calls.push(url);
+    assert.match(url,/api\.frankfurter\.dev\/v2\/rate\/eur\/usd/);
+    return new Response(JSON.stringify({date:'2026-12-29',base:'EUR',quote:'USD',rate:1.075}),{headers:{'content-type':'application/json'}});
+  };
+  try{
+    const response=await makeWorker().fetch(request('Сколько 100 евро в долларах?'),envWithAi({}));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.equal(data.sources[0].kind,'currency');
+    assert.match(data.sources[0].excerpt,/107,5/);
+    assert.match(data.sources[0].excerpt,/2026-12-29/);
+    assert.equal(calls.length,1);
+  }finally{globalThis.fetch=originalFetch;}
+});
+
+test('World Bank macroeconomic results carry country, units and observation year', async () => {
+  const originalFetch=globalThis.fetch;
+  const calls=[];
+  globalThis.fetch=async input=>{
+    const url=String(input);calls.push(url);
+    assert.match(url,/api\.worldbank\.org\/v2\/country\/DEU\/indicator\/NY\.GDP\.MKTP\.KD\.ZG/);
+    return new Response(JSON.stringify([{page:1,pages:1},[{country:{value:'Germany'},date:'2025',value:1.4}]]),{headers:{'content-type':'application/json'}});
+  };
+  try{
+    const response=await makeWorker().fetch(request('Найди рост ВВП Германии'),envWithAi({}));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.equal(data.sources[0].kind,'economic-data');
+    assert.match(data.sources[0].excerpt,/2025/);
+    assert.match(data.sources[0].excerpt,/1,4/);
+    assert.match(data.sources[0].excerpt,/Germany/);
+  }finally{globalThis.fetch=originalFetch;}
+});
+
+test('scientific research combines OpenAlex and arXiv and tolerates one source failing', async () => {
+  const originalFetch=globalThis.fetch;
+  const calls=[];
+  globalThis.fetch=async input=>{
+    const url=String(input);calls.push(url);
+    if(url.includes('api.openalex.org/works'))return new Response(JSON.stringify({results:[{title:'Quantum computing review',doi:'https://doi.org/10.1000/review',publication_year:2026,cited_by_count:9,authorships:[]}]}),{headers:{'content-type':'application/json'}});
+    if(url.includes('export.arxiv.org/api/query'))return new Response('<feed><entry><id>https://arxiv.org/abs/2601.01234v1</id><title>Quantum computing methods</title><published>2026-12-20T00:00:00Z</published><author><name>Researcher One</name></author><summary>We present a careful study of quantum algorithms.</summary></entry></feed>',{headers:{'content-type':'application/atom+xml'}});
+    throw new Error('Unexpected research endpoint');
+  };
+  try{
+    const response=await makeWorker().fetch(request('Найди научные статьи о квантовых вычислениях'),envWithAi({}));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.equal(calls.length,2);
+    assert.equal(data.sources.length,2);
+    assert.ok(data.sources.some(item=>item.publisher==='arXiv'&&item.url.includes('2601.01234')));
+    assert.ok(data.sources.some(item=>item.publisher==='OpenAlex'));
+  }finally{globalThis.fetch=originalFetch;}
+});
+
+test('scientific research still works when arXiv is unavailable', async () => {
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async input=>{
+    const url=String(input);
+    if(url.includes('api.openalex.org/works'))return new Response(JSON.stringify({results:[{title:'Research work',doi:'https://doi.org/10.1000/work',publication_year:2025,authorships:[]}]}),{headers:{'content-type':'application/json'}});
+    throw new Error('arXiv unavailable');
+  };
+  try{
+    const response=await makeWorker().fetch(request('Найди научные исследования о машинном обучении'),envWithAi({}));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.equal(data.sources.length,1);
+    assert.equal(data.sources[0].publisher,'OpenAlex');
+  }finally{globalThis.fetch=originalFetch;}
+});
