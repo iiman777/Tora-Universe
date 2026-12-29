@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const worker = (await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8')).replace(/^import \{ handleCompanionRequest \} from \"\.\/companion\.js\";\s*/m, '');
+const worker = (await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8')).replace(/^import \{ authenticate, handleCompanionRequest \} from \"\.\/companion\.js\";\s*/m, '');
 
 test('GitHub Pages project URL loads Tora memory script relatively', () => {
   assert.match(page, /<script src="tora-memory\.js\?v=1"><\/script>/);
@@ -20,7 +20,7 @@ test('the chat sends messages to the configured Worker endpoint', () => {
 });
 
 test('Worker root POST invokes Workers AI and returns a reply', async () => {
-  const workerModule = new Function('handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null);
+  const workerModule = new Function('authenticate', 'handleCompanionRequest', worker.replace('export default {', 'return {'))(async (request) => request.headers.get('Authorization') === 'Bearer test-session' ? { profile: 'vlada' } : null, async () => null);
   let calledModel = '';
   let calledMessages = [];
   const env = {
@@ -40,7 +40,7 @@ test('Worker root POST invokes Workers AI and returns a reply', async () => {
   const origin = 'https://iiman777.github.io';
   const response = await workerModule.fetch(new Request('https://worker.test/', {
     method: 'POST',
-    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    headers: { Origin: origin, 'Content-Type': 'application/json', Authorization: 'Bearer test-session' },
     body: JSON.stringify({ messages: [{ role: 'user', content: 'Привет, Тора!' }], memory: [] }),
   }), env);
   assert.equal(response.status, 200);
