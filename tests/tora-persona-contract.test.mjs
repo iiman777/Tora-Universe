@@ -111,8 +111,8 @@ test('D1 memory endpoint reads the selected profile and writes explicit memories
     body: JSON.stringify({ profile: 'vlada', action: 'upsert', text: 'Дима пишет музыку' }),
   }), env);
   assert.equal(post.status, 200);
-  assert.equal(calls[1].args[2], 'dima');
-  assert.equal(calls[1].args[3], 'Дима пишет музыку');
+  assert.equal(calls[1].args[1], 'dima');
+  assert.equal(calls[1].args[2], 'Дима пишет музыку');
 });
 
 test('D1 memory endpoint rejects unauthenticated access and unsupported origins', async () => {
