@@ -20,7 +20,7 @@ const WEB_PAGE_MAX_BYTES = 48_000;
 function shouldSearchWeb(message) {
   const value = String(message || "").toLowerCase();
   if (/(?:парол|api.?key|секретн(?:ый|ого)\s+ключ|мой\s+адрес|мой\s+номер|личн(?:ые|ую)\s+данн|приватн(?:ая|ую)\s+переписк|адрес\s+влады|где\s+жив[её]т)/i.test(value)) return false;
-  return /(?:найди|поищи|проверь|посмотри)\s+(?:это\s+)?(?:в\s+)?интернет|(?:^|\\b)(?:найди|поищи|проверь|посмотри)\\b|(?:можешь|сможешь)\\s+(?:найти|проверить|посмотреть)|источники?\\s+и\\s+ссылк|ссылки\\s+на\\s+источник|что\\s+сейчас|на\\s+данный\\s+момент|сегодня|прямо\\s+сейчас|последн(?:ие|яя|ий|их)\\s+(?:новост|данн|событ|верси|изменен)|актуальн|свеж(?:ие|ая|ую)\\s+(?:новост|информац|данн)|новост[ьи]|курс\\s+(?:евро|доллар|рубл|валют)|погод[аыу]|цены?\\s+(?:на|сейчас)|стоимость\\s+(?:сейчас|на)|расписани[ея]|результат(?:ы)?\\s+(?:матч|игр)|сч[её]т\\s+(?:матч|игр)|вышел(?:а|о)?\\s+ли|обновил(?:ся|ась|ось)\\s+ли/.test(value);
+  return /(?:найди|поищи|проверь|посмотри)\s+(?:это\s+)?(?:в\s+)?интернет|(?:^|\b)(?:найди|поищи|проверь|посмотри)\b|(?:можешь|сможешь)\s+(?:найти|проверить|посмотреть)|источники?\s+и\s+ссылк|ссылки\s+на\s+источник|что\s+сейчас|на\s+данный\s+момент|сегодня|прямо\s+сейчас|последн(?:ие|яя|ий|их)\s+(?:новост|данн|событ|верси|изменен)|актуальн|свеж(?:ие|ая|ую)\s+(?:новост|информац|данн)|новост[ьи]|курс\s+(?:евро|доллар|рубл|валют)|погод[аыу]|цены?\s+(?:на|сейчас)|стоимость\s+(?:сейчас|на)|расписани[ея]|результат(?:ы)?\s+(?:матч|игр)|сч[её]т\s+(?:матч|игр)|вышел(?:а|о)?\s+ли|обновил(?:ся|ась|ось)\s+ли/.test(value);
 }
 
 function decodeHtml(value) {
@@ -105,11 +105,11 @@ async function fetchPublicPage(value) {
 }
 
 function parseDuckDuckGoResults(html, baseUrl) {
-  const anchors = [...html.matchAll(/<a\\b([^>]*class=[\"'][^\"']*(?:result__a|result-link)[^\"']*[\"'][^>]*)>([\\s\\S]*?)<\\/a>/gi)];
-  const snippets = [...html.matchAll(/<(?:a|td|div)\\b[^>]*class=[\"'][^\"']*(?:result__snippet|result-snippet)[^\"']*[\"'][^>]*>([\\s\\S]*?)<\\/(?:a|td|div)>/gi)];
+  const anchors = [...html.matchAll(/<a\b([^>]*class=["'][^"']*(?:result__a|result-link)[^"']*["'][^>]*)>([\s\S]*?)<\/a>/gi)];
+  const snippets = [...html.matchAll(/<(?:a|td|div)\b[^>]*class=["'][^"']*(?:result__snippet|result-snippet)[^"']*["'][^>]*>([\s\S]*?)<\/(?:a|td|div)>/gi)];
   const candidates = [];
   for (let i = 0; i < anchors.length && candidates.length < WEB_RESULT_LIMIT; i++) {
-    const rawHref = anchors[i][1].match(/\\bhref=[\"']([^\"']+)[\"']/i)?.[1];
+    const rawHref = anchors[i][1].match(/\bhref=["']([^"']+)["']/i)?.[1];
     if (!rawHref) continue;
     let href = decodeHtml(rawHref);
     try {
@@ -129,11 +129,11 @@ function parseDuckDuckGoResults(html, baseUrl) {
 
 async function searchWeb(query) {
   const cleanQuery = String(query || "")
-    .replace(/[\\u0000-\\u001f]/g, " ")
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, " ")
-    .replace(/\\+?\\d[\\d\\s().-]{7,}\\d/g, " ")
-    .replace(/\\b[A-F0-9]{28,}\\b/gi, " ")
-    .replace(/\\s+/g, " ").trim().slice(0, 220);
+    .replace(/[\u0000-\u001f]/g, " ")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ")
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, " ")
+    .replace(/\b[A-F0-9]{28,}\b/gi, " ")
+    .replace(/\s+/g, " ").trim().slice(0, 220);
   if (!cleanQuery) return [];
   const endpoints = [WEB_SEARCH_ENDPOINT, "https://lite.duckduckgo.com/lite/"];
   let candidates = [];
