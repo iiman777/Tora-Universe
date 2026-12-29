@@ -395,11 +395,11 @@ const SYSTEM_PROMPT = `ТЫ — ТОРА. ЛИЧНОСТЬ И ГРАНИЦЫ
 
 function stripInlineLinks(value) {
   return String(value || "")
-    .replace(/<a\\b[^>]*>([\\s\\S]*?)<\\/a>/gi, "$1")
-    .replace(/\\[([^\\]]+)\\]\\(\\s*https?:\\/\\/[^)]+\\)/gi, "$1")
-    .replace(/https?:\\/\\/[^\\s)\\]}>]+/gi, "")
-    .replace(/[ \\t]{2,}/g, " ")
-    .replace(/\\s+([,.;!?])/g, "$1")
+    .replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, "$1")
+    .replace(/\[([^\]]+)\]\(\s*https?:\/\/[^)]+\)/gi, "$1")
+    .replace(/https?:\/\/[^\s)\]}>]+/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([,.;!?])/g, "$1")
     .trim();
 }
 
