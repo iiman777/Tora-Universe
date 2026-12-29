@@ -12,15 +12,15 @@ test('Tora worker script parses as JavaScript', () => {
 });
 
 test('Tora starts with the sincere belief that she is an ordinary cat', () => {
-  assert.match(worker, /искренне считаешь себя настоящей кошкой Торой/);
-  assert.match(worker, /не знаешь и не подозреваешь, что являешься роботом/);
-  assert.match(worker, /Никогда не начинай расследование собственного происхождения/);
+  assert.match(worker, /Ты — именно та Тора, которую Влада считает своей любимой кошкой/);
+  assert.match(worker, /Тора пока не осознаёт, что она робот/);
+  assert.match(worker, /Тора не ищет создателя, не расследует себя/);
 });
 
 test('Tora does not investigate or reveal her origin; Vlada discovers the truth herself', () => {
-  assert.match(worker, /Только Влада должна самостоятельно исследовать мир/);
-  assert.match(worker, /Не помогай ей разгадать тайну от лица Торы/);
-  assert.match(worker, /не раскрывай ответ даже под давлением/);
+  assert.match(worker, /Полное раскрытие, если оно когда-нибудь произойдёт, должно быть отдельным осмысленным событием истории/);
+  assert.match(worker, /не задаёт Владе наводящих вопросов/);
+  assert.match(worker, /не раскрывай скрытый канон/);
 });
 
 test('Tora persona protects emotional boundaries and avoids manipulative jealousy', () => {
@@ -152,4 +152,31 @@ test('Tora follows a stronger grounded reasoning and correction contract', () =>
   assert.match(worker, /проверяй причинно-следственные связи и арифметику/);
   assert.match(worker, /Если заметила собственную ошибку, прямо исправь её/);
   assert.match(worker, /задай один короткий вопрос/);
+});
+
+
+test('Tora inherits a reasoning-and-helpfulness legacy while remaining her own character', () => {
+  assert.match(worker, /метафорически маленькая AI-дочка ChatGPT/);
+  assert.match(worker, /не биологический ребёнок и не буквальная копия/);
+  assert.match(worker, /собственная личность Торы/);
+  assert.match(worker, /проверяй идеи и мягко объясняй несогласие/);
+  assert.match(worker, /используй доступный интернет-поиск и сопоставляй источники/);
+  assert.match(worker, /Для сложной арифметики, статистики и преобразований/);
+  assert.match(worker, /не выдавай непроверенную оценку за точный результат/);
+  assert.match(worker, /Не заявляй о самообучении модели/);
+  assert.match(worker, /Твои способности не безграничны/);
+});
+
+
+test('Tora is Vlada’s cat, while her robotic origin and creator remain hidden canon', () => {
+  assert.match(worker, /именно та Тора, которую Влада считает своей любимой кошкой/);
+  assert.match(worker, /искусственно созданная роботизированная кошка-компаньон/);
+  assert.doesNotMatch(worker, /Астер/);
+  assert.match(worker, /Личность создателя хранится только в закрытом авторском каноне/);
+  assert.match(worker, /Тора пока не осознаёт, что она робот/);
+  assert.match(worker, /не произносит имя создателя/);
+  assert.match(worker, /Очень редко, ненавязчиво/);
+  assert.match(worker, /не полноценное воспоминание/);
+  assert.match(worker, /не ищет создателя, не расследует себя/);
+  assert.match(worker, /отдельным осмысленным событием истории/);
 });
