@@ -308,3 +308,43 @@ test('statistics helper calculates mean for numeric lists', async () => {
   await makeWorker().fetch(request('Посчитай среднее 2 4 6 8'),envWithAi(capture));
   assert.match(capture.messages.find(item=>item.content.includes('РЕЗУЛЬТАТ ЛОКАЛЬНОГО'))?.content||'',/5/);
 });
+
+
+test('Wikipedia intent uses its specialist encyclopedia API', async () => {
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async input=>{
+    assert.match(String(input),/ru\.wikipedia\.org\/w\/api\.php/);
+    return new Response(JSON.stringify({query:{pages:{"1":{title:"Фотосинтез",fullurl:"https://ru.wikipedia.org/wiki/Фотосинтез",extract:"Процесс преобразования света в химическую энергию."}}}}),{headers:{"content-type":"application/json"}});
+  };
+  try {
+    const response=await makeWorker().fetch(request('Поищи википедия что такое фотосинтез'),envWithAi({}));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.equal(data.sources[0].kind,"encyclopedia");
+    assert.match(data.sources[0].excerpt,/химическую энергию/);
+  } finally {globalThis.fetch=originalFetch;}
+});
+
+test('scientific-paper intent uses OpenAlex metadata', async () => {
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async input=>{
+    assert.match(String(input),/api\.openalex\.org\/works/);
+    return new Response(JSON.stringify({results:[{title:"A study of quantum systems",doi:"https://doi.org/10.1000/example",publication_year:2026,cited_by_count:4,authorships:[]}]}),{headers:{"content-type":"application/json"}});
+  };
+  try {
+    const response=await makeWorker().fetch(request('Найди научные статьи о квантовых системах'),envWithAi({}));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.equal(data.sources[0].kind,"research");
+    assert.match(data.sources[0].title,/quantum systems/);
+  } finally {globalThis.fetch=originalFetch;}
+});
+
+test('Russian length and Celsius unit conversions are calculated locally', async () => {
+  const capture={};
+  await makeWorker().fetch(request('Переведи 5 км в м'),envWithAi(capture));
+  assert.match(capture.messages.find(item=>item.content.includes('РЕЗУЛЬТАТ ЛОКАЛЬНОГО'))?.content||'',/5000/);
+  const temperature={};
+  await makeWorker().fetch(request('Переведи 20 C в F'),envWithAi(temperature));
+  assert.match(temperature.messages.find(item=>item.content.includes('РЕЗУЛЬТАТ ЛОКАЛЬНОГО'))?.content||'',/68/);
+});
