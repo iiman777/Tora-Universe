@@ -553,7 +553,7 @@ test('encyclopedia API failure falls back to general public web search', async (
     throw new Error('Unexpected provider '+url.hostname);
   };
   try{
-    const response=await makeWorker().fetch(request('Что такое нейтронная звезда?'),envWithAi({}));
+    const response=await makeWorker().fetch(request('Поищи в интернете что такое нейтронная звезда'),envWithAi({}));
     const data=await response.json();
     assert.equal(response.status,200);
     assert.ok(calls.some(url=>url.hostname==='ru.wikipedia.org'));
