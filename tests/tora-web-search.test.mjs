@@ -479,3 +479,26 @@ test('currency questions without an explicit amount use one unit and still searc
     assert.match(data.sources[0].excerpt,/1 EUR/);
   }finally{globalThis.fetch=originalFetch;}
 });
+
+
+test('World Bank economy overview keeps successful indicators when one request fails', async () => {
+  const originalFetch=globalThis.fetch;
+  const calls=[];
+  globalThis.fetch=async input=>{
+    const url=String(input);calls.push(url);
+    if(url.includes('FP.CPI.TOTL.ZG'))throw new Error('Temporary World Bank indicator timeout');
+    if(url.includes('NY.GDP.MKTP.KD.ZG'))return new Response(JSON.stringify([{page:1,pages:1},[{country:{value:'Germany'},date:'2025',value:1.4}]]),{headers:{'content-type':'application/json'}});
+    if(url.includes('SL.UEM.TOTL.ZS'))return new Response(JSON.stringify([{page:1,pages:1},[{country:{value:'Germany'},date:'2025',value:3.2}]]),{headers:{'content-type':'application/json'}});
+    throw new Error('Unexpected World Bank indicator');
+  };
+  try{
+    const response=await makeWorker().fetch(request('Найди общую картину экономики Германии'),envWithAi({}));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.equal(calls.length,3);
+    assert.equal(data.sources.length,2);
+    assert.ok(data.sources.some(item=>item.title.startsWith('Рост ВВП')));
+    assert.ok(data.sources.some(item=>item.title.startsWith('Безработица')));
+    assert.equal(data.webSearch.sourceCount,2);
+  }finally{globalThis.fetch=originalFetch;}
+});
