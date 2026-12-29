@@ -51,7 +51,7 @@ test('Worker root POST invokes Workers AI and returns a reply', async () => {
 });
 
 test('Worker rejects chat requests from untrusted origins', async () => {
-  const workerModule = new Function('handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null);
+  const workerModule = new Function('authenticate', 'handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null, async () => null);
   const response = await workerModule.fetch(new Request('https://worker.test/', {
     method: 'POST',
     headers: { Origin: 'https://example.com', 'Content-Type': 'application/json' },
