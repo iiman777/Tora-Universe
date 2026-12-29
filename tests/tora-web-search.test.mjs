@@ -276,3 +276,35 @@ test('server strips inline URLs and Markdown links from generated replies', asyn
   assert.equal(data.reply, 'Вот источник: Open-Meteo и Готово.');
   assert.doesNotMatch(data.reply, /https?:\/\//i);
 });
+
+
+test('safe calculator evaluates arithmetic locally without network access', async () => {
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async()=>{throw new Error('Calculator must not use network');};
+  try {
+    const capture={};
+    const response=await makeWorker().fetch(request('Посчитай (125 + 48) * 3'),envWithAi(capture));
+    const data=await response.json();
+    assert.equal(response.status,200);
+    assert.match(capture.messages.find(item=>item.content.includes('РЕЗУЛЬТАТ ЛОКАЛЬНОГО'))?.content||'',/519/);
+    assert.equal(data.webSearch.attempted,false);
+  } finally {globalThis.fetch=originalFetch;}
+});
+
+test('calculator rejects division by zero instead of fabricating a result', async () => {
+  const capture={};
+  await makeWorker().fetch(request('Вычисли 10 / (3 - 3)'),envWithAi(capture));
+  assert.match(capture.messages.find(item=>item.content.includes('РЕЗУЛЬТАТ ЛОКАЛЬНОГО'))?.content||'',/calculation-error/);
+});
+
+test('unit conversion computes metric to imperial values locally', async () => {
+  const capture={};
+  await makeWorker().fetch(request('Переведи 5 km в mile'),envWithAi(capture));
+  assert.match(capture.messages.find(item=>item.content.includes('РЕЗУЛЬТАТ ЛОКАЛЬНОГО'))?.content||'',/8046/);
+});
+
+test('statistics helper calculates mean for numeric lists', async () => {
+  const capture={};
+  await makeWorker().fetch(request('Посчитай среднее 2 4 6 8'),envWithAi(capture));
+  assert.match(capture.messages.find(item=>item.content.includes('РЕЗУЛЬТАТ ЛОКАЛЬНОГО'))?.content||'',/5/);
+});
