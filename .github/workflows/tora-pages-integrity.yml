@@ -21,6 +21,19 @@ on:
       - "tests/tora-mobile-layout.test.mjs"
       - ".github/workflows/tora-pages-integrity.yml"
 
+  pull_request:
+    branches:
+      - feature/tora-universe-night-one
+    paths:
+      - "index.html"
+      - "worker/**"
+      - "tests/tora-persona-contract.test.mjs"
+      - "tests/tora-pages-ai-wiring.test.mjs"
+      - "tests/tora-web-search.test.mjs"
+      - "tests/rpg-deep-systems.test.mjs"
+      - "tests/shared-progression.test.mjs"
+      - ".github/workflows/tora-pages-integrity.yml"
+
 permissions:
   contents: read
 
