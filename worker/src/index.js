@@ -351,16 +351,22 @@ function calculateExpression(source) {
 }
 
 const UNIT_FACTORS = {
-  mm:["length",.001], cm:["length",.01], m:["length",1], km:["length",1000], inch:["length",.0254], in:["length",.0254], ft:["length",.3048], mile:["length",1609.344], mi:["length",1609.344],
-  mg:["mass",.000001], g:["mass",.001], kg:["mass",1], t:["mass",1000], lb:["mass",.45359237], oz:["mass",.028349523125],
-  ml:["volume",.001], l:["volume",1], liter:["volume",1], m3:["volume",1000],
-  sec:["time",1], s:["time",1], min:["time",60], h:["time",3600], hr:["time",3600], day:["time",86400],
+  mm:["length",.001], мм:["length",.001], cm:["length",.01], см:["length",.01], m:["length",1], м:["length",1], km:["length",1000], км:["length",1000], inch:["length",.0254], in:["length",.0254], ft:["length",.3048], mile:["length",1609.344], mi:["length",1609.344],
+  mg:["mass",.000001], мг:["mass",.000001], g:["mass",.001], г:["mass",.001], kg:["mass",1], кг:["mass",1], t:["mass",1000], т:["mass",1000], lb:["mass",.45359237], oz:["mass",.028349523125],
+  ml:["volume",.001], мл:["volume",.001], l:["volume",1], л:["volume",1], liter:["volume",1], m3:["volume",1000],
+  sec:["time",1], s:["time",1], с:["time",1], мин:["time",60], min:["time",60], h:["time",3600], ч:["time",3600], hr:["time",3600], day:["time",86400],
   mps:["speed",1], kmh:["speed",1/3.6], mph:["speed",.44704], b:["data",1], kb:["data",1000], mb:["data",1e6], gb:["data",1e9],
 };
 function computeRequest(message) {
   const raw = String(message || "").trim();
   const normalized = raw.replace(/,/g, ".");
-  const conversion = normalized.match(/(?:переведи|конвертируй|сколько\s+будет)\s+(-?\d+(?:\.\d+)?)\s*([a-z]+)\s+(?:в|to)\s+([a-z]+)/i);
+  const temperature = normalized.match(/(?:переведи|конвертируй|сколько\\s+будет)\\s+(-?\\d+(?:\\.\\d+)?)\\s*(?:°?([cf]))\\s+(?:в|to)\\s*(?:°?([cf]))/i);
+  if (temperature) {
+    const value=Number(temperature[1]), from=temperature[2].toLowerCase(), to=temperature[3].toLowerCase();
+    const converted=from===to?value:from==="c"?value*9/5+32:(value-32)*5/9;
+    return {kind:"conversion",result:converted,detail:value+" °"+from.toUpperCase()+" = "+Number(converted.toPrecision(12))+" °"+to.toUpperCase()};
+  }
+  const conversion = normalized.match(/(?:переведи|конвертируй|сколько\\s+будет)\\s+(-?\\d+(?:\\.\\d+)?)\\s*([a-zа-яё]+)\\s+(?:в|to)\\s+([a-zа-яё]+)/i);
   if (conversion) {
     const [, amount, from, to] = conversion, source = UNIT_FACTORS[from.toLowerCase()], target = UNIT_FACTORS[to.toLowerCase()];
     if (source && target && source[0] === target[0]) {
