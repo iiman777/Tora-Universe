@@ -416,7 +416,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
       <div class="companion-divider"></div>
       <details>
         <summary>Создать аккаунт впервые</summary>
-        <p class="companion-intro">Создайте только свой аккаунт. Код подключения выдаётся отдельно и не должен публиковаться.</p>
+        <p class="companion-intro">Создай только свой аккаунт. Для Влады код уже подготовлен: он подставится автоматически при выборе аккаунта. Кнопка ниже позволяет скопировать его, если понадобится.</p>
         <form id="companionSetup" class="companion-auth">
           <div class="companion-auth-grid">
             <label class="companion-field">Аккаунт
@@ -425,6 +425,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe4b9;outline-offset:3p
             <label class="companion-field">Код подключения
               <input id="companionSetupToken" type="password" autocomplete="off" required>
             </label>
+            <div class="companion-actions companion-setup-copy"><button class="soft tiny" id="companionCopyVladaCode" type="button">Скопировать код для Влады</button><span id="companionCopyVladaStatus" role="status" aria-live="polite"></span></div>
             <label class="companion-field">Новый пароль (не менее 16 символов)
               <input id="companionSetupPassword" type="password" minlength="16" maxlength="128" autocomplete="new-password" required>
             </label>
