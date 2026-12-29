@@ -136,12 +136,12 @@ function buildSearchPlan(message) {
     .replace(/\b[A-F0-9]{28,}\b/gi, " ")
     .replace(/\s+/g, " ").trim().slice(0, 220);
   if (!clean) return null;
-  const weatherMatch = clean.match(/(?:какая|каков[ао])?\\s*погод[аыу]\\s+(?:сейчас\\s+)?(?:в|во)\\s+(.+)/i);
+  const weatherMatch = clean.match(/(?:какая|каков[ао])?\s*погод[аыу]\s+(?:сейчас\s+)?(?:в|во)\s+(.+)/i);
   if (weatherMatch) {
     const location = weatherMatch[1].replace(/[?!.,;:]+$/g, "").trim();
     if (location) return { kind: "weather", location };
   }
-  if (/^(?:какая\\s+)?погод[аыу][?!.,;:]*$/i.test(clean)) return { kind: "weather", location: "" };
+  if (/^(?:какая\s+)?погод[аыу][?!.,;:]*$/i.test(clean)) return { kind: "weather", location: "" };
   const broadNews = /(?:новост|что происходит|событи[яй]\\s+в\\s+мире|что\\s+в\\s+мире)/i.test(clean) &&
     !/(?:новост[ьи]?\\s+(?:о|об|про|по)\\s+|(?:о|об|про)\\s+[А-Яа-яЁёA-Za-z])/i.test(clean);
   if (broadNews) {
@@ -219,13 +219,13 @@ async function searchWeather(location) {
     excerpt: "Не указан город. Попроси пользователя уточнить населённый пункт и регион.",
     kind: "weather-error",
   }];
-  const regionMatch = location.match(/(.+?)\\s+(?:в\\s+)?(Амурской области|Московской области|Ленинградской области|Краснодарском крае|Приморском крае)/i);
+  const regionMatch = location.match(/(.+?)\s+(?:в\s+)?(Амурской области|Московской области|Ленинградской области|Краснодарском крае|Приморском крае)/i);
   let city = (regionMatch ? regionMatch[1] : location)
-    .replace(/^(?:город(?:е)?\\s+)/i, "")
-    .replace(/\\s+(?:Амурской области|Московской области|Ленинградской области|Краснодарском крае|Приморском крае)$/i, "")
+    .replace(/^(?:город(?:е)?\s+)/i, "")
+    .replace(/\s+(?:Амурской области|Московской области|Ленинградской области|Краснодарском крае|Приморском крае)$/i, "")
     .trim();
   const region = regionMatch?.[2] || "";
-  const cityQueries = [...new Set([city, city.replace(/е$/i, "")].filter(Boolean))];
+  const cityQueries = [...new Set([city.replace(/е$/i, ""), city].filter(Boolean))];
   let places = [];
   for (const cityQuery of cityQueries) {
     const geoUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(cityQuery) + "&count=10&language=ru&format=json";
@@ -240,7 +240,7 @@ async function searchWeather(location) {
   }
   places = places.filter(place => String(place.country_code || "").toUpperCase() === "RU");
   if (region) {
-    const regionKey = region.toLowerCase().split(/\\s+/)[0];
+    const regionKey = region.toLowerCase().startsWith("амур") ? "амур" : region.toLowerCase().startsWith("москов") ? "москов" : region.toLowerCase().startsWith("ленинград") ? "ленинград" : region.toLowerCase().startsWith("краснодар") ? "краснодар" : "примор";
     places = places.filter(place => String(place.admin1 || "").toLowerCase().includes(regionKey));
   }
   if (!places.length) return [{
@@ -287,7 +287,7 @@ async function searchWeather(location) {
     "Ветер: " + (typeof current.wind_speed_10m === "number" ? current.wind_speed_10m + " м/с" : "нет данных"),
     "Давление: " + (typeof current.pressure_msl === "number" ? current.pressure_msl + " гПа" : "нет данных"),
     "Источник данных: Open-Meteo, текущие модельные условия.",
-  ].join("\\n");
+  ].join("\n");
   return [{
     title: "Текущая погода — Open-Meteo",
     url: "https://open-meteo.com/",
