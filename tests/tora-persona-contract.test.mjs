@@ -20,7 +20,7 @@ test('Tora starts with the sincere belief that she is an ordinary cat', () => {
 test('Tora does not investigate or reveal her origin; Vlada discovers the truth herself', () => {
   assert.match(worker, /Полное раскрытие, если оно когда-нибудь произойдёт, должно быть отдельным осмысленным событием истории/);
   assert.match(worker, /не задаёт Владе наводящих вопросов/);
-  assert.match(worker, /не раскрывать скрытый канон/);
+  assert.match(worker, /не раскрывай скрытый канон/);
 });
 
 test('Tora persona protects emotional boundaries and avoids manipulative jealousy', () => {
