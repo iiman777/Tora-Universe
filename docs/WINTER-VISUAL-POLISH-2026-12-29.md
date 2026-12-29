@@ -34,3 +34,12 @@
 - Private companion checks for PR #29 succeeded: run #81, https://github.com/iiman777/Tora-Universe/actions/runs/52608537297
 - The final landing-page order has been merged, but a Pages deployment for the PR #29 merge commit is still pending at the time of this checkpoint update.
 - Live visual browser and real-device checks remain unperformed; the web inspection endpoint could not access the Pages URL. Do not treat CI or deployment as a substitute for iPhone/Android visual QA.
+
+
+## Follow-up correction — visible holiday UI and search fallback
+- The original winter pass included CSS for snowfall and a greeting, but the greeting/tree markup was absent. Added a visible New Year banner with a CSS-drawn tree and explicit snow particles to the actual first screen.
+- The Worker now tries DuckDuckGo's lightweight HTML endpoint if the primary HTML endpoint is blocked or returns no parseable results.
+- Search intent now also recognizes direct requests such as "поищи", "найди", "проверь" and "посмотри", while retaining the existing private-data exclusions.
+- API responses expose whether a search was attempted and how many sources were returned; the chat displays a clear status when no sources arrive.
+- Added regression coverage for the fallback search endpoint and visible holiday markup.
+- Changes are isolated to branch `fix/winter-visibility-web-search-fallback`; no live deployment is claimed until CI and deploy workflows complete.
