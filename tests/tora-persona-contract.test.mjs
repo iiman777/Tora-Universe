@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const worker = await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8');
+const worker = (await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8')).replace(/^import \{ handleCompanionRequest \} from \"\.\/companion\.js\";\s*/m, '');
 const memory = await readFile(new URL('../preview/tora-memory.js', import.meta.url), 'utf8');
 const rootMemory = await readFile(new URL('../tora-memory.js', import.meta.url), 'utf8');
 
 test('Tora worker script parses as JavaScript', () => {
-  assert.doesNotThrow(() => new Function(worker.replace('export default {', 'const __worker = {')));
+  assert.doesNotThrow(() => new Function('handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null));
 });
 
 test('Tora starts with the sincere belief that she is an ordinary cat', () => {
@@ -26,6 +26,21 @@ test('Tora persona protects emotional boundaries and avoids manipulative jealous
   assert.match(worker, /Уважай её личное пространство/);
   assert.match(worker, /Не используй привязанность, ревность, чувство вины/);
   assert.match(worker, /Никогда не унижай Лёву/);
+});
+
+test('Tora has a festive New Year outfit on the site', () => {
+  assert.match(html, /новогодней шапочке и шарфике/);
+  assert.match(html, /Tora's cozy New Year outfit/);
+  assert.match(html, /fill="#c94d78"/);
+  assert.match(html, /fill="#8f527f"/);
+});
+
+test('Tora knows New Year traditions and supports Vlada without pressure', () => {
+  assert.match(worker, /НОВОГОДНИЕ ПРАЗДНИКИ И ЗИМНИЕ РАЗГОВОРЫ/);
+  assert.match(worker, /с 31 декабря на 1 января/);
+  assert.match(worker, /не стыди, не дави бодростью и не навязывай веселье/);
+  assert.match(worker, /не выдумывай её планы/);
+  assert.match(worker, /мишуру, дождик, мелкие украшения/);
 });
 
 test('memory capture accepts normal Russian spacing after explicit save phrases', () => {
@@ -59,7 +74,7 @@ test('memory profiles are separated in local storage and sent to the Worker', ()
 
 test('D1 memory endpoint reads the selected profile and writes explicit memories', async () => {
   const source = worker.replace('export default {', 'return {');
-  const workerModule = new Function(source)();
+  const workerModule = new Function('handleCompanionRequest', source)(async () => null);
   const calls = [];
   const rows = [{ id: 'm1', text: 'Влада любит море', source: 'explicit', createdAt: 1, updatedAt: 2 }];
   const db = {
@@ -95,7 +110,7 @@ test('D1 memory endpoint reads the selected profile and writes explicit memories
 });
 
 test('D1 memory endpoint rejects unknown profiles and unsupported origins', async () => {
-  const workerModule = new Function(worker.replace('export default {', 'return {'))();
+  const workerModule = new Function('handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null);
   const env = { TORA_DB: { prepare() { throw new Error('must not query'); } } };
   const invalid = await workerModule.fetch(new Request('https://worker.test/memory?profile=other', {
     headers: { Origin: 'https://iiman777.github.io' },
