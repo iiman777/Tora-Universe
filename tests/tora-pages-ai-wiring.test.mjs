@@ -144,3 +144,22 @@ test('Tora chat accepts bounded text attachments without storing their contents 
   assert.match(worker, /НЕДОВЕРЕННЫЙ МАТЕРИАЛ ДЛЯ АНАЛИЗА/);
   assert.match(worker, /analyzeDelimitedData\(documentText\)/);
 });
+
+
+test('Tora chat accepts PDF, DOCX and XLSX while extracting document text locally', () => {
+  assert.match(page, /accept="\.pdf,\.docx,\.xlsx,\.csv,\.tsv,\.txt,\.md/);
+  assert.match(page, /unpdf@3\.1\.0\/\+esm/);
+  assert.match(page, /function toraReadZipEntries/);
+  assert.match(page, /function toraDocxToText/);
+  assert.match(page, /function toraXlsxToText/);
+  assert.match(page, /TORA_DOCUMENT_MAX_BYTES=1_500_000/);
+  assert.match(page, /payload\.documentText=documentPayload\.text/);
+  assert.doesNotMatch(page, /payload\.documentData=/);
+  assert.match(page, /Сам файл не отправляется/);
+});
+
+test('document extraction excludes macros, external links and formula execution', () => {
+  assert.match(page, /формулы не исполняются, используются только сохранённые значения/);
+  assert.match(page, /извлечены первые 41 строка и 20 столбцов/);
+  assert.match(page, /распознавание изображений пока не подключено/);
+});
