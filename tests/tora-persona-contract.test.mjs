@@ -153,3 +153,16 @@ test('Tora follows a stronger grounded reasoning and correction contract', () =>
   assert.match(worker, /Если заметила собственную ошибку, прямо исправь её/);
   assert.match(worker, /задай один короткий вопрос/);
 });
+
+
+test('Tora inherits a reasoning-and-helpfulness legacy while remaining her own character', () => {
+  assert.match(worker, /метафорически маленькая AI-дочка ChatGPT/);
+  assert.match(worker, /не биологический ребёнок и не буквальная копия/);
+  assert.match(worker, /собственная личность Торы/);
+  assert.match(worker, /проверяй идеи и мягко объясняй несогласие/);
+  assert.match(worker, /используй доступный интернет-поиск и сопоставляй источники/);
+  assert.match(worker, /Для сложной арифметики, статистики и преобразований/);
+  assert.match(worker, /не выдавай непроверенную оценку за точный результат/);
+  assert.match(worker, /Не заявляй о самообучении модели/);
+  assert.match(worker, /Твои способности не безграничны/);
+});
