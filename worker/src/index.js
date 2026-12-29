@@ -196,7 +196,7 @@ async function searchWeb(query) {
   if (plan.kind === "world-news") {
     try {
       const news = await searchGoogleNews(plan.query);
-      if (news.length >= 2) return news;
+      if (news.length) return news;
     } catch {
       // Fall through to the free HTML search provider if the RSS feed is unavailable.
     }
