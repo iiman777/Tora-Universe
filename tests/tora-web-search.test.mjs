@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const source = (await readFile(new URL('../worker/src/index.js', import.meta.url), 'utf8'))
+  .replace(/^import \{ handleCompanionRequest \} from "\.\/companion\.js";\s*/m, '');
+const makeWorker = () => new Function('handleCompanionRequest', source.replace('export default {', 'return {'))(async () => null);
+
+function envWithAi(capture = {}) {
+  return {
+    TORA_DB: { prepare() { return { bind() { return { all: async () => ({ results: [] }) }; } }; } },
+    AI: { run: async (_model, input) => {
+      capture.messages = input.messages;
+      return { choices: [{ message: { content: 'Вот что удалось проверить.' }, finish_reason: 'stop' }] };
+    } },
+  };
+}
+
+function request(message) {
+  return new Request('https://worker.test/', {
+    method: 'POST',
+    headers: { Origin: 'https://iiman777.github.io', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: [{ role: 'user', content: message }], memory: [] }),
+  });
+}
+
+test('current-information questions search the web and return bounded source links', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.startsWith('https://html.duckduckgo.com/')) {
+      return new Response(
+        '<a class="result__a" href="https://news.example.org/story">Example news</a>' +
+        '<a class="result__snippet">A factual search snippet.</a>',
+        { headers: { 'content-type': 'text/html; charset=utf-8' } },
+      );
+    }
+    return new Response(
+      '<html><head><title>Example news</title><meta name="description" content="Verified summary"></head><body><p>Article body and facts.</p></body></html>',
+      { headers: { 'content-type': 'text/html; charset=utf-8' } },
+    );
+  };
+  try {
+    const capture = {};
+    const response = await makeWorker().fetch(request('Какие последние новости сегодня?'), envWithAi(capture));
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.sources.length, 1);
+    assert.equal(data.sources[0].url, 'https://news.example.org/story');
+    assert.match(data.sources[0].excerpt, /Article body and facts/);
+    assert.ok(calls.length >= 2);
+    const researchContext = capture.messages.find(item => item.content.includes('НЕДОВЕРЕННЫЕ ЦИТИРУЕМЫЕ ДАННЫЕ'));
+    assert.ok(researchContext);
+    assert.match(researchContext.content, /news\.example\.org/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('ordinary chat and private-data requests do not trigger external search', async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error('unexpected network request'); };
+  try {
+    const worker = makeWorker();
+    const env = envWithAi({});
+    const hello = await worker.fetch(request('Привет, Тора!'), env);
+    assert.equal(hello.status, 200);
+    const privateQuery = await worker.fetch(request('Поищи в интернете мой пароль и личные данные'), env);
+    assert.equal(privateQuery.status, 200);
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('external page redirects to non-public or non-HTTPS targets are not followed', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.startsWith('https://html.duckduckgo.com/')) {
+      return new Response('<a class="result__a" href="https://public.example.org/out">Public result</a><a class="result__snippet">Snippet text</a>', {
+        headers: { 'content-type': 'text/html' },
+      });
+    }
+    return new Response(null, { status: 302, headers: { location: 'http://127.0.0.1/admin' } });
+  };
+  try {
+    const response = await makeWorker().fetch(request('Найди в интернете свежую информацию об этом событии'), envWithAi({}));
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(calls.length, 2);
+    assert.equal(data.sources.length, 1);
+    assert.match(data.sources[0].excerpt, /Snippet text/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
