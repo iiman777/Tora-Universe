@@ -59,6 +59,36 @@ test('current-information questions search the web and return bounded source lin
   }
 });
 
+test('lightweight DuckDuckGo endpoint is used when the primary HTML search is blocked', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.startsWith('https://html.duckduckgo.com/')) return new Response('blocked', { status: 503 });
+    if (url.startsWith('https://lite.duckduckgo.com/')) {
+      return new Response('<a class="result-link" href="https://news.example.org/lite-story">Fallback news</a><td class="result-snippet">Fallback snippet.</td>', {
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      });
+    }
+    return new Response('<html><head><title>Fallback article</title></head><body><p>Fallback article text.</p></body></html>', {
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+    });
+  };
+  try {
+    const response = await makeWorker().fetch(request('Поищи последние новости о космосе'), envWithAi({}));
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.sources.length, 1);
+    assert.equal(data.sources[0].url, 'https://news.example.org/lite-story');
+    assert.equal(data.webSearch.attempted, true);
+    assert.equal(data.webSearch.sourceCount, 1);
+    assert.ok(calls.some(url => url.startsWith('https://lite.duckduckgo.com/')));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test('ordinary chat and private-data requests do not trigger external search', async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
