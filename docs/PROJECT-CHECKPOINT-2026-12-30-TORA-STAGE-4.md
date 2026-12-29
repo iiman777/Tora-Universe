@@ -24,5 +24,8 @@
 
 ## Проверки и публикация
 - Добавлены четыре регрессионных теста: prompt injection/скрытый текст, небезопасные URL, fallback Wikipedia, частичный отказ World Bank.
-- CI запускается PR. До успешного CI и подтверждённой Cloudflare сборки этап не считается опубликованным.
+- GitHub CI завершился успешно: integrity, persona/memory contract и private companion checks — 3/3.
+- Integrity job: 80 passed / 0 failed; все четыре новых теста этапа 4 прошли.
+- Отдельный Cloudflare Workers Builds check для PR #41 не появился; сборка и публикация Worker не подтверждены.
+- PR #41 оставлен открытым. Production не изменён.
 - Production live smoke test остаётся отдельной проверкой после деплоя.
