@@ -89,6 +89,47 @@ test('lightweight DuckDuckGo endpoint is used when the primary HTML search is bl
   }
 });
 
+test('Tora knows that public internet search is available without pretending to search on a capability question', async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  let captured = [];
+  globalThis.fetch = async () => { calls++; throw new Error('unexpected search for a capability question'); };
+  try {
+    const response = await makeWorker().fetch(request('Тора, у тебя появилось подключение к интернету?'), envWithAi({ get messages() { return captured; }, set messages(value) { captured = value; } }));
+    assert.equal(response.status, 200);
+    assert.equal(calls, 0);
+    const system = captured.find(item => item.role === 'system' && item.content.includes('ВОЗМОЖНОСТИ ИНТЕРНЕТ-ПОИСКА'));
+    assert.ok(system);
+    assert.match(system.content, /у тебя действительно есть подключённая на стороне сервера функция поиска/i);
+    assert.match(system.content, /не отвечай, будто ты не имеешь доступа/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('direct requests to search the web using the verb поискать trigger search', async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async (input) => {
+    calls++;
+    if (String(input).startsWith('https://html.duckduckgo.com/')) {
+      return new Response('<a class="result__a" href="https://news.example.org/find">Search result</a><a class="result__snippet">Search snippet</a>', {
+        headers: { 'content-type': 'text/html' },
+      });
+    }
+    return new Response('<html><body>Article body</body></html>', { headers: { 'content-type': 'text/html' } });
+  };
+  try {
+    const response = await makeWorker().fetch(request('Можешь поискать в интернете информацию о комете?'), envWithAi({}));
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.webSearch.attempted, true);
+    assert.ok(calls > 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test('ordinary chat and private-data requests do not trigger external search', async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;

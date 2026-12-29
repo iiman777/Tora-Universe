@@ -122,3 +122,12 @@ test('Tora and the private companion chat are the first page sections before the
   const gameMap = page.indexOf('<section class="section universe-section" id="planets">');
   assert.ok(tora >= 0 && companion > tora && welcome > companion && gameMap > welcome);
 });
+
+
+test('winter theme v2 visibly replaces the original purple palette with glacier-blue surfaces', () => {
+  assert.match(page, /<style id="winter-theme-v2">/);
+  assert.match(page, /linear-gradient\(155deg,#071525 0%,#102b49 43%,#171d3d 74%,#091827 100%\)!important/);
+  assert.match(page, /\.section\{[^}]*rgba\(22,57,83,\.93\)/);
+  assert.match(page, /\.tora-chat\{[^}]*rgba\(7,28,49,\.97\)/);
+  assert.match(page, /\.primary\{[^}]*#bcecf0 0%,#b8d7ff 52%,#d7c6f7 100%/);
+});
