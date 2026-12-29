@@ -14,7 +14,9 @@ test('GitHub Pages project URL loads Tora memory script relatively', () => {
 test('the chat sends messages to the configured Worker endpoint', () => {
   assert.match(page, /name="tora-api-endpoint" content="https:\/\/tora-universe-ai\.dvorcoveduard8\.workers\.dev\//);
   assert.match(page, /fetch\(TORA_API_ENDPOINT/);
-  assert.match(page, /JSON\.stringify\(\{messages:toraChatHistory,memory:/);
+  assert.match(page, /const payload=/);
+  assert.match(page, /payload\.documentText=documentPayload\.text/);
+  assert.match(page, /id="toraDocumentInput"/);
 });
 
 test('Worker root POST invokes Workers AI and returns a reply', async () => {
@@ -130,4 +132,15 @@ test('winter theme v2 visibly replaces the original purple palette with glacier-
   assert.match(page, /\.section\{[^}]*rgba\(22,57,83,\.93\)/);
   assert.match(page, /\.tora-chat\{[^}]*rgba\(7,28,49,\.97\)/);
   assert.match(page, /\.primary\{[^}]*#bcecf0 0%,#b8d7ff 52%,#d7c6f7 100%/);
+});
+
+
+test('Tora chat accepts bounded text attachments without storing their contents in chat memory', () => {
+  assert.match(page, /accept="\.csv,\.tsv,\.txt,\.md/);
+  assert.match(page, /file\.size>12000/);
+  assert.match(page, /text\.length>8000/);
+  assert.match(page, /captureExplicit\(userMessage\)/);
+  assert.match(page, /payload\.documentText=documentPayload\.text/);
+  assert.match(worker, /НЕДОВЕРЕННЫЙ МАТЕРИАЛ ДЛЯ АНАЛИЗА/);
+  assert.match(worker, /analyzeDelimitedData\(documentText\)/);
 });
