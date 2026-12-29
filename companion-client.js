@@ -5,6 +5,10 @@
   const $ = id => document.getElementById(id);
   const state = { token: "", profile: "", timer: null, busy: false, lastMessageId: "", vladaInvite: "" };
   const tokenKey = "toraCompanionSession";
+  const toraMemoryToggle = document.getElementById("toraMemoryToggle");
+  const toraMemoryPanel = document.getElementById("toraMemoryPanel");
+  if (toraMemoryToggle) toraMemoryToggle.hidden = true;
+  if (toraMemoryPanel) toraMemoryPanel.hidden = true;
   const setupProfile = $("companionSetupProfile");
   const setupToken = $("companionSetupToken");
   const copyVladaCode = $("companionCopyVladaCode");
@@ -106,11 +110,14 @@
     try { sessionStorage.removeItem(tokenKey); } catch {}
     $("companionAuth").hidden = false;
     $("companionChat").hidden = true;
+    if (toraMemoryToggle) toraMemoryToggle.hidden = true;
+    if (toraMemoryPanel) toraMemoryPanel.hidden = true;
     status("Войди в личный канал. У каждого участника свой пароль.");
   };
   const signedIn = profile => {
     state.profile = profile;
     window.ToraMemory?.setProfile(profile);
+    if (toraMemoryToggle) toraMemoryToggle.hidden = false;
     if (profile === "dima") {
       request("/invite/vlada").then(data => { state.vladaInvite = data.setupToken || ""; syncSetupCode(); }).catch(() => { state.vladaInvite = ""; syncSetupCode(); });
     } else {
