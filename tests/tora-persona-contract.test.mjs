@@ -111,11 +111,11 @@ test('D1 memory endpoint reads the selected profile and writes explicit memories
     body: JSON.stringify({ profile: 'vlada', action: 'upsert', text: 'Дима пишет музыку' }),
   }), env);
   assert.equal(post.status, 200);
-  assert.equal(calls[1].args[0], 'dima');
-  assert.equal(calls[1].args[1], 'Дима пишет музыку');
+  assert.equal(calls[1].args[1], 'dima');
+  assert.equal(calls[1].args[2], 'Дима пишет музыку');
 });
 
-test('D1 memory endpoint rejects unknown profiles and unsupported origins', async () => {
+test('D1 memory endpoint rejects unauthenticated access and unsupported origins', async () => {
   const workerModule = new Function('authenticate', 'handleCompanionRequest', worker.replace('export default {', 'return {'))(
     async () => null, async () => null
   );
