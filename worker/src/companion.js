@@ -185,6 +185,41 @@ export async function handleCompanionRequest(request, env) {
     if (!session) return response({ error: "Сначала войди в личный чат." }, 401, origin);
     const profile = session.profile;
 
+    if (route === "/change-password" && request.method === "POST") {
+      if (limited(`password-change:${session.tokenHash}`, 5)) {
+        return response({ error: "Слишком много попыток смены пароля. Попробуй через минуту." }, 429, origin);
+      }
+      const body = await readBody(request);
+      const currentPassword = typeof body?.currentPassword === "string" ? body.currentPassword : "";
+      const newPassword = typeof body?.newPassword === "string" ? body.newPassword : "";
+      if (currentPassword.length > 128 || newPassword.length < 16 || newPassword.length > 128) {
+        return response({ error: "Новый пароль должен содержать от 16 до 128 символов." }, 400, origin);
+      }
+      const user = await env.TORA_DB.prepare(
+        "SELECT password_salt AS salt, password_hash AS hash FROM companion_users WHERE profile = ?"
+      ).bind(profile).first();
+      if (!user) return response({ error: "Аккаунт не найден." }, 404, origin);
+      const currentHash = await passwordHash(currentPassword, user.salt, env.CHAT_PASSWORD_PEPPER);
+      if (!equalConstantTime(currentHash, user.hash)) {
+        return response({ error: "Текущий пароль не подошёл. Проверь его и попробуй ещё раз." }, 403, origin);
+      }
+      const newSalt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
+      const newHash = await passwordHash(newPassword, newSalt, env.CHAT_PASSWORD_PEPPER);
+      const now = Date.now();
+      const updated = await env.TORA_DB.prepare(
+        "UPDATE companion_users SET password_salt = ?, password_hash = ?, updated_at = ? " +
+        "WHERE profile = ? AND password_salt = ? AND password_hash = ?"
+      ).bind(newSalt, newHash, now, profile, user.salt, user.hash).run();
+      if (Number(updated.meta?.changes || 0) !== 1) {
+        return response({ error: "Данные аккаунта изменились. Повтори смену пароля." }, 409, origin);
+      }
+      // Keep the session that performed the change; revoke any other sessions for this profile.
+      await env.TORA_DB.prepare(
+        "UPDATE companion_sessions SET revoked_at = ? WHERE profile = ? AND token_hash != ? AND revoked_at IS NULL"
+      ).bind(now, profile, session.tokenHash).run();
+      return response({ ok: true, message: "Пароль изменён. Твоя переписка сохранена." }, 200, origin);
+    }
+
     // Polling and message limits are per authenticated session, never shared by everyone behind one IP.
     if (route === "/messages" && request.method === "GET" && limited(`read:${session.tokenHash}`, 60)) {
       return response({ error: "Слишком частые обновления чата. Попробуй через минуту." }, 429, origin);
