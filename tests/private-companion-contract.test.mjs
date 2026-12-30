@@ -105,3 +105,14 @@ test("Web Push is authenticated, device-scoped, encrypted, and keeps message tex
   assert.match(client, /pushSubscription\.toJSON/);
   assert.match(client, /Включить уведомления/);
 });
+
+ 
+test("read receipts are only written through the explicit visible-chat endpoint", () => {
+  const readRoute = worker.indexOf('route === "/messages/read" && request.method === "POST"');
+  const listRoute = worker.indexOf('route === "/messages" && request.method === "GET"', readRoute);
+  assert.ok(readRoute >= 0 && listRoute > readRoute);
+  const listHandler = worker.slice(listRoute, worker.indexOf('route === "/messages" && request.method === "POST"', listRoute));
+  assert.doesNotMatch(listHandler, /UPDATE companion_messages SET read_at/);
+  assert.match(client, /channelIsActuallyVisible\(\)/);
+  assert.match(client, /request\("\/messages\/read"/);
+});
