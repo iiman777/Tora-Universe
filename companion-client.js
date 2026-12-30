@@ -3,7 +3,7 @@
   const root = document.getElementById("companionChannel");
   if (!root || !endpoint) return;
   const $ = id => document.getElementById(id);
-  const state = { token: "", profile: "", timer: null, busy: false, lastMessageId: "" };
+  const state = { token: "", profile: "", timer: null, busy: false, lastMessageId: "", knownIncoming: new Set(), messagesInitialized: false, readPending: false };
   const tokenKey = "toraCompanionSession";
   const setupProfile = $("companionSetupProfile");
   const setupToken = $("companionSetupToken");
@@ -47,9 +47,15 @@
     const body = document.createElement("div");
     body.textContent = item.body;
     const meta = document.createElement("small");
-    meta.textContent = (item.sender === "dima" ? "Дима" : "Влада") + " · " + formatDate(item.createdAt);
+    const readLabel = item.sender === state.profile ? (item.readAt ? " · Прочитано" : " · Отправлено") : "";
+    meta.textContent = (item.sender === "dima" ? "Дима" : "Влада") + " · " + formatDate(item.createdAt) + readLabel;
     node.append(body, meta);
     $("companionLog").append(node);
+  };
+  const channelIsActuallyVisible = () => {
+    if (document.hidden || $("companionChat").hidden) return false;
+    const rect = root.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0;
   };
   const renderMessages = messages => {
     const log = $("companionLog");
@@ -59,11 +65,36 @@
     if (nearBottom) log.scrollTop = log.scrollHeight;
     state.lastMessageId = messages.at(-1)?.id || "";
   };
+  const notifyNewMessages = messages => {
+    const incoming = messages.filter(item => item.sender !== state.profile);
+    if (state.messagesInitialized && document.hidden && "Notification" in window && Notification.permission === "granted") {
+      for (const item of incoming) {
+        if (!state.knownIncoming.has(item.id)) {
+          new Notification(item.sender === "dima" ? "Новое сообщение от Димы" : "Новое сообщение от Влады", {
+            body: "У вас новое сообщение в личном чате.",
+            tag: "companion-" + item.id
+          });
+        }
+      }
+    }
+    for (const item of incoming) state.knownIncoming.add(item.id);
+    state.messagesInitialized = true;
+  };
+  const markIncomingRead = async () => {
+    if (!channelIsActuallyVisible() || state.readPending) return;
+    state.readPending = true;
+    try { await request("/messages/read", { method: "POST", body: {} }); }
+    catch (error) { console.warn("Не удалось обновить отметку прочтения:", error); }
+    finally { state.readPending = false; }
+  };
   const loadMessages = async () => {
-    if (!state.token || document.hidden) return;
+    if (!state.token) return;
     try {
       const data = await request("/messages");
-      renderMessages(data.messages || []);
+      const messages = data.messages || [];
+      notifyNewMessages(messages);
+      renderMessages(messages);
+      await markIncomingRead();
     } catch (error) { status(error.message, "error"); }
   };
   const startPolling = () => {
@@ -71,6 +102,22 @@
     state.timer = setInterval(loadMessages, 20000);
     loadMessages();
   };
+  const notificationButton = document.createElement("button");
+  notificationButton.type = "button";
+  notificationButton.className = "soft tiny";
+  notificationButton.textContent = "Включить уведомления";
+  notificationButton.addEventListener("click", async () => {
+    if (!("Notification" in window)) { status("Этот браузер не поддерживает уведомления.", "error"); return; }
+    const permission = await Notification.requestPermission();
+    if (permission === "granted") {
+      notificationButton.textContent = "Уведомления включены";
+      status("Уведомления включены для этого браузера. Сайт должен оставаться открытым.", "success");
+    } else {
+      status("Разрешение на уведомления не выдано. Проверь настройки сайта в браузере.", "error");
+    }
+  });
+  const toolbar = $("companionLogout")?.parentElement;
+  if (toolbar) toolbar.insertBefore(notificationButton, $("companionLogout"));
   const signOut = async (notify = true) => {
     clearInterval(state.timer);
     if (state.token && notify) { try { await request("/logout", { method: "POST" }); } catch {} }
@@ -172,9 +219,9 @@
   });
   $("companionLogout").addEventListener("click", () => signOut(true));
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) clearInterval(state.timer);
-    else if (state.token) startPolling();
+    if (state.token && !document.hidden) loadMessages();
   });
+  window.addEventListener("focus", () => { if (state.token) loadMessages(); });
   try {
     const saved = JSON.parse(sessionStorage.getItem(tokenKey) || "null");
     if (saved?.token && ["dima", "vlada"].includes(saved.profile)) {

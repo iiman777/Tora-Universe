@@ -232,10 +232,17 @@ export async function handleCompanionRequest(request, env) {
       return response({ profile, expiresAt: Date.now() + SESSION_MS }, 200, origin);
     }
 
-    if (route === "/messages" && request.method === "GET") {
+    if (route === "/messages/read" && request.method === "POST") {
+      if (limited(`read-receipt:${session.tokenHash}`, 60)) {
+        return response({ error: "Слишком частые обновления статуса прочтения." }, 429, origin);
+      }
       await env.TORA_DB.prepare(
         "UPDATE companion_messages SET read_at = ? WHERE sender != ? AND read_at IS NULL"
       ).bind(Date.now(), profile).run();
+      return response({ ok: true }, 200, origin);
+    }
+
+    if (route === "/messages" && request.method === "GET") {
       const result = await env.TORA_DB.prepare(
         "SELECT id, sender, body, created_at AS createdAt, read_at AS readAt FROM companion_messages ORDER BY created_at DESC LIMIT 100"
       ).all();
