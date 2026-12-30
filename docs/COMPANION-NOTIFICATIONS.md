@@ -4,7 +4,8 @@
 
 Base branch: `feature/tora-universe-night-one`  
 Implementation branch: `feature/companion-notifications-read-receipts`  
-Draft PR: https://github.com/iiman777/Tora-Universe/pull/42
+Merged PR #42: https://github.com/iiman777/Tora-Universe/pull/42
+Merge commit: `bba7991829e3fe83867d1c29288a1c57e4c07db3`
 
 ### Implemented in this branch
 
@@ -33,7 +34,15 @@ References:
 - Both VAPID values were generated locally and stored as Cloudflare Worker secrets on the correct Worker, explicitly targeted as `tora-universe-ai`.
 - Secret names verified with `wrangler secret list --name tora-universe-ai`: `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are present alongside the three existing private-chat secrets.
 - Secret values are not stored in Git, documentation, or chat messages.
-- The first attempted uploads targeted a different Worker because Wrangler resolved an unexpected default name; the correct Worker was then explicitly targeted. No production migration or deployment has been run yet.
+- The first attempted uploads targeted a different Worker because Wrangler resolved an unexpected default name; the correct Worker was then explicitly targeted. Both required VAPID secrets are confirmed on `tora-universe-ai`.
+
+### Deployment completed
+
+- D1 migration `0003_companion_push_subscriptions.sql` applied successfully to remote database `tora-universe-memory`.
+- Cloudflare Worker deployment workflow #26 succeeded. Deployed Worker: `tora-universe-ai`; version ID: `c432fdd4-d8d6-4aa1-a50b-e5ca384d907a`.
+- GitHub Pages deployment workflow #120 succeeded: https://iiman777.github.io/Tora-Universe/.
+- Pages/AI integrity workflow #136 succeeded on the merge commit.
+- Before merge, private companion checks #178 and persona/memory checks #115 passed; Worker dependency install and `wrangler deploy --dry-run` both passed.
 
 ### Device setup after deployment
 
@@ -45,11 +54,9 @@ References:
 
 ### Verification status
 
-- Private companion contract checks and Tora persona/memory checks passed on the current PR head.
-- The broader Pages/AI integrity workflow previously failed two stale assertions in `tests/tora-pages-ai-wiring.test.mjs` that expected a removed document-attachment UI. Those assertions have been corrected to check the current text-only composer.
-- A Worker dependency install and Wrangler dry-run bundle have been added to the private-channel CI workflow; results must be green before merging.
-- Production D1 migration and Worker/Pages deployment have not yet been run.
-- Real browser/device push delivery has not yet been verified; this requires the user and Vlada to enable notifications on their own devices.
+- All three PR checks passed on the final PR head. Two stale Pages assertions were corrected to match the current text-only Tora chat composer; no production feature was removed by that test correction.
+- Remote D1 migration and both production deployments completed successfully as recorded above.
+- Real browser/device push delivery has not yet been verified; this requires Dima and Vlada to enable notifications on their own devices and send a test message.
 
 ### Safety and privacy
 
