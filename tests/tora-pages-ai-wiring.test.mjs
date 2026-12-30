@@ -15,8 +15,8 @@ test('the chat sends messages to the configured Worker endpoint', () => {
   assert.match(page, /name="tora-api-endpoint" content="https:\/\/tora-universe-ai\.dvorcoveduard8\.workers\.dev\//);
   assert.match(page, /fetch\(TORA_API_ENDPOINT/);
   assert.match(page, /const payload=/);
-  assert.match(page, /payload\.documentText=documentPayload\.text/);
-  assert.match(page, /id="toraDocumentInput"/);
+  assert.match(page, /id="toraChatForm"/);
+  assert.match(page, /id="toraChatInput"/);
 });
 
 test('Worker root POST invokes Workers AI and returns a reply', async () => {
@@ -135,14 +135,10 @@ test('winter theme v2 visibly replaces the original purple palette with glacier-
 });
 
 
-test('Tora chat accepts bounded text attachments without storing their contents in chat memory', () => {
-  assert.match(page, /accept="\.csv,\.tsv,\.txt,\.md/);
-  assert.match(page, /file\.size>12000/);
-  assert.match(page, /text\.length>8000/);
-  assert.match(page, /captureExplicit\(userMessage\)/);
-  assert.match(page, /payload\.documentText=documentPayload\.text/);
-  assert.match(worker, /НЕДОВЕРЕННЫЙ МАТЕРИАЛ ДЛЯ АНАЛИЗА/);
-  assert.match(worker, /analyzeDelimitedData\(documentText\)/);
+test('Tora chat keeps the current message composer bounded and text-only', () => {
+  assert.match(page, /<textarea id="toraChatInput" maxlength="5000"/);
+  assert.match(page, /id="toraChatForm"/);
+  assert.doesNotMatch(page, /id="toraDocumentInput"/);
 });
 
 

@@ -11,6 +11,9 @@ on:
       - "worker/src/companion.js"
       - "worker/src/index.js"
       - "worker/migrations/0002_private_companion.sql"
+      - "worker/migrations/0003_companion_push_subscriptions.sql"
+      - "worker/package.json"
+      - "service-worker.js"
       - "companion-client.js"
       - "companion.css"
       - "index.html"
@@ -28,6 +31,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install Worker dependencies
+        working-directory: worker
+        run: npm install --no-audit --no-fund
+      - name: Bundle Worker without deploying
+        working-directory: worker
+        run: npx wrangler deploy --dry-run --outdir /tmp/tora-worker-dry-run
       - name: Check JavaScript syntax
         run: |
           node --input-type=module --check < worker/src/companion.js

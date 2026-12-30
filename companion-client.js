@@ -3,7 +3,7 @@
   const root = document.getElementById("companionChannel");
   if (!root || !endpoint) return;
   const $ = id => document.getElementById(id);
-  const state = { token: "", profile: "", timer: null, busy: false, lastMessageId: "" };
+  const state = { token: "", profile: "", timer: null, busy: false, lastMessageId: "", knownIncoming: new Set(), messagesInitialized: false, readPending: false };
   const tokenKey = "toraCompanionSession";
   const setupProfile = $("companionSetupProfile");
   const setupToken = $("companionSetupToken");
@@ -47,9 +47,15 @@
     const body = document.createElement("div");
     body.textContent = item.body;
     const meta = document.createElement("small");
-    meta.textContent = (item.sender === "dima" ? "Дима" : "Влада") + " · " + formatDate(item.createdAt);
+    const readLabel = item.sender === state.profile ? (item.readAt ? " · Прочитано" : " · Отправлено") : "";
+    meta.textContent = (item.sender === "dima" ? "Дима" : "Влада") + " · " + formatDate(item.createdAt) + readLabel;
     node.append(body, meta);
     $("companionLog").append(node);
+  };
+  const channelIsActuallyVisible = () => {
+    if (document.hidden || $("companionChat").hidden) return false;
+    const rect = root.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0;
   };
   const renderMessages = messages => {
     const log = $("companionLog");
@@ -59,11 +65,36 @@
     if (nearBottom) log.scrollTop = log.scrollHeight;
     state.lastMessageId = messages.at(-1)?.id || "";
   };
+  const notifyNewMessages = messages => {
+    const incoming = messages.filter(item => item.sender !== state.profile);
+    if (state.messagesInitialized && document.hidden && !pushSubscription && "Notification" in window && Notification.permission === "granted") {
+      for (const item of incoming) {
+        if (!state.knownIncoming.has(item.id)) {
+          new Notification(item.sender === "dima" ? "Новое сообщение от Димы" : "Новое сообщение от Влады", {
+            body: "У вас новое сообщение в личном чате.",
+            tag: "companion-" + item.id
+          });
+        }
+      }
+    }
+    for (const item of incoming) state.knownIncoming.add(item.id);
+    state.messagesInitialized = true;
+  };
+  const markIncomingRead = async () => {
+    if (!channelIsActuallyVisible() || state.readPending) return;
+    state.readPending = true;
+    try { await request("/messages/read", { method: "POST", body: {} }); }
+    catch (error) { console.warn("Не удалось обновить отметку прочтения:", error); }
+    finally { state.readPending = false; }
+  };
   const loadMessages = async () => {
-    if (!state.token || document.hidden) return;
+    if (!state.token) return;
     try {
       const data = await request("/messages");
-      renderMessages(data.messages || []);
+      const messages = data.messages || [];
+      notifyNewMessages(messages);
+      renderMessages(messages);
+      await markIncomingRead();
     } catch (error) { status(error.message, "error"); }
   };
   const startPolling = () => {
@@ -71,6 +102,74 @@
     state.timer = setInterval(loadMessages, 20000);
     loadMessages();
   };
+  const notificationButton = document.createElement("button");
+  notificationButton.type = "button";
+  notificationButton.className = "soft tiny";
+  notificationButton.textContent = "Включить уведомления";
+  const decodeVapidKey = value => {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const raw = atob((value + padding).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(raw, char => char.charCodeAt(0));
+  };
+  let serviceWorkerRegistration = null;
+  let pushSubscription = null;
+  const refreshPushButton = async () => {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+    try {
+      serviceWorkerRegistration = await navigator.serviceWorker.getRegistration("./");
+      pushSubscription = await serviceWorkerRegistration?.pushManager.getSubscription();
+      if (pushSubscription) notificationButton.textContent = "Отключить уведомления";
+    } catch (error) { console.warn("Не удалось проверить push-подписку:", error); }
+  };
+  notificationButton.addEventListener("click", async () => {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      status("Этот браузер не поддерживает фоновые push-уведомления.", "error");
+      return;
+    }
+    notificationButton.disabled = true;
+    try {
+      if (pushSubscription) {
+        const endpointUrl = pushSubscription.endpoint;
+        await pushSubscription.unsubscribe();
+        await request("/push/unsubscribe", { method: "POST", body: { endpoint: endpointUrl } });
+        pushSubscription = null;
+        notificationButton.textContent = "Включить уведомления";
+        status("Уведомления отключены на этом устройстве.", "success");
+        return;
+      }
+      const permission = Notification.permission === "granted"
+        ? "granted" : await Notification.requestPermission();
+      if (permission !== "granted") {
+        status("Разрешение не выдано. Разреши уведомления в настройках браузера.", "error");
+        return;
+      }
+      const config = await request("/push/config");
+      if (!config.enabled || !config.publicKey) throw new Error("Серверные push-уведомления ещё не настроены.");
+      serviceWorkerRegistration = await navigator.serviceWorker.register("./service-worker.js", {
+        scope: "./", updateViaCache: "none"
+      });
+      await navigator.serviceWorker.ready;
+      pushSubscription = await serviceWorkerRegistration.pushManager.getSubscription();
+      if (!pushSubscription) {
+        pushSubscription = await serviceWorkerRegistration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeVapidKey(config.publicKey)
+        });
+      }
+      await request("/push/subscribe", {
+        method: "POST",
+        body: pushSubscription.toJSON()
+      });
+      notificationButton.textContent = "Отключить уведомления";
+      status("Фоновые уведомления включены на этом устройстве.", "success");
+    } catch (error) {
+      status(error.message || "Не удалось включить уведомления.", "error");
+    } finally {
+      notificationButton.disabled = false;
+    }
+  });
+  const toolbar = $("companionLogout")?.parentElement;
+  if (toolbar) toolbar.insertBefore(notificationButton, $("companionLogout"));
   const signOut = async (notify = true) => {
     clearInterval(state.timer);
     if (state.token && notify) { try { await request("/logout", { method: "POST" }); } catch {} }
@@ -87,6 +186,7 @@
     $("companionIdentity").textContent = profile === "dima" ? "Ты вошёл как Дима" : "Ты вошла как Влада";
     status("Личный канал подключён.", "success");
     startPolling();
+    refreshPushButton();
   };
   $("companionLogin").addEventListener("submit", async event => {
     event.preventDefault();
@@ -172,9 +272,9 @@
   });
   $("companionLogout").addEventListener("click", () => signOut(true));
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) clearInterval(state.timer);
-    else if (state.token) startPolling();
+    if (state.token && !document.hidden) loadMessages();
   });
+  window.addEventListener("focus", () => { if (state.token) loadMessages(); });
   try {
     const saved = JSON.parse(sessionStorage.getItem(tokenKey) || "null");
     if (saved?.token && ["dima", "vlada"].includes(saved.profile)) {

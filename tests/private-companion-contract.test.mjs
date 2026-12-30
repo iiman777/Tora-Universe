@@ -81,3 +81,38 @@ test("Worker deployment applies D1 migrations before publishing and setup helper
   assert.match(setupScript, /CHAT_PASSWORD_PEPPER/);
   assert.match(setupScript, /0365c74e09a22ac19a034ee14ed4192b/);
 });
+
+
+test("Web Push is authenticated, device-scoped, encrypted, and keeps message text private", async () => {
+  const pushMigration = await readFile(new URL("../worker/migrations/0003_companion_push_subscriptions.sql", import.meta.url), "utf8");
+  const serviceWorker = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
+  const packageJson = JSON.parse(await readFile(new URL("../worker/package.json", import.meta.url), "utf8"));
+  assert.match(pushMigration, /CREATE TABLE IF NOT EXISTS companion_push_subscriptions/);
+  assert.match(worker, /route === "\/push\/subscribe"/);
+  assert.match(worker, /route === "\/push\/unsubscribe"/);
+  assert.match(worker, /route === "\/push\/config"/);
+  assert.match(worker, /Authorization/);
+  assert.match(worker, /PUSH_HOSTS/);
+  assert.match(worker, /status === 404 \|\| result\.status === 410/);
+  assert.match(worker, /buildPushPayload/);
+  assert.match(worker, /У вас новое сообщение в личном чате/);
+  assert.doesNotMatch(worker, /data:\s*\{\s*title:[^}]*message/);
+  assert.match(serviceWorker, /addEventListener\("push"/);
+  assert.match(serviceWorker, /У вас новое сообщение в личном чате/);
+  assert.doesNotMatch(serviceWorker, /event\.data\.json\(\).*body/);
+  assert.equal(packageJson.dependencies["@block65/webcrypto-web-push"], "2.0.0");
+  assert.match(client, /pushManager\.subscribe/);
+  assert.match(client, /pushSubscription\.toJSON/);
+  assert.match(client, /Включить уведомления/);
+});
+
+ 
+test("read receipts are only written through the explicit visible-chat endpoint", () => {
+  const readRoute = worker.indexOf('route === "/messages/read" && request.method === "POST"');
+  const listRoute = worker.indexOf('route === "/messages" && request.method === "GET"', readRoute);
+  assert.ok(readRoute >= 0 && listRoute > readRoute);
+  const listHandler = worker.slice(listRoute, worker.indexOf('route === "/messages" && request.method === "POST"', listRoute));
+  assert.doesNotMatch(listHandler, /UPDATE companion_messages SET read_at/);
+  assert.match(client, /channelIsActuallyVisible\(\)/);
+  assert.match(client, /request\("\/messages\/read"/);
+});
