@@ -3,7 +3,7 @@ const MAX_TEXT = 2400;
 const MAX_CONTEXT = 2400;
 const MAX_AUDIO_BYTES = 1024 * 1024;
 const JOB_TTL = 60 * 60;
-const LEASE_SECONDS = 180;
+const LEASE_SECONDS = 420;
 const MAX_ATTEMPTS = 3;
 
 function json(data, status = 200, origin = ORIGIN) {
