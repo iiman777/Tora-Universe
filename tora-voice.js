@@ -31,9 +31,9 @@
       const job = await queued.json();
       if (!queued.ok || !job.id) throw new Error(job.error || "queue_failed");
 
-      for (let attempt = 0; attempt < 75; attempt++) {
+      for (let attempt = 0; attempt < 125; attempt++) {
         await sleep(2400);
-        const check = await fetch(endpoint + "/voice/status?id=" + encodeURIComponent(job.id), { cache: "no-store" });
+        const check = await fetch(endpoint + "/voice/status?id=" + encodeURIComponent(job.id), { cache: "no-store", signal: AbortSignal.timeout(10000) });
         const state = await check.json();
         if (state.status === "ready") {
           button.disabled = false;
@@ -45,7 +45,7 @@
               if (!audioResponse.ok) throw new Error("audio_unavailable");
               const blob = await audioResponse.blob();
               const player = new Audio(URL.createObjectURL(blob));
-              player.onended = () => URL.revokeObjectURL(player.src);
+              player.onended = () => URL.revokeObjectURL(player.src);\n              player.onerror = () => URL.revokeObjectURL(player.src);
               await player.play();
             } catch {
               status.textContent = "Не удалось воспроизвести. Попробуй нажать ещё раз.";
