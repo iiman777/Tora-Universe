@@ -73,3 +73,12 @@ Cloudflare Worker secrets устанавливаются вне Git:
 - Workflow deploy-worker обновлён: на следующем deploy он применит D1 migrations до публикации Worker.
 - Локальная SQLite-проверка подтвердила, что migration 0002 выполняется повторно без ошибки, создаёт четыре ожидаемые таблицы и индексы; ограничение sender CHECK работает.
 - Remote D1 migration, Worker secrets, live auth/chat tests, browser E2E и mobile QA пока не подтверждены.
+
+## Password recovery / change — 2026-12-30
+
+- Added authenticated `POST /companion/change-password`: the current password is verified against the existing profile hash before a new random salt and PBKDF2 hash are stored.
+- The active session that performs the change remains valid; other active sessions for that same profile are revoked.
+- The route updates only `companion_users`; it does not delete or rewrite `companion_messages`, user rows, or the other profile.
+- Added a password-change panel inside the authenticated chat. The user must know the current password and choose a new password of 16–128 characters.
+- Removed Vlada's invite secret from the public `companion-client.js` asset. Existing accounts log in with their existing password; invite codes are not password-recovery tokens.
+- User flow: select Vlada → sign in with the code she used as her password → open “Сменить пароль” → enter current code and a new password twice.
