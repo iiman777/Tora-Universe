@@ -28,20 +28,12 @@ References:
 - https://www.rfc-editor.org/rfc/rfc8291
 - https://www.rfc-editor.org/rfc/rfc8292
 
-### Required operator setup before deployment
+### Operator setup completed
 
-1. Generate a VAPID key pair locally (do not commit the private key):
-   ```powershell
-   npx --yes web-push generate-vapid-keys
-   ```
-2. From `worker/`, store both generated keys as Cloudflare secrets:
-   ```powershell
-   npx wrangler secret put VAPID_PUBLIC_KEY
-   npx wrangler secret put VAPID_PRIVATE_KEY
-   ```
-   Paste the corresponding key when each command prompts. Neither key needs to be committed to Git; never paste the private key into chat.
-3. Apply migration `worker/migrations/0003_companion_push_subscriptions.sql` to the production D1 database using Wrangler's remote D1 migration command.
-4. Install dependencies (`npm install` from `worker/`) and deploy Worker, then publish the Pages branch only after review and tests.
+- Both VAPID values were generated locally and stored as Cloudflare Worker secrets on the correct Worker, explicitly targeted as `tora-universe-ai`.
+- Secret names verified with `wrangler secret list --name tora-universe-ai`: `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are present alongside the three existing private-chat secrets.
+- Secret values are not stored in Git, documentation, or chat messages.
+- The first attempted uploads targeted a different Worker because Wrangler resolved an unexpected default name; the correct Worker was then explicitly targeted. No production migration or deployment has been run yet.
 
 ### Device setup after deployment
 
@@ -53,12 +45,11 @@ References:
 
 ### Verification status
 
-- Previous checkpoint: client and Worker syntax checks passed before Web Push was added.
-- This Web Push update has not yet been run through a local dependency install, Worker tests, or real browser/device push delivery.
-- No migration has been applied to production.
-- No VAPID key pair or Cloudflare secret has been configured.
-- No Worker or Pages deployment has been performed.
-- Do not merge PR #42 until dependency bundling, D1 migration, Worker tests, and real-device delivery are verified.
+- Private companion contract checks and Tora persona/memory checks passed on the current PR head.
+- The broader Pages/AI integrity workflow previously failed two stale assertions in `tests/tora-pages-ai-wiring.test.mjs` that expected a removed document-attachment UI. Those assertions have been corrected to check the current text-only composer.
+- A Worker dependency install and Wrangler dry-run bundle have been added to the private-channel CI workflow; results must be green before merging.
+- Production D1 migration and Worker/Pages deployment have not yet been run.
+- Real browser/device push delivery has not yet been verified; this requires the user and Vlada to enable notifications on their own devices.
 
 ### Safety and privacy
 
