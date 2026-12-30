@@ -1,25 +1,32 @@
 # Tora Voice Bridge — контрольная точка 2026-12-30
 
-## Ветка и состояние
-- Ветка: feature/tora-voice-bridge-live
-- База: feature/tora-universe-night-one (текущая ветка публикации Pages).
-- Отдельный Worker: tora-voice-bridge.
-- Активный AI Worker tora-universe-ai не менялся и не деплоился.
-- index.html подключается отдельным безопасным PowerShell-патчером после локальной проверки; он поддерживает текущий addToraMessage с sources/webSearch и старый вариант.
+## Ветка и публикация
+- PR #44: merged в `feature/tora-universe-night-one`.
+- Merge commit: `cddd8fa5d3f81dd324e2b10b8bc97742f82bff27`.
+- В Pages отправлены workflow Deploy Tora Universe, Pages build and deployment и Tora Pages and AI integrity; на момент записи ожидают выполнения.
+- Локальная рабочая ветка пользователя не должна сбрасываться или очищаться: возможны собственные незакоммиченные изменения.
 
-## Реализовано
-- voice-bridge/src/index.js: очередь, polling статуса, выдача MP3, bearer-auth агента, lease/retry/TTL и лимиты.
-- voice-bridge/migrations/0004_tora_voice_jobs.sql: только новая таблица tora_voice_jobs.
-- voice-bridge/wrangler.toml: отдельный Worker и существующий D1 tora-universe-memory.
-- voice-bridge/agent/tora_voice_agent.py: вызывает существующий tora_speak_fish.py, конвертирует WAV в MP3.
-- tora-voice.js: браузерный статус и кнопка воспроизведения.
-- tools/Enable-ToraVoice.ps1: точечное изменение index.html с backup.
-- tools/Setup-ToraVoiceAgent.ps1: локальный secret/config без помещения секрета в Git.
+## Инфраструктура — подтверждено
+- D1 migration `0004_tora_voice_jobs.sql` успешно применена к `tora-universe-memory`; добавлена только таблица `tora_voice_jobs`.
+- Отдельный Worker `tora-voice-bridge` успешно развернут, version `aebe4a39-3ab7-43ab-aa62-019a1b083c63`.
+- Secret `TORA_VOICE_AGENT_TOKEN` успешно установлен.
+- Локальный конфиг создан в `C:\\ToraVoice\\config\\voice-agent.json`.
+- Агент стартует, но запрос `GET /agent/next` пока возвращает HTTPError. Точный статус ещё не получен.
 
-## Не менялось
-- AI-провайдер и активный Worker tora-universe-ai.
-- Приватная переписка, память, push subscriptions и их таблицы.
-- Fish/Qwen пайплайн, make_prompt и эталонные WAV.
+## Реализация
+- `index.html` подключает отдельный `tora-voice.js`; ответ текстом отображается сразу, затем появляется кнопка воспроизведения.
+- `voice-bridge/agent/tora_voice_agent.py` вызывает текущий `C:\\ToraVoice\\tora_speak_fish.py`, конвертирует WAV в MP3 и отправляет результат в Worker.
+- Агент дополнен выводом HTTP-кода и ответа Worker, чтобы следующая попытка показывала первопричину, а не только `HTTPError`.
+- Setup использует совместимый с прежним .NET API генератор криптографического токена.
 
-## Не выполнено
-Локальные проверки, миграция 0004, deploy voice bridge, установка secret, запуск агента и end-to-end проверка ещё не выполнены. До этого озвучка не считается работающей.
+## Сохранено без изменений
+- Активный AI Worker `tora-universe-ai` и его модель.
+- Существующие таблицы памяти, приватный чат и push.
+- Fish/Qwen пайплайн, `make_prompt`, эталонные WAV и одобренные выходные аудиофайлы.
+- Основная рабочая копия и её незакоммиченные файлы.
+
+## Осталось до подтверждения результата
+1. Обновить локальный файл агента из merged ветки, не затрагивая локальный `index.html`.
+2. Перезапустить агента; он теперь выведет точный HTTP-код/ответ при отказе.
+3. Устранить возможный auth/config отказ, если он останется.
+4. Проверить на опубликованном сайте реальную генерацию MP3 и воспроизведение на iPhone.
