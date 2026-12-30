@@ -1,5 +1,4 @@
 param(
-    [string]$Root = (Split-Path -Parent $PSScriptRoot),
     [string]$Python = "C:\ToraVoice\Scripts\python.exe",
     [string]$Config = "C:\ToraVoice\config\voice-agent.json"
 )
