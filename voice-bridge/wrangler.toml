@@ -1,0 +1,11 @@
+name = "tora-voice-bridge"
+account_id = "0365c74e09a22ac19a034ee14ed4192b"
+main = "src/index.js"
+compatibility_date = "2026-12-30"
+workers_dev = true
+
+[[d1_databases]]
+binding = "TORA_DB"
+database_name = "tora-universe-memory"
+database_id = "9298d439-c923-4a03-b33d-ff3e427d3e25"
+migrations_dir = "migrations"
