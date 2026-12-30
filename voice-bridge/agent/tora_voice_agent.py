@@ -9,7 +9,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-CONFIG = Path(os.environ.get("TORA_VOICE_CONFIG", r"C:\\ToraVoice\\config\\voice-agent.json"))
+CONFIG = Path(os.environ.get("TORA_VOICE_CONFIG", r"C:\ToraVoice\config\voice-agent.json"))
 POLL_SECONDS = 3
 
 
