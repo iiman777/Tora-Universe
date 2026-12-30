@@ -106,14 +106,66 @@
   notificationButton.type = "button";
   notificationButton.className = "soft tiny";
   notificationButton.textContent = "Включить уведомления";
+  const decodeVapidKey = value => {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const raw = atob((value + padding).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(raw, char => char.charCodeAt(0));
+  };
+  let serviceWorkerRegistration = null;
+  let pushSubscription = null;
+  const refreshPushButton = async () => {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+    try {
+      serviceWorkerRegistration = await navigator.serviceWorker.getRegistration("./");
+      pushSubscription = await serviceWorkerRegistration?.pushManager.getSubscription();
+      if (pushSubscription) notificationButton.textContent = "Отключить уведомления";
+    } catch (error) { console.warn("Не удалось проверить push-подписку:", error); }
+  };
   notificationButton.addEventListener("click", async () => {
-    if (!("Notification" in window)) { status("Этот браузер не поддерживает уведомления.", "error"); return; }
-    const permission = await Notification.requestPermission();
-    if (permission === "granted") {
-      notificationButton.textContent = "Уведомления включены";
-      status("Уведомления включены для этого браузера. Сайт должен оставаться открытым.", "success");
-    } else {
-      status("Разрешение на уведомления не выдано. Проверь настройки сайта в браузере.", "error");
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      status("Этот браузер не поддерживает фоновые push-уведомления.", "error");
+      return;
+    }
+    notificationButton.disabled = true;
+    try {
+      if (pushSubscription) {
+        const endpointUrl = pushSubscription.endpoint;
+        await pushSubscription.unsubscribe();
+        await request("/push/unsubscribe", { method: "POST", body: { endpoint: endpointUrl } });
+        pushSubscription = null;
+        notificationButton.textContent = "Включить уведомления";
+        status("Уведомления отключены на этом устройстве.", "success");
+        return;
+      }
+      const permission = Notification.permission === "granted"
+        ? "granted" : await Notification.requestPermission();
+      if (permission !== "granted") {
+        status("Разрешение не выдано. Разреши уведомления в настройках браузера.", "error");
+        return;
+      }
+      const config = await request("/push/config");
+      if (!config.enabled || !config.publicKey) throw new Error("Серверные push-уведомления ещё не настроены.");
+      serviceWorkerRegistration = await navigator.serviceWorker.register("./service-worker.js", {
+        scope: "./", updateViaCache: "none"
+      });
+      await navigator.serviceWorker.ready;
+      pushSubscription = await serviceWorkerRegistration.pushManager.getSubscription();
+      if (!pushSubscription) {
+        pushSubscription = await serviceWorkerRegistration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeVapidKey(config.publicKey)
+        });
+      }
+      await request("/push/subscribe", {
+        method: "POST",
+        body: pushSubscription.toJSON()
+      });
+      notificationButton.textContent = "Отключить уведомления";
+      status("Фоновые уведомления включены на этом устройстве.", "success");
+    } catch (error) {
+      status(error.message || "Не удалось включить уведомления.", "error");
+    } finally {
+      notificationButton.disabled = false;
     }
   });
   const toolbar = $("companionLogout")?.parentElement;
@@ -134,6 +186,7 @@
     $("companionIdentity").textContent = profile === "dima" ? "Ты вошёл как Дима" : "Ты вошла как Влада";
     status("Личный канал подключён.", "success");
     startPolling();
+    refreshPushButton();
   };
   $("companionLogin").addEventListener("submit", async event => {
     event.preventDefault();
