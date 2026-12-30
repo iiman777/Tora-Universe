@@ -55,18 +55,18 @@ function equalConstantTime(a, b) {
   for (let i = 0; i < length; i++) diff |= (left[i] || 0) ^ (right[i] || 0);
   return diff === 0;
 }
-function limited(ip) {
+function limited(key, maxRequests = 60) {
   const now = Date.now();
-  const entry = limiter.get(ip);
+  const entry = limiter.get(key);
   if (!entry || now - entry.start > 60_000) {
-    limiter.set(ip, { start: now, count: 1 });
+    limiter.set(key, { start: now, count: 1 });
     if (limiter.size > 2_000) {
-      for (const [key, value] of limiter) if (now - value.start > 60_000) limiter.delete(key);
+      for (const [storedKey, value] of limiter) if (now - value.start > 60_000) limiter.delete(storedKey);
     }
     return false;
   }
   entry.count += 1;
-  return entry.count > 12;
+  return entry.count > maxRequests;
 }
 async function readBody(request) {
   const declared = Number(request.headers.get("content-length") || 0);
@@ -122,8 +122,6 @@ export async function handleCompanionRequest(request, env) {
   if (!env.TORA_DB) return response({ error: "Private channel storage is not configured." }, 503, origin);
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  if (limited(ip)) return response({ error: "Слишком много запросов. Попробуй позже." }, 429, origin);
-
   const route = url.pathname.slice("/companion".length);
   try {
     if ((route === "/setup" || route === "/login") && request.method === "POST") {
@@ -186,6 +184,14 @@ export async function handleCompanionRequest(request, env) {
     const session = await authenticate(request, env.TORA_DB);
     if (!session) return response({ error: "Сначала войди в личный чат." }, 401, origin);
     const profile = session.profile;
+
+    // Polling and message limits are per authenticated session, never shared by everyone behind one IP.
+    if (route === "/messages" && request.method === "GET" && limited(`read:${session.tokenHash}`, 60)) {
+      return response({ error: "Слишком частые обновления чата. Попробуй через минуту." }, 429, origin);
+    }
+    if (route === "/messages" && request.method === "POST" && limited(`send:${session.tokenHash}`, 30)) {
+      return response({ error: "Слишком много отправленных сообщений. Попробуй через минуту." }, 429, origin);
+    }
 
     if (route === "/me" && request.method === "GET") {
       return response({ profile, expiresAt: Date.now() + SESSION_MS }, 200, origin);
