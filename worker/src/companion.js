@@ -44,7 +44,7 @@ async function sendPrivatePush(env, recipient) {
           data: { title: "Новое сообщение", body: "У вас новое сообщение в личном чате." },
           options: { ttl: 60, urgency: "high" },
         }, subscription, vapid);
-        const result = await fetch(row.endpoint, payload);
+        const result = await fetch(row.endpoint, { ...payload, redirect: "manual" });
         if (result.status === 404 || result.status === 410) {
           await env.TORA_DB.prepare("DELETE FROM companion_push_subscriptions WHERE endpoint_hash = ?")
             .bind(row.endpointHash).run();
@@ -257,6 +257,15 @@ export async function handleCompanionRequest(request, env) {
       }
       const now = Date.now();
       const endpointHash = await digest(endpoint.href);
+      const existing = await env.TORA_DB.prepare(
+        "SELECT endpoint_hash FROM companion_push_subscriptions WHERE endpoint_hash = ? AND profile = ?"
+      ).bind(endpointHash, profile).first();
+      const count = await env.TORA_DB.prepare(
+        "SELECT COUNT(*) AS total FROM companion_push_subscriptions WHERE profile = ?"
+      ).bind(profile).first();
+      if (!existing && Number(count?.total || 0) >= 10) {
+        return response({ error: "Для одного аккаунта можно подключить не более 10 устройств." }, 429, origin);
+      }
       await env.TORA_DB.prepare(
         "INSERT INTO companion_push_subscriptions (endpoint_hash, profile, endpoint, p256dh, auth, created_at, updated_at) " +
         "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint_hash) DO UPDATE SET " +
