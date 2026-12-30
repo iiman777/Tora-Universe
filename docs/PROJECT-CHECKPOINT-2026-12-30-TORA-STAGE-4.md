@@ -37,3 +37,10 @@
 - Fixed the composer by making the controls row span the full grid width, allowing the file hint to wrap, and aligning the send button at the row end. Removed the duplicated inline layout styles.
 - Change committed on the existing PR #41 branch as `642c63e`. No Production Worker, D1 data, secrets, or default branch changes.
 - CI/Cloudflare preview status for this new commit: pending verification.
+
+
+## Chat simplification — 2026-12-30
+- Removed the file-attachment control and its CSV/TSV/TXT parsing path from Tora's chat composer; chat is now message-first with a single send action.
+- Removed the related client-side attachment state and request payload fields. Ordinary chat history, memory retrieval, authenticated Worker requests, and web research flow remain unchanged.
+- Committed on PR #41 branch: `d2c32d6`. No Production resources, D1 data, secrets, or default branch changes.
+- CI/Cloudflare preview status for this commit: pending verification.
