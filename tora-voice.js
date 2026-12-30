@@ -26,7 +26,8 @@
       const queued = await fetch(endpoint + "/voice/enqueue", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: reply.slice(0, 2400), context: context.slice(-4).map(x => x.content || "").join("\n").slice(0, 2400) })
+        body: JSON.stringify({ text: reply.slice(0, 2400), context: context.slice(-4).map(x => x.content || "").join("\n").slice(0, 2400) }),
+        signal: AbortSignal.timeout(10000)
       });
       const job = await queued.json();
       if (!queued.ok || !job.id) throw new Error(job.error || "queue_failed");
@@ -41,11 +42,12 @@
           status.textContent = "Голос готов ♡";
           button.onclick = async () => {
             try {
-              const audioResponse = await fetch(endpoint + "/voice/audio?id=" + encodeURIComponent(job.id), { cache: "no-store" });
+              const audioResponse = await fetch(endpoint + "/voice/audio?id=" + encodeURIComponent(job.id), { cache: "no-store", signal: AbortSignal.timeout(15000) });
               if (!audioResponse.ok) throw new Error("audio_unavailable");
               const blob = await audioResponse.blob();
               const player = new Audio(URL.createObjectURL(blob));
-              player.onended = () => URL.revokeObjectURL(player.src);\n              player.onerror = () => URL.revokeObjectURL(player.src);
+              player.onended = () => URL.revokeObjectURL(player.src);
+              player.onerror = () => URL.revokeObjectURL(player.src);
               await player.play();
             } catch {
               status.textContent = "Не удалось воспроизвести. Попробуй нажать ещё раз.";
