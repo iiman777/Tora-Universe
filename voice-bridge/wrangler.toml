@@ -8,3 +8,4 @@ workers_dev = true
 binding = "TORA_DB"
 database_name = "tora-universe-memory"
 database_id = "9298d439-c923-4a03-b33d-ff3e427d3e25"
+migrations_dir = "migrations"
