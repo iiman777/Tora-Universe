@@ -8,7 +8,6 @@ workers_dev = true
 binding = "AI"
 
 [vars]
-VAPID_PUBLIC_KEY = "CONFIGURE_WITH_GENERATED_PUBLIC_KEY"
 VAPID_SUBJECT = "https://iiman777.github.io/Tora-Universe/"
 
 [[d1_databases]]
