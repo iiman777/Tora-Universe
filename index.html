@@ -679,6 +679,33 @@ body.new-year-heist-mode #companionChannel .companion-intro{line-height:1.55}
 }
 @media(prefers-reduced-motion:reduce){body.new-year-heist-mode .holiday-tree-art:before,body.new-year-heist-mode .holiday-tree-art:after{animation:none}}
 </style>
+
+<style id="tora-two-chats-only">
+/* Минимальный стартовый экран: только AI-чат Торы и отдельный личный канал. Игровая разметка и сохранения не удаляются. */
+body.new-year-heist-mode .top,
+body.new-year-heist-mode .holiday-banner,
+body.new-year-heist-mode .holiday-intro,
+body.new-year-heist-mode #profilePanel,
+body.new-year-heist-mode footer,
+body.new-year-heist-mode main>section:not(#tora):not(#companionChannel){display:none!important}
+body.new-year-heist-mode main{width:min(100% - 24px,760px);max-width:760px;margin:0 auto;padding:clamp(16px,3vw,30px) 0 42px}
+body.new-year-heist-mode #tora{margin:0 0 14px;padding:0;border:0;background:transparent;box-shadow:none}
+body.new-year-heist-mode #tora>h2,
+body.new-year-heist-mode #tora>.sub,
+body.new-year-heist-mode #tora .pet-area{display:none!important}
+body.new-year-heist-mode #tora .tora-chat{display:block!important;margin:0;padding:16px;border-color:#e7d4ff44;background:linear-gradient(145deg,#29213fef,#17152df5);box-shadow:0 14px 36px #08061555}
+body.new-year-heist-mode #tora .tora-chat-head{align-items:center}
+body.new-year-heist-mode #tora .tora-chat-head .actions{display:none!important}
+body.new-year-heist-mode #companionChannel{display:block!important;margin:0;padding:clamp(16px,3vw,22px);border:1px solid #ffffff25;border-radius:22px;background:linear-gradient(145deg,#28203fee,#17152df5);box-shadow:0 14px 36px #08061555}
+body.new-year-heist-mode #companionChannel .universe-heading{margin-bottom:12px}
+body.new-year-heist-mode #companionChannel .universe-heading h2{font-size:clamp(1.4rem,4vw,1.8rem)}
+body.new-year-heist-mode #companionChannel .companion-intro{line-height:1.55}
+@media(max-width:520px){
+ body.new-year-heist-mode main{width:calc(100% - 20px);padding-top:12px}
+ body.new-year-heist-mode #tora .tora-chat{padding:13px}
+}
+</style>
+
 </head>
 <body class="new-year-heist-mode">
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div><div class="holiday-snow" aria-hidden="true"><i style="--x:11%;--y:7vh;--s:3.5px;--d:14s;--t:0s"></i><i style="--x:48%;--y:30vh;--s:3px;--d:17s;--t:-3s"></i><i style="--x:85%;--y:53vh;--s:4px;--d:20s;--t:-6s"></i><i style="--x:22%;--y:76vh;--s:2px;--d:23s;--t:-9s"></i><i style="--x:59%;--y:3vh;--s:3.5px;--d:26s;--t:-12s"></i><i style="--x:96%;--y:26vh;--s:4px;--d:29s;--t:-15s"></i><i style="--x:33%;--y:49vh;--s:2px;--d:32s;--t:-18s"></i><i style="--x:70%;--y:72vh;--s:3px;--d:14s;--t:-2s"></i><i style="--x:7%;--y:95vh;--s:3.5px;--d:17s;--t:-5s"></i><i style="--x:44%;--y:22vh;--s:2px;--d:20s;--t:-8s"></i><i style="--x:81%;--y:45vh;--s:3px;--d:23s;--t:-11s"></i><i style="--x:18%;--y:68vh;--s:4px;--d:26s;--t:-14s"></i><i style="--x:55%;--y:91vh;--s:3.5px;--d:29s;--t:-17s"></i><i style="--x:92%;--y:18vh;--s:3px;--d:32s;--t:-1s"></i><i style="--x:29%;--y:41vh;--s:4px;--d:14s;--t:-4s"></i><i style="--x:66%;--y:64vh;--s:2px;--d:17s;--t:-7s"></i><i style="--x:3%;--y:87vh;--s:3.5px;--d:20s;--t:-10s"></i><i style="--x:40%;--y:14vh;--s:4px;--d:23s;--t:-13s"></i><i style="--x:77%;--y:37vh;--s:2px;--d:26s;--t:-16s"></i><i style="--x:14%;--y:60vh;--s:3px;--d:29s;--t:0s"></i><i style="--x:51%;--y:83vh;--s:3.5px;--d:32s;--t:-3s"></i><i style="--x:88%;--y:10vh;--s:2px;--d:14s;--t:-6s"></i><i style="--x:25%;--y:33vh;--s:3px;--d:17s;--t:-9s"></i><i style="--x:62%;--y:56vh;--s:4px;--d:20s;--t:-12s"></i><i style="--x:99%;--y:79vh;--s:3.5px;--d:23s;--t:-15s"></i><i style="--x:36%;--y:6vh;--s:3px;--d:26s;--t:-18s"></i></div>
