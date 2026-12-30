@@ -149,11 +149,11 @@ test('Tora chat accepts bounded text attachments without storing their contents 
 test('private companion password changes verify the current password and preserve chat history', async () => {
   const companion = await readFile(new URL('../worker/src/companion.js', import.meta.url), 'utf8');
   const client = await readFile(new URL('../companion-client.js', import.meta.url), 'utf8');
-  assert.match(companion, /route === "\\/change-password"/);
+  assert.match(companion, /route === "\/change-password"/);
   assert.match(companion, /passwordHash\(currentPassword, user\.salt, env\.CHAT_PASSWORD_PEPPER\)/);
   assert.match(companion, /UPDATE companion_users SET password_salt = \?, password_hash = \?, updated_at = \?/);
   assert.match(companion, /UPDATE companion_sessions SET revoked_at = \? WHERE profile = \? AND token_hash != \?/);
-  assert.match(client, /request\("\\/change-password"/);
+  assert.match(client, /request\("\/change-password"/);
   assert.match(page, /id="companionPasswordChange"/);
   assert.doesNotThrow(() => new Function(client));
 });
