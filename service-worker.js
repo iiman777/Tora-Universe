@@ -10,8 +10,6 @@ self.addEventListener("push", event => {
       body: "У вас новое сообщение в личном чате.",
       tag: "tora-companion-message",
       renotify: true,
-      icon: "./assets/tora-icon-192.png",
-      badge: "./assets/tora-badge-96.png",
       data: { url: self.registration.scope + "#companionChannel" }
     });
   })());
