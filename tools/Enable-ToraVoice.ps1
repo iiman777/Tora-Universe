@@ -14,7 +14,7 @@ if ($html -notmatch 'name="tora-voice-endpoint"') {
     if (!$html.Contains($meta)) { throw "Expected Tora API meta tag not found; no changes made." }
     $html = $html.Replace($meta, $meta + "`n<meta name=`"tora-voice-endpoint`" content=`"$($VoiceEndpoint.TrimEnd('/'))/`">")
 } else {
-    $html = [regex]::Replace($html, '<meta name="tora-voice-endpoint" content="[^"]*">', '<meta name="tora-voice-endpoint" content="' + $VoiceEndpoint.TrimEnd('/') + '/>')
+    $html = [regex]::Replace($html, '<meta name="tora-voice-endpoint" content="[^"]*">', '<meta name="tora-voice-endpoint" content="' + $VoiceEndpoint.TrimEnd('/') + '/">')
 }
 $addPattern = 'function addToraMessage\(role,text\)\{[^}]*\}'
 if ($html -match $addPattern -and $Matches[0] -notmatch 'return node') {
