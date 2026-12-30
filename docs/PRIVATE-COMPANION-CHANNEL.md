@@ -82,3 +82,4 @@ Cloudflare Worker secrets устанавливаются вне Git:
 - Added a password-change panel inside the authenticated chat. The user must know the current password and choose a new password of 16–128 characters.
 - Removed Vlada's invite secret from the public `companion-client.js` asset. Existing accounts log in with their existing password; invite codes are not password-recovery tokens.
 - User flow: select Vlada → sign in with the code she used as her password → open “Сменить пароль” → enter current code and a new password twice.
+- Frontend cache version for `companion-client.js` bumped to `v=2` so browsers fetch the new password-change handler.
