@@ -10,6 +10,14 @@ const client = await readFile(new URL("../companion-client.js", import.meta.url)
 const deployWorkflow = await readFile(new URL("../.github/workflows/deploy-worker.yml", import.meta.url), "utf8");
 const setupScript = await readFile(new URL("../tools/setup-private-chat-secrets.ps1", import.meta.url), "utf8");
 
+test("private chat rate limits are scoped per authenticated session, not shared by IP", () => {
+  assert.match(worker, /function limited\(key, maxRequests = 60\)/);
+  assert.doesNotMatch(worker, /if \(limited\(ip\)\)/);
+  assert.match(worker, /limited\(`read:\$\{session\.tokenHash\}`, 60\)/);
+  assert.match(worker, /limited\(`send:\$\{session\.tokenHash\}`, 30\)/);
+  assert.match(worker, /authRateLimited\(env, ip\)/);
+});
+
 test("private API is mounted before the public Tora AI routes", () => {
   assert.match(index, /handleCompanionRequest\(request, env\)/);
   assert.match(index, /if \(companionResponse\) return companionResponse/);
