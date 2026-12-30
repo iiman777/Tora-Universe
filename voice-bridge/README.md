@@ -34,7 +34,7 @@ $config = @{
   output_dir = 'C:\\ToraVoice\\output\\agent'
   ffmpeg = 'ffmpeg'
 } | ConvertTo-Json
-Set-Content -Path (Join-Path $configDir 'voice-agent.json') -Value $config -Encoding UTF8
+[IO.File]::WriteAllText((Join-Path $configDir 'voice-agent.json'), $config, [Text.UTF8Encoding]::new($false))
 $token | npx wrangler secret put TORA_VOICE_AGENT_TOKEN --config voice-bridge/wrangler.toml
 ```
 
