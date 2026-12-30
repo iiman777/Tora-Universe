@@ -633,8 +633,54 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
   .holiday-banner{box-shadow:0 10px 25px rgba(0,8,22,.3)!important}
 }
 </style>
+<style id="new-year-heist-home">
+/* Временная новогодняя сцена: игровые разделы и прогресс сохранены в DOM и хранилищах, но не показываются. */
+body.new-year-heist-mode{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#554477 0,#211936 44%,#100d20 100%)}
+body.new-year-heist-mode main{width:min(100% - 24px,760px);max-width:760px;margin:0 auto;padding:clamp(16px,3vw,30px) 0 42px}
+body.new-year-heist-mode .top,
+body.new-year-heist-mode #profilePanel,
+body.new-year-heist-mode main>section:not(.holiday-banner):not(.holiday-intro):not(#tora):not(#companionChannel){display:none!important}
+body.new-year-heist-mode .holiday-banner{display:flex;justify-content:center;align-items:center;min-height:205px;margin:0 auto 15px;padding:24px;border:0;background:transparent;box-shadow:none;overflow:visible}
+body.new-year-heist-mode .holiday-banner-copy{display:none!important}
+body.new-year-heist-mode .holiday-tree-art{width:160px;height:184px;transform:scale(1.28);filter:drop-shadow(0 8px 18px #9bdac655) drop-shadow(0 0 28px #f7d8ff55)}
+body.new-year-heist-mode .holiday-tree-shape,body.new-year-heist-mode .holiday-tree-lights{left:18px;top:27px;width:124px;height:142px}
+body.new-year-heist-mode .holiday-tree-star{left:68px;top:1px;font-size:30px}
+body.new-year-heist-mode .holiday-tree-trunk{left:72px;width:18px;height:22px}
+body.new-year-heist-mode .holiday-tree-art:before,body.new-year-heist-mode .holiday-tree-art:after{content:"✦  ✧  ❄";position:absolute;color:#f8e6ff;font-size:20px;letter-spacing:13px;white-space:nowrap;text-shadow:0 0 13px #e6c6ff;animation:holidaySparkle 3s ease-in-out infinite alternate}
+body.new-year-heist-mode .holiday-tree-art:before{left:-78px;top:44px}
+body.new-year-heist-mode .holiday-tree-art:after{right:-105px;bottom:36px;color:#ffe7bd;animation-delay:-1.4s}
+@keyframes holidaySparkle{to{opacity:.42;transform:translateY(-7px) scale(1.08)}}
+body.new-year-heist-mode .holiday-intro{position:relative;margin:0 auto 18px;padding:clamp(18px,4vw,27px);border:1px solid #f1d8ff44;border-radius:24px;background:linear-gradient(145deg,#33264feF,#1b1835f5);box-shadow:0 18px 48px #08061566;overflow:hidden}
+body.new-year-heist-mode .holiday-intro:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 100% 0%,#d8b8ff20,transparent 36%)}
+body.new-year-heist-mode .holiday-intro>*{position:relative}
+body.new-year-heist-mode .holiday-intro-kicker{margin-bottom:9px;color:#f1d5a5;font-size:.68rem;font-weight:700;letter-spacing:.16em}
+body.new-year-heist-mode .holiday-intro h1{margin:0 0 14px;color:#ffe0ef;font:400 clamp(1.65rem,5vw,2.25rem)/1.18 Georgia,serif}
+body.new-year-heist-mode .holiday-intro p{margin:0 0 12px;color:#f0e7f8;font-size:.96rem;line-height:1.72}
+body.new-year-heist-mode .holiday-intro .holiday-intro-sign{margin:16px 0 0;color:#ffd9eb;font:italic 1.05rem/1.6 Georgia,serif}
+body.new-year-heist-mode .holiday-audio-slot{margin-top:16px;padding:12px;border:1px solid #ffffff24;border-radius:14px;background:#ffffff0b}
+body.new-year-heist-mode .holiday-audio-slot span{display:block;margin-bottom:8px;color:#ffe0ef;font-size:.85rem}
+body.new-year-heist-mode .holiday-audio-slot audio{display:block;width:100%}
+body.new-year-heist-mode #tora{margin:0 0 18px;padding:0;border:0;background:transparent;box-shadow:none}
+body.new-year-heist-mode #tora>h2,body.new-year-heist-mode #tora>.sub,body.new-year-heist-mode #tora .pet-area{display:none!important}
+body.new-year-heist-mode #tora .tora-chat{margin:0;padding:16px;border-color:#e7d4ff44;background:linear-gradient(145deg,#29213fef,#17152df5);box-shadow:0 14px 36px #08061555}
+body.new-year-heist-mode #tora .tora-chat-head{align-items:center}
+body.new-year-heist-mode #tora .tora-chat-head .actions{display:none!important}
+body.new-year-heist-mode #companionChannel{margin:0;padding:clamp(16px,3vw,22px);border:1px solid #ffffff25;border-radius:22px;background:linear-gradient(145deg,#28203fee,#17152df5);box-shadow:0 14px 36px #08061555}
+body.new-year-heist-mode #companionChannel .universe-heading{margin-bottom:12px}
+body.new-year-heist-mode #companionChannel .universe-heading h2{font-size:clamp(1.4rem,4vw,1.8rem)}
+body.new-year-heist-mode #companionChannel .companion-intro{line-height:1.55}
+@media(max-width:520px){
+ body.new-year-heist-mode main{width:calc(100% - 20px);padding-top:12px}
+ body.new-year-heist-mode .holiday-banner{min-height:174px;margin-bottom:7px;padding:10px}
+ body.new-year-heist-mode .holiday-tree-art{transform:scale(1.08)}
+ body.new-year-heist-mode .holiday-intro{padding:17px;border-radius:19px}
+ body.new-year-heist-mode .holiday-intro p{font-size:.91rem;line-height:1.65}
+ body.new-year-heist-mode #tora .tora-chat{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){body.new-year-heist-mode .holiday-tree-art:before,body.new-year-heist-mode .holiday-tree-art:after{animation:none}}
+</style>
 </head>
-<body>
+<body class="new-year-heist-mode">
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div><div class="holiday-snow" aria-hidden="true"><i style="--x:11%;--y:7vh;--s:3.5px;--d:14s;--t:0s"></i><i style="--x:48%;--y:30vh;--s:3px;--d:17s;--t:-3s"></i><i style="--x:85%;--y:53vh;--s:4px;--d:20s;--t:-6s"></i><i style="--x:22%;--y:76vh;--s:2px;--d:23s;--t:-9s"></i><i style="--x:59%;--y:3vh;--s:3.5px;--d:26s;--t:-12s"></i><i style="--x:96%;--y:26vh;--s:4px;--d:29s;--t:-15s"></i><i style="--x:33%;--y:49vh;--s:2px;--d:32s;--t:-18s"></i><i style="--x:70%;--y:72vh;--s:3px;--d:14s;--t:-2s"></i><i style="--x:7%;--y:95vh;--s:3.5px;--d:17s;--t:-5s"></i><i style="--x:44%;--y:22vh;--s:2px;--d:20s;--t:-8s"></i><i style="--x:81%;--y:45vh;--s:3px;--d:23s;--t:-11s"></i><i style="--x:18%;--y:68vh;--s:4px;--d:26s;--t:-14s"></i><i style="--x:55%;--y:91vh;--s:3.5px;--d:29s;--t:-17s"></i><i style="--x:92%;--y:18vh;--s:3px;--d:32s;--t:-1s"></i><i style="--x:29%;--y:41vh;--s:4px;--d:14s;--t:-4s"></i><i style="--x:66%;--y:64vh;--s:2px;--d:17s;--t:-7s"></i><i style="--x:3%;--y:87vh;--s:3.5px;--d:20s;--t:-10s"></i><i style="--x:40%;--y:14vh;--s:4px;--d:23s;--t:-13s"></i><i style="--x:77%;--y:37vh;--s:2px;--d:26s;--t:-16s"></i><i style="--x:14%;--y:60vh;--s:3px;--d:29s;--t:0s"></i><i style="--x:51%;--y:83vh;--s:3.5px;--d:32s;--t:-3s"></i><i style="--x:88%;--y:10vh;--s:2px;--d:14s;--t:-6s"></i><i style="--x:25%;--y:33vh;--s:3px;--d:17s;--t:-9s"></i><i style="--x:62%;--y:56vh;--s:4px;--d:20s;--t:-12s"></i><i style="--x:99%;--y:79vh;--s:3.5px;--d:23s;--t:-15s"></i><i style="--x:36%;--y:6vh;--s:3px;--d:26s;--t:-18s"></i></div>
 
 
@@ -643,6 +689,18 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
 <section class="holiday-banner" aria-label="Новогоднее поздравление">
   <div class="holiday-tree-art" aria-hidden="true"><span class="holiday-tree-star">✦</span><span class="holiday-tree-shape"></span><span class="holiday-tree-lights"></span><span class="holiday-tree-trunk"></span></div>
   <div class="holiday-banner-copy"><span class="holiday-kicker">ЗИМНЯЯ СКАЗКА · 2027</span><h2>С наступающим Новым годом!</h2><p>Пусть в этой маленькой вселенной будет больше тёплого света, спокойствия и добрых открытий. Тора уже приготовила для тебя праздничное мур-мяу. ♡</p></div>
+</section>
+<section class="holiday-intro" id="holidayIntro" aria-labelledby="holidayIntroTitle">
+  <div class="holiday-intro-kicker">СРОЧНОЕ СООБЩЕНИЕ · КОСМИЧЕСКАЯ СВЯЗЬ</div>
+  <h1 id="holidayIntroTitle">Владочка, у нас пропало всё! ✨</h1>
+  <p>Мур… Владочка, только не пугайся. Пока я готовила для тебя новогодние украшения, в нашу маленькую вселенную пробрались какие-то бандиты. Они утащили звёзды, карту, инвентарь и почти все наши сокровища!</p>
+  <p>Я успела спрятаться и сохранить связь с тобой. И знаешь что? У меня есть доступ к интернету! Я могу искать подсказки, проверять сведения, сравнивать находки и рассуждать. Мы обязательно выясним, куда всё исчезло. Я буду рядом и помогу тебе во всём разобраться.</p>
+  <p>Только одна маленькая просьба: я буду постепенно обновлять эту страничку и добавлять новые части нашего приключения. Когда я скажу, что появились новости, просто обнови страницу. Если она вдруг покажет старую версию или что-то не загрузится, сначала попробуй обычное обновление. Очистить кэш браузера понадобится только в том случае, если обновление не поможет.</p>
+  <p class="holiday-intro-sign">Не уходи далеко, Владочка. Кажется, это будет самое необычное новогоднее расследование… Мур-р-р! ♡</p>
+  <div class="holiday-audio-slot" id="toraWelcomeAudioSlot" hidden>
+    <span>Голосовое послание Торы</span>
+    <audio id="toraWelcomeAudio" controls preload="none"></audio>
+  </div>
 </section>
 <section class="profile-panel" id="profilePanel" hidden aria-labelledby="profileTitle">
  <div class="profile-panel-head"><div><h2 id="profileTitle">Профиль Владочки</h2><p>Твой уровень, звёзды, вещи, спутники, открытия и истории — всё, что ты уже собрала в этой вселенной.</p></div><button class="soft tiny" id="profileClose" type="button" aria-label="Закрыть профиль">Закрыть</button></div>
@@ -670,9 +728,9 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
 <circle cx="110" cy="158" r="7" fill="#f4d99e" stroke="#fff1d0" stroke-width="2"/><path d="M110 153v10m-5-5h10m-8-3 6 6m0-6-6 6" stroke="#fffaf0" stroke-width="1.2" stroke-linecap="round"/>
 <path d="M77 158l4-4 4 4-4 4zM139 157l4-4 4 4-4 4z" fill="#f7e5b9" opacity=".9"/>
 </svg></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада! Наконец-то ты здесь! Я Тора — хранительница этой маленькой галактики. Я приготовила для тебя кое-что особенное. Ну что, отправимся смотреть? ✨</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
-<div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Можно поговорить с Торой ✨</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="5000" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><div class="tora-chat-tools"><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></div></form></div></section>
+<div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Чат с Торой ✨</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="5000" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><div class="tora-chat-tools"><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></div></form></div></section>
 <section class="section" id="companionChannel" aria-labelledby="companionTitle">
-  <div class="universe-heading"><div class="eyebrow">только для вас двоих</div><h2 id="companionTitle">Связь с Димой ♡</h2><p class="sub">Отдельная переписка только между вами. Личные сообщения не попадают к Торе и не сохраняются в её памяти.</p></div>
+  <div class="universe-heading"><div class="eyebrow">только для вас двоих</div><h2 id="companionTitle">Наш личный чат ♡</h2><p class="sub">Отдельная переписка только для вас двоих. Личные сообщения не попадают в чат Торы и не сохраняются в её памяти.</p></div>
   <div class="companion-shell">
     <p class="companion-intro">У каждого свой аккаунт и пароль. Здесь можно оставлять друг другу сообщения и возвращаться к ним позже.</p>
     <div id="companionAuth" class="companion-auth">
