@@ -86,8 +86,16 @@ def main():
             delay = POLL_SECONDS
         except KeyboardInterrupt:
             break
+        except urllib.error.HTTPError as exc:
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:500]
+            except Exception:
+                detail = ""
+            print("Bridge HTTP error:", exc.code, detail or exc.reason)
+            time.sleep(delay)
+            delay = min(delay * 2, 30)
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            print("Bridge unavailable:", type(exc).__name__)
+            print("Bridge connection error:", type(exc).__name__, str(exc)[:300])
             time.sleep(delay)
             delay = min(delay * 2, 30)
 
