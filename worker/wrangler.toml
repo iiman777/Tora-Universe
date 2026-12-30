@@ -8,8 +8,7 @@ workers_dev = true
 binding = "AI"
 
 # Preview receives Workers AI only. Do not bind the production D1 database here.
-[previews.ai]
-binding = "AI"
+previews = { ai = { binding = "AI" } }
 
 [[d1_databases]]
 binding = "TORA_DB"
