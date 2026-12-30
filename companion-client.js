@@ -67,7 +67,7 @@
   };
   const notifyNewMessages = messages => {
     const incoming = messages.filter(item => item.sender !== state.profile);
-    if (state.messagesInitialized && document.hidden && "Notification" in window && Notification.permission === "granted") {
+    if (state.messagesInitialized && document.hidden && !pushSubscription && "Notification" in window && Notification.permission === "granted") {
       for (const item of incoming) {
         if (!state.knownIncoming.has(item.id)) {
           new Notification(item.sender === "dima" ? "Новое сообщение от Димы" : "Новое сообщение от Влады", {
