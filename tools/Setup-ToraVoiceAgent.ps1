@@ -11,7 +11,13 @@ if (!(Test-Path -LiteralPath $script)) { throw "Tora Fish script not found: $scr
 $configDir = "C:\ToraVoice\config"
 New-Item -ItemType Directory -Force $configDir | Out-Null
 $bytes = New-Object byte[] 32
-[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+try {
+    $rng.GetBytes($bytes)
+}
+finally {
+    $rng.Dispose()
+}
 $token = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+','-').Replace('/','_')
 $config = @{
     endpoint = $Endpoint.TrimEnd('/')
