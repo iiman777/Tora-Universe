@@ -29,3 +29,11 @@
 - Отдельный Cloudflare Workers Builds check для PR #41 не появился; сборка и публикация Worker не подтверждены.
 - PR #41 оставлен открытым. Production не изменён.
 - Production live smoke test остаётся отдельной проверкой после деплоя.
+
+
+## UI smoke follow-up — 2026-12-30
+- Live user smoke test confirmed that the Tora chat returns a generated answer; Workers AI is operational in the tested deployment.
+- Found a chat composer layout defect: the controls wrapper was the second item in a two-column CSS grid and could be compressed into the narrow auto column.
+- Fixed the composer by making the controls row span the full grid width, allowing the file hint to wrap, and aligning the send button at the row end. Removed the duplicated inline layout styles.
+- Change committed on the existing PR #41 branch as `642c63e`. No Production Worker, D1 data, secrets, or default branch changes.
+- CI/Cloudflare preview status for this new commit: pending verification.
