@@ -1,3 +1,4 @@
+import { buildPushPayload } from "@block65/webcrypto-web-push";
 const ORIGIN = "https://iiman777.github.io";
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 // Cloudflare Workers Web Crypto currently has a practical PBKDF2 iteration ceiling.
@@ -7,6 +8,56 @@ const MAX_BODY = 8_000;
 const MAX_MESSAGE = 4_000;
 const encoder = new TextEncoder();
 const limiter = new Map();
+const PUSH_HOSTS = ["fcm.googleapis.com", "push.services.mozilla.com", "notify.windows.com", "push.apple.com", "push.google.com"];
+
+function validPushEndpoint(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    const allowed = PUSH_HOSTS.some(domain => host === domain || host.endsWith("." + domain));
+    return url.protocol === "https:" && !url.username && !url.password &&
+      (!url.port || url.port === "443") && allowed && url.href.length <= 2048 ? url : null;
+  } catch { return null; }
+}
+
+async function sendPrivatePush(env, recipient) {
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY ||
+      env.VAPID_PUBLIC_KEY === "CONFIGURE_WITH_GENERATED_PUBLIC_KEY") return;
+  try {
+    const rows = await env.TORA_DB.prepare(
+      "SELECT endpoint_hash AS endpointHash, endpoint, p256dh, auth FROM companion_push_subscriptions WHERE profile = ?"
+    ).bind(recipient).all();
+    const vapid = {
+      subject: env.VAPID_SUBJECT || "https://iiman777.github.io/Tora-Universe/",
+      publicKey: env.VAPID_PUBLIC_KEY,
+      privateKey: env.VAPID_PRIVATE_KEY,
+    };
+    await Promise.all((rows.results || []).map(async row => {
+      if (!validPushEndpoint(row.endpoint)) return;
+      const subscription = {
+        endpoint: row.endpoint,
+        expirationTime: null,
+        keys: { p256dh: row.p256dh, auth: row.auth },
+      };
+      try {
+        const payload = await buildPushPayload({
+          data: { title: "Новое сообщение", body: "У вас новое сообщение в личном чате." },
+          options: { ttl: 60, urgency: "high" },
+        }, subscription, vapid);
+        const result = await fetch(row.endpoint, payload);
+        if (result.status === 404 || result.status === 410) {
+          await env.TORA_DB.prepare("DELETE FROM companion_push_subscriptions WHERE endpoint_hash = ?")
+            .bind(row.endpointHash).run();
+        }
+      } catch (error) {
+        console.warn("Companion push delivery failed:", error?.message || "unknown");
+      }
+    }));
+  } catch (error) {
+    // Message delivery must not fail because a push provider is temporarily unavailable.
+    console.warn("Companion push lookup failed:", error?.message || "unknown");
+  }
+}
 
 function response(data, status = 200, origin = "") {
   const headers = {
@@ -185,6 +236,47 @@ export async function handleCompanionRequest(request, env) {
     if (!session) return response({ error: "Сначала войди в личный чат." }, 401, origin);
     const profile = session.profile;
 
+    if (route === "/push/config" && request.method === "GET") {
+      if (!env.VAPID_PUBLIC_KEY || env.VAPID_PUBLIC_KEY === "CONFIGURE_WITH_GENERATED_PUBLIC_KEY") {
+        return response({ enabled: false }, 503, origin);
+      }
+      return response({ enabled: true, publicKey: env.VAPID_PUBLIC_KEY }, 200, origin);
+    }
+
+    if (route === "/push/subscribe" && request.method === "POST") {
+      if (limited(`push-subscribe:${session.tokenHash}`, 10)) {
+        return response({ error: "Слишком много изменений настроек уведомлений." }, 429, origin);
+      }
+      const body = await readBody(request);
+      const endpoint = validPushEndpoint(body?.endpoint);
+      const p256dh = typeof body?.keys?.p256dh === "string" ? body.keys.p256dh : "";
+      const auth = typeof body?.keys?.auth === "string" ? body.keys.auth : "";
+      if (!endpoint || p256dh.length < 20 || p256dh.length > 200 ||
+          auth.length < 10 || auth.length > 100) {
+        return response({ error: "Браузер передал некорректную push-подписку." }, 400, origin);
+      }
+      const now = Date.now();
+      const endpointHash = await digest(endpoint.href);
+      await env.TORA_DB.prepare(
+        "INSERT INTO companion_push_subscriptions (endpoint_hash, profile, endpoint, p256dh, auth, created_at, updated_at) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint_hash) DO UPDATE SET " +
+        "profile = excluded.profile, p256dh = excluded.p256dh, auth = excluded.auth, updated_at = excluded.updated_at"
+      ).bind(endpointHash, profile, endpoint.href, p256dh, auth, now, now).run();
+      return response({ ok: true }, 201, origin);
+    }
+
+    if (route === "/push/unsubscribe" && request.method === "POST") {
+      const body = await readBody(request);
+      const endpoint = validPushEndpoint(body?.endpoint);
+      if (endpoint) {
+        const endpointHash = await digest(endpoint.href);
+        await env.TORA_DB.prepare(
+          "DELETE FROM companion_push_subscriptions WHERE endpoint_hash = ? AND profile = ?"
+        ).bind(endpointHash, profile).run();
+      }
+      return response({ ok: true }, 200, origin);
+    }
+
     if (route === "/change-password" && request.method === "POST") {
       if (limited(`password-change:${session.tokenHash}`, 5)) {
         return response({ error: "Слишком много попыток смены пароля. Попробуй через минуту." }, 429, origin);
@@ -258,6 +350,8 @@ export async function handleCompanionRequest(request, env) {
       await env.TORA_DB.prepare(
         "INSERT INTO companion_messages (id, sender, body, created_at) VALUES (?, ?, ?, ?)"
       ).bind(id, profile, message, now).run();
+      const recipient = profile === "dima" ? "vlada" : "dima";
+      await sendPrivatePush(env, recipient);
       return response({ ok: true, message: { id, sender: profile, body: message, createdAt: now, readAt: null } }, 201, origin);
     }
 
