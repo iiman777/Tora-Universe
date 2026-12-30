@@ -712,6 +712,24 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
     </div>
     <div id="companionChat" class="companion-chat" hidden>
       <div class="companion-actions"><strong id="companionIdentity">Личный канал</strong><span style="flex:1"></span><button class="soft tiny" id="companionLogout" type="button">Выйти</button></div>
+      <details class="companion-password-change">
+        <summary>Сменить пароль</summary>
+        <p class="companion-intro">Введи текущий пароль, затем придумай новый. История переписки останется на месте.</p>
+        <form id="companionPasswordChange" class="companion-auth">
+          <div class="companion-auth-grid">
+            <label class="companion-field">Текущий пароль
+              <input id="companionCurrentPassword" type="password" minlength="1" maxlength="128" autocomplete="current-password" required>
+            </label>
+            <label class="companion-field">Новый пароль (не менее 16 символов)
+              <input id="companionNewPassword" type="password" minlength="16" maxlength="128" autocomplete="new-password" required>
+            </label>
+            <label class="companion-field">Повтори новый пароль
+              <input id="companionConfirmNewPassword" type="password" minlength="16" maxlength="128" autocomplete="new-password" required>
+            </label>
+          </div>
+          <div class="companion-actions"><button class="soft tiny" id="companionPasswordChangeButton" type="submit">Сохранить новый пароль</button></div>
+        </form>
+      </details>
       <div id="companionLog" class="companion-log" role="log" aria-live="polite" aria-relevant="additions"></div>
       <div class="companion-compose"><textarea id="companionMessage" rows="2" maxlength="4000" placeholder="Напиши личное сообщение…" aria-label="Личное сообщение"></textarea><button class="primary tiny" id="companionSend" type="button">Отправить</button></div>
     </div>
