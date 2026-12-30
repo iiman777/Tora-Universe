@@ -3,35 +3,51 @@
   const root = document.getElementById("companionChannel");
   if (!root || !endpoint) return;
   const $ = id => document.getElementById(id);
-  const state = { token: "", profile: "", timer: null, busy: false, lastMessageId: "" };
+  const state = { token: "", profile: "", timer: null, busy: false, lastMessageId: "", vladaInvite: "" };
   const tokenKey = "toraCompanionSession";
-  // This public invite code is intentionally exposed in the registration UI at the owner's request.
-  const vladaSetupCode = "E1zRMs6x96c833c7QiAX2wgZm5eunrBMyqaN2VBUxV4";
+  const toraMemoryToggle = document.getElementById("toraMemoryToggle");
+  const toraMemoryPanel = document.getElementById("toraMemoryPanel");
+  if (toraMemoryToggle) toraMemoryToggle.hidden = true;
+  if (toraMemoryPanel) toraMemoryPanel.hidden = true;
   const setupProfile = $("companionSetupProfile");
   const setupToken = $("companionSetupToken");
   const copyVladaCode = $("companionCopyVladaCode");
   const vladaCodeHint = $("companionVladaCodeHint");
+  const inviteFromUrl = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("vlada-invite");
+  if (inviteFromUrl && setupToken) {
+    setupProfile.value = "vlada";
+    setupToken.value = inviteFromUrl;
+    setupToken.readOnly = true;
+    setupToken.dataset.invite = "link";
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
   const syncSetupCode = () => {
     const isVlada = setupProfile?.value === "vlada";
-    if (copyVladaCode) copyVladaCode.hidden = !isVlada;
-    if (vladaCodeHint) vladaCodeHint.hidden = !isVlada;
-    if (setupToken) {
-      if (isVlada) {
-        setupToken.value = vladaSetupCode;
-        setupToken.readOnly = true;
-        setupToken.type = "password";
-      } else {
-        setupToken.value = "";
-        setupToken.readOnly = false;
-      }
+    const hasLinkInvite = Boolean(setupToken?.dataset.invite === "link" && setupToken.value);
+    if (copyVladaCode) copyVladaCode.hidden = !(isVlada && state.profile === "dima" && state.vladaInvite);
+    if (vladaCodeHint) vladaCodeHint.hidden = !(isVlada && !state.vladaInvite && !hasLinkInvite);
+    if (!setupToken) return;
+    if (isVlada && state.profile === "dima" && state.vladaInvite) {
+      setupToken.value = state.vladaInvite;
+      setupToken.readOnly = true;
+      setupToken.dataset.invite = "owner";
+    } else if (hasLinkInvite) {
+      setupToken.readOnly = true;
+    } else {
+      setupToken.value = "";
+      setupToken.readOnly = false;
+      delete setupToken.dataset.invite;
     }
   };
   setupProfile?.addEventListener("change", syncSetupCode);
   syncSetupCode();
   copyVladaCode?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(vladaSetupCode);
-      status("Код подключения скопирован. Его можно вставить, если понадобится.", "success");
+      if (!state.vladaInvite || state.profile !== "dima") throw new Error("Войди как Дима, чтобы получить приглашение.");
+      const inviteUrl = new URL(window.location.href);
+      inviteUrl.hash = "vlada-invite=" + encodeURIComponent(state.vladaInvite);
+      await navigator.clipboard.writeText(inviteUrl.toString());
+      status("Личная ссылка-приглашение для Влады скопирована.", "success");
     } catch {
       status("Автозаполнение уже работает. Браузер не разрешил копирование в буфер обмена.", "error");
     }
@@ -90,14 +106,24 @@
   const signOut = async (notify = true) => {
     clearInterval(state.timer);
     if (state.token && notify) { try { await request("/logout", { method: "POST" }); } catch {} }
-    state.token = ""; state.profile = "";
+    state.token = ""; state.profile = ""; state.vladaInvite = ""; syncSetupCode();
     try { sessionStorage.removeItem(tokenKey); } catch {}
     $("companionAuth").hidden = false;
     $("companionChat").hidden = true;
+    if (toraMemoryToggle) toraMemoryToggle.hidden = true;
+    if (toraMemoryPanel) toraMemoryPanel.hidden = true;
     status("Войди в личный канал. У каждого участника свой пароль.");
   };
   const signedIn = profile => {
     state.profile = profile;
+    window.ToraMemory?.setProfile(profile);
+    if (toraMemoryToggle) toraMemoryToggle.hidden = false;
+    if (profile === "dima") {
+      request("/invite/vlada").then(data => { state.vladaInvite = data.setupToken || ""; syncSetupCode(); }).catch(() => { state.vladaInvite = ""; syncSetupCode(); });
+    } else {
+      state.vladaInvite = "";
+      syncSetupCode();
+    }
     $("companionAuth").hidden = true;
     $("companionChat").hidden = false;
     $("companionIdentity").textContent = profile === "dima" ? "Ты вошёл как Дима" : "Ты вошла как Влада";

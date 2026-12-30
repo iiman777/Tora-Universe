@@ -9,6 +9,7 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const client = await readFile(new URL("../companion-client.js", import.meta.url), "utf8");
 const deployWorkflow = await readFile(new URL("../.github/workflows/deploy-worker.yml", import.meta.url), "utf8");
 const setupScript = await readFile(new URL("../tools/setup-private-chat-secrets.ps1", import.meta.url), "utf8");
+const rotateInviteScript = await readFile(new URL("../tools/rotate-vlada-invite.ps1", import.meta.url), "utf8");
 
 test("private API is mounted before the public Tora AI routes", () => {
   assert.match(index, /handleCompanionRequest\(request, env\)/);
@@ -20,6 +21,11 @@ test("private API requires a bearer session for every private resource", () => {
   assert.match(worker, /Authorization/);
   assert.match(worker, /async function authenticate/);
   assert.match(worker, /if \(!session\) return response/);
+  assert.match(worker, /route === "\/invite\/vlada"/);
+  assert.match(worker, /profile !== "dima"/);
+  assert.match(worker, /env\.CHAT_SETUP_TOKEN_VLADA/);
+  assert.match(client, /vlada-invite=/);
+  assert.doesNotMatch(client, /E1zRMs6x96c833c7QiAX2wgZm5eunrBMyqaN2VBUxV4/);
 });
 
 test("two accounts use distinct setup secrets and salted password hashing", () => {
@@ -53,9 +59,14 @@ test("chat is mounted directly after Tora chat and has no SOS controls", () => {
   assert.match(client, /setInterval\(loadMessages, 20000\)/);
 });
 
-test("Tora AI continues to use its existing Workers AI and memory routes", () => {
-  assert.match(index, /env\.AI\.run\(MODEL/);
+test("Tora AI and persistent memory bind identity to the authenticated companion session", () => {
+  assert.match(index, /authenticate\(request, env\.TORA_DB\)/);
+  assert.match(index, /const profile = session\.profile/);
+  assert.match(index, /Authorization/);
   assert.match(index, /url\.pathname === "\/memory"/);
+  assert.doesNotMatch(index, /url\.searchParams\.get\("profile"\)/);
+  assert.match(html, /Authorization':'Bearer '\+activeSession\.token/);
+  assert.match(client, /ToraMemory\?\.setProfile\(profile\)/);
 });
 
 test("Worker CORS is restricted to the published Pages origin", () => {
@@ -72,4 +83,6 @@ test("Worker deployment applies D1 migrations before publishing and setup helper
   assert.match(setupScript, /CHAT_SETUP_TOKEN_VLADA/);
   assert.match(setupScript, /CHAT_PASSWORD_PEPPER/);
   assert.match(setupScript, /0365c74e09a22ac19a034ee14ed4192b/);
+  assert.match(rotateInviteScript, /CHAT_SETUP_TOKEN_VLADA/);
+  assert.match(rotateInviteScript, /Сам секрет не выводился/);
 });

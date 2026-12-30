@@ -1,0 +1,12 @@
+name = "tora-universe-ai"
+account_id = "0365c74e09a22ac19a034ee14ed4192b"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-21"
+workers_dev = true
+
+# Preview configuration is isolated from production resources.
+[ai]
+binding = "AI"
+
+[previews.ai]
+binding = "AI"

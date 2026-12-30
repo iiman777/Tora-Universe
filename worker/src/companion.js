@@ -90,7 +90,7 @@ async function authRateLimited(env, ip) {
   ).bind(ipHash).first();
   return Number(row?.attempts || 0) > 8;
 }
-async function authenticate(request, db) {
+export async function authenticate(request, db) {
   const header = request.headers.get("Authorization") || "";
   const match = header.match(/^Bearer ([A-Za-z0-9_-]{30,80})$/);
   if (!match) return null;
@@ -186,6 +186,16 @@ export async function handleCompanionRequest(request, env) {
     const session = await authenticate(request, env.TORA_DB);
     if (!session) return response({ error: "Сначала войди в личный чат." }, 401, origin);
     const profile = session.profile;
+
+    if (route === "/invite/vlada" && request.method === "GET") {
+      if (profile !== "dima") return response({ error: "Только владелец канала может создать приглашение." }, 403, origin);
+      const existing = await env.TORA_DB.prepare(
+        "SELECT profile FROM companion_users WHERE profile = 'vlada' LIMIT 1"
+      ).first();
+      if (existing) return response({ error: "Аккаунт Влады уже создан." }, 409, origin);
+      if (!env.CHAT_SETUP_TOKEN_VLADA) return response({ error: "Код приглашения не настроен." }, 503, origin);
+      return response({ setupToken: env.CHAT_SETUP_TOKEN_VLADA }, 200, origin);
+    }
 
     if (route === "/me" && request.method === "GET") {
       return response({ profile, expiresAt: Date.now() + SESSION_MS }, 200, origin);
