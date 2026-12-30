@@ -8,9 +8,10 @@ const MAX_TOTAL_CHARS = 20_000;
 const MAX_OUTPUT_TOKENS = 450;
 const MAX_RESEARCH_OUTPUT_TOKENS = 700;
 const WINDOW_MS = 60_000;
-const MAX_REQUESTS_PER_WINDOW = 6;
+const MAX_REQUESTS_PER_WINDOW = 30;
 
-// Best-effort isolate-local throttle. Workers AI's daily Free allocation remains
+// Allow normal back-and-forth chat while retaining a burst guard against abuse.
+// This is per client IP and isolate; Workers AI's daily Free allocation remains
 // the hard provider-side ceiling; this map is not a globally consistent limiter.
 const buckets = new Map();
 
