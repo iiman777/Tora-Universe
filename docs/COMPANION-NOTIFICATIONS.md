@@ -34,14 +34,14 @@ References:
    ```powershell
    npx --yes web-push generate-vapid-keys
    ```
-2. Put the generated public key into `worker/wrangler.toml`, replacing `CONFIGURE_WITH_GENERATED_PUBLIC_KEY`.
-3. From `worker/`, store the generated private key as a Cloudflare secret:
+2. From `worker/`, store both generated keys as Cloudflare secrets:
    ```powershell
+   npx wrangler secret put VAPID_PUBLIC_KEY
    npx wrangler secret put VAPID_PRIVATE_KEY
    ```
-   Paste the private key when Wrangler prompts. Never put it in GitHub, source files, or chat.
-4. Apply migration `worker/migrations/0003_companion_push_subscriptions.sql` to the production D1 database using Wrangler's remote D1 migration command.
-5. Install dependencies and deploy Worker, then publish the Pages branch only after review and tests.
+   Paste the corresponding key when each command prompts. Neither key needs to be committed to Git; never paste the private key into chat.
+3. Apply migration `worker/migrations/0003_companion_push_subscriptions.sql` to the production D1 database using Wrangler's remote D1 migration command.
+4. Install dependencies (`npm install` from `worker/`) and deploy Worker, then publish the Pages branch only after review and tests.
 
 ### Device setup after deployment
 
