@@ -107,7 +107,7 @@ jobs:
           fi
           echo "api_url=$api_url" >> "$GITHUB_OUTPUT"
           health="$(curl -fsS -H "Origin: https://lena-assistant.pages.dev" "$api_url/health")"
-          printf '%s' "$health" | jq -e '.authConfigured == true and .databaseConfigured == true' >/dev/null
+          printf '%s' "$health" | jq -e '.accessConfigured == true and .databaseConfigured == true' >/dev/null
 
   deploy-pages:
     name: Build and publish website
@@ -126,7 +126,6 @@ jobs:
       - name: Build website
         run: npm run build
         env:
-          VITE_NEON_AUTH_URL: https://ep-curly-morning-bgeupm7k.neonauth.c-9.eu-central-1.aws.neon.tech/lena/auth
           VITE_LENA_API_URL: ${{ needs.deploy-worker.outputs.api_url }}
       - name: Create Pages project if needed
         env:
