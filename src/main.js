@@ -37,6 +37,7 @@ function showAuth(error = "", invite = "") {
       activate.disabled = true;
       activate.textContent = "Подключаю Лену…";
       try {
+        if (!apiUrl) throw new Error("Адрес приватного сервера не попал в сборку сайта. Мы уже проверяем публикацию.");
         await redeemInvite(invite);
         await boot();
       } catch (e) {
@@ -246,10 +247,10 @@ composer?.addEventListener("submit", async (event) => {
 
 // Redeem a one-time private invitation or restore this browser's session.
 const invite = new URL(location.href).searchParams.get("invite");
-if (!apiUrl) {
+if (invite) {
+  showAuth(apiUrl ? "" : "Адрес приватного сервера не попал в сборку сайта. Мы уже проверяем публикацию.", invite);
+} else if (!apiUrl) {
   showAuth("Сервис пока не настроен. Попробуй позже.");
-} else if (invite) {
-  showAuth("", invite);
 } else {
   try { await boot(); }
   catch (error) { showAuth(error?.message || "Не удалось восстановить личную сессию."); }
