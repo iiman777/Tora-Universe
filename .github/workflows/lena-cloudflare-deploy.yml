@@ -178,7 +178,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsS https://lena-assistant.pages.dev/ -o /tmp/lena-live.html
-          asset_src="$(grep -Eo 'src="[^"]+\\.js"' /tmp/lena-live.html | head -n 1 | cut -d '"' -f 2)"
+          asset_src="$(grep -Eo 'src="[^"]+[.]js"' /tmp/lena-live.html | head -n 1 | cut -d '"' -f 2)"
           test -n "$asset_src"
           asset_path="${asset_src#./}"
           asset_path="${asset_path#/}"
