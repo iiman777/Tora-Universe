@@ -303,3 +303,16 @@ Remaining deployment blockers:
 - Verification boundary: the successful Actions run proves build/deploy and Worker health configuration, not a real browser signup/login/email-OTP/chat round trip. Current Worker test suite has 3 validation tests; it does not yet provide end-to-end auth, database persistence, OTP, or cross-account integration coverage. These remain explicit verification tasks.
 - No production code, database records, auth users, secrets, or deployed resources were changed during this audit. No forced logout or account reset was performed. No changes were made to `main`, Tora, or Leva.
 - Next safe verification: test on a separate browser/device with an unauthenticated session; verify signup + email OTP, sign-in, chat reply, reload/history restore, logout, and that another account cannot read the first account's conversations or memories. Do not clear the existing browser session or reset credentials before this test.
+
+
+## Private no-signup access implementation — 2026-12-31
+
+- Replaced the email/password and public sign-up screen with a private one-time invitation flow.
+- Invitation tokens are 256-bit random values; only SHA-256 hashes are stored in the dedicated Neon database.
+- Invitation redemption is server-side, single-use, and expires after seven days. It creates a 30-day opaque browser session, also stored only as a hash.
+- Worker resolves the fixed private owner from the invitation/session database records; the browser cannot send an owner ID.
+- All existing chat, conversation, and memory endpoints remain owner-scoped. Logout revokes the server-side session.
+- Added migration `lena-worker/migrations/0002_private_link_access.sql`; the tables and first invitation record were applied to the dedicated Neon database.
+- Neon Auth resources were preserved but are no longer in the app's active sign-in path.
+- The invitation is a bearer credential until first use. Do not publish it. The frontend removes the invite query parameter immediately after loading and stores the resulting session token locally.
+- Production deployment and end-to-end redemption/chat verification are pending CI/deploy results; do not treat the feature as live until those checks pass.
