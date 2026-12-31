@@ -345,6 +345,7 @@
     const field = $("companionMessage");
     const message = serializeComposer(field);
     if (!message || state.busy) return;
+    if (message.length > 4000) { status("Сообщение не должно превышать 4000 символов.", "error"); return; }
     state.busy = true; $("companionSend").disabled = true;
     try { await request("/messages", { method: "POST", body: { message } }); field.replaceChildren(); await loadMessages(); status("Сообщение отправлено.", "success"); }
     catch (error) { status(error.message, "error"); }
