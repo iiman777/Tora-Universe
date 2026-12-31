@@ -28,6 +28,7 @@ jobs:
     outputs:
       ready: ${{ steps.preflight.outputs.ready }}
       api_url: ${{ steps.deploy.outputs.api_url }}
+      account_id: ${{ steps.preflight.outputs.account_id }}
     defaults:
       run:
         working-directory: lena-worker
@@ -37,15 +38,29 @@ jobs:
         working-directory: .
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.preflight.outputs.account_id }}
           LENA_DATABASE_URL: ${{ secrets.LENA_DATABASE_URL }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$LENA_DATABASE_URL" ]; then
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$LENA_DATABASE_URL" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Cloudflare deployment skipped: add CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and LENA_DATABASE_URL to repository Actions secrets."
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cloudflare deployment skipped: add LENA_DATABASE_URL; a Cloudflare API token is already configured."
+            exit 0
           fi
+          account_id="$CLOUDFLARE_ACCOUNT_ID"
+          if [ -z "$account_id" ]; then
+            response="$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts || true)"
+            count="$(printf '%s' "$response" | jq -r 'if .success == true then (.result | length) else 0 end')"
+            if [ "$count" = "1" ]; then
+              account_id="$(printf '%s' "$response" | jq -r '.result[0].id')"
+            else
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Set CLOUDFLARE_ACCOUNT_ID in repository Actions secrets; the API token did not identify exactly one accessible account."
+              exit 0
+            fi
+          fi
+          echo "account_id=$account_id" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
         if: steps.preflight.outputs.ready == 'true'
         with:
@@ -64,13 +79,13 @@ jobs:
         if: steps.preflight.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.preflight.outputs.account_id }}
         run: npx wrangler deploy
       - name: Configure private database secret
         if: steps.preflight.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.preflight.outputs.account_id }}
           LENA_DATABASE_URL: ${{ secrets.LENA_DATABASE_URL }}
         run: printf '%s' "$LENA_DATABASE_URL" | npx wrangler secret put DATABASE_URL
       - name: Publish configured Worker and capture URL
@@ -78,7 +93,7 @@ jobs:
         id: deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.preflight.outputs.account_id }}
         run: |
           set -euo pipefail
           output="$(npx wrangler deploy 2>&1)" || { printf '%s\n' "$output"; exit 1; }
@@ -114,7 +129,7 @@ jobs:
       - name: Create Pages project if needed
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ needs.deploy-worker.outputs.account_id }}
         run: |
           set -euo pipefail
           status="$(curl -sS -o /tmp/lena-pages-project.json -w '%{http_code}' \
