@@ -872,7 +872,7 @@ export default {
     }
 
     try {
-      const result = await env.AI.run(MODEL, {
+      const modelInput = {
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "system", content: "Техническая дата запроса (UTC): " + new Date().toISOString().slice(0, 10) + ". Это не подтверждает местное время или планы собеседника; не делай таких предположений." },
@@ -891,9 +891,65 @@ export default {
         ],
         max_completion_tokens: webSearchAttempted ? MAX_RESEARCH_OUTPUT_TOKENS : MAX_OUTPUT_TOKENS,
         temperature: 0.65,
-        // GLM-4.7 is a reasoning model; disable hidden reasoning for short chat replies.
         chat_template_kwargs: { enable_thinking: false },
-      });
+      };
+      const result = await env.AI.run(MODEL, { ...modelInput, ...(body.stream === true ? { stream: true } : {}) });
+      if (body.stream === true) {
+        const encoder = new TextEncoder();
+        const decoder = new TextDecoder();
+        const source = result.getReader();
+        const stream = new ReadableStream({
+          async start(controller) {
+            const send = (event, data) => controller.enqueue(encoder.encode("event: " + event + "\ndata: " + JSON.stringify(data) + "\n\n"));
+            send("meta", { sources: webSources, webSearch: { attempted: webSearchAttempted, sourceCount: webSources.length } });
+            let pending = "";
+            let fullReply = "";
+            try {
+              while (true) {
+                const { value, done } = await source.read();
+                if (done) break;
+                pending += decoder.decode(value, { stream: true });
+                let boundary;
+                while ((boundary = pending.indexOf("\n")) !== -1) {
+                  const line = pending.slice(0, boundary).trim();
+                  pending = pending.slice(boundary + 1);
+                  if (!line.startsWith("data:")) continue;
+                  const payload = line.slice(5).trim();
+                  if (!payload || payload === "[DONE]") continue;
+                  let packet;
+                  try { packet = JSON.parse(payload); } catch { continue; }
+                  const piece = packet?.response ?? packet?.choices?.[0]?.delta?.content;
+                  if (typeof piece === "string" && piece) {
+                    fullReply += piece;
+                    if (fullReply.length <= 2400) send("token", { text: piece });
+                  }
+                }
+              }
+              const cleanReply = stripInlineLinks(fullReply).slice(0, 2400);
+              if (!cleanReply) send("error", { error: "Модель вернула пустой ответ. Попробуй ещё раз." });
+              else send("done", { reply: cleanReply });
+              controller.close();
+            } catch {
+              send("error", { error: "Поток ответа прервался. Попробуй ещё раз." });
+              controller.close();
+            } finally {
+              source.releaseLock();
+            }
+          },
+        });
+        return new Response(stream, {
+          status: 200,
+          headers: {
+            "content-type": "text/event-stream; charset=utf-8",
+            "cache-control": "no-store, no-transform",
+            "x-content-type-options": "nosniff",
+            "access-control-allow-origin": ALLOWED_ORIGIN,
+            "access-control-allow-methods": "POST, OPTIONS",
+            "access-control-allow-headers": "Content-Type",
+            "vary": "Origin",
+          },
+        });
+      }
       // GLM-4.7 returns OpenAI-compatible chat completions (choices[].message.content).
       // Keep the legacy response field as a compatibility fallback for other Workers AI models.
       const content = result?.choices?.[0]?.message?.content ?? result?.response;
