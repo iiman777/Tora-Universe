@@ -222,3 +222,12 @@ Remaining deployment blockers:
 - Worker model binding is configured in source but model invocation/quota have not been verified.
 - Frontend build, browser sign-in, email verification, cross-account isolation, and end-to-end chat tests remain unverified.
 - Public repository branch remains `feature/lena-assistant-site`; `main` is untouched.
+
+
+## Persona prompt correction — 2026-12-31
+
+- The Worker system prompt now contains the approved personality, learning, privacy, consent, and autonomy rules from the recovered setup answers.
+- Prompt separators were corrected to actual newline characters.
+- Everyday calculations are constrained to simple calculations and must be self-checked; the assistant must not claim complex calculations are verified when they are not.
+- Creative tasks should be completed where supported, while unavailable file/document and voice features must not be promised.
+- Latest verified source commit: `5083df6c680e93ff54158a423d9861aa97d3db6b`.
