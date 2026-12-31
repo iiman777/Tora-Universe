@@ -74,3 +74,15 @@ Neon Auth trusted origin для `https://lena-assistant.pages.dev` уже доб
 - Cloudflare Pages project lookup вернул HTTP 403, Cloudflare error 10000 Authentication error. Значит, текущему API token не хватает разрешения Pages для данного Account.
 - Исправление: в Cloudflare Dashboard → Manage Account → API Tokens открыть существующий токен, добавить Account permission `Cloudflare Pages: Edit` (сохранить прежние Workers Scripts: Edit и Workers AI: Read), сохранить обновлённый токен. Если токен нельзя редактировать — создать новый с этими тремя разрешениями и заменить GitHub Actions secret `CLOUDFLARE_API_TOKEN`.
 - Не добавлять Global API Key. После обновления токена повторить workflow `Deploy Lena to Cloudflare` для ветки `feature/lena-assistant-site`.
+
+
+## Успешная публикация — 2026-12-31
+
+- Пользователь обновил существующий Cloudflare API token; секрет `CLOUDFLARE_API_TOKEN` в GitHub Actions используется повторно, значение не раскрывалось.
+- Повторная попытка workflow `52913295147` (attempt 2) завершилась успешно.
+- Worker `lena-private-api` опубликован и прошёл health-check: `authConfigured=true`, `databaseConfigured=true`.
+- Vite production build прошёл.
+- Cloudflare Pages project `lena-assistant` создан.
+- Деплой Pages завершён: https://6fad3c42.lena-assistant.pages.dev ; production alias: https://lena-assistant.pages.dev .
+- Важно: успешный deploy и build ещё не доказывают работу регистрации, входа и полного чата в браузере. Эти сценарии остаются следующей проверкой.
+- Поиск в интернете не реализован; голос также не включён.
