@@ -248,3 +248,16 @@ Remaining deployment blockers:
 - Added `docs/LENA-CLOUDFLARE-DEPLOYMENT.md` with the exact secret setup and run instructions.
 - Cloudflare deployment has NOT run. Cloudflare account credentials are not connected in this session. Required GitHub Actions secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `LENA_DATABASE_URL`.
 - No private Olga/family data has been inserted into the public repository or database.
+
+
+## Release readiness update — 2026-12-31 (latest)
+
+- Current branch before this checkpoint update: `b0f0653c3db65a4d95f62204b2758cfc7e5be3e5`.
+- Current `main` head verified separately: `57b7ac9c10eda7aaa1965d1b5e595306930d0901`; it was not modified by Lena work.
+- CI run `52912668795` passed both jobs: Vite frontend build, production dependency audit, Worker production dependency audit, all 3 Worker tests, and Worker syntax check.
+- Worker toolchain pinned to Wrangler `4.177.0`. Production dependency audits pass; the earlier install summary's high advisories were not present in the production dependency set.
+- Cloudflare deploy workflow is now recognized by GitHub Actions and safely skips deployment when required secrets are absent. It bootstraps the Worker before applying the database secret, verifies the deployed Worker health endpoint, then builds and deploys Pages.
+- Deploy workflow run `52912733621` completed successfully as a safe skip: `CLOUDFLARE_API_TOKEN` is already configured in repository Actions secrets, while `LENA_DATABASE_URL` is missing. `CLOUDFLARE_ACCOUNT_ID` is optional if the existing token can identify exactly one accessible account; otherwise add it as a secret.
+- No Cloudflare Worker or Pages deployment has yet happened. The next required action is to add `LENA_DATABASE_URL` to GitHub Actions secrets. Then the next relevant push to `feature/lena-assistant-site` will automatically run the deployment. The workflow will try to discover the Cloudflare Account ID using the existing token.
+- Do not paste the database URL or Cloudflare token into chat. Add them directly in GitHub repository Settings → Secrets and variables → Actions.
+- Neon Auth trusted origin is configured for `https://lena-assistant.pages.dev`; Worker verifies JWT signature, issuer, and audience.
