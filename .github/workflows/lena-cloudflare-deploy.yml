@@ -90,7 +90,7 @@ jobs:
           if [ "$status" = "200" ]; then
             echo "Cloudflare Pages project already exists."
           elif [ "$status" = "404" ]; then
-            npx wrangler pages project create lena-assistant --production-branch feature/lena-assistant-site
+            npx --yes wrangler@4.55.0 pages project create lena-assistant --production-branch feature/lena-assistant-site
           else
             cat /tmp/lena-pages-project.json
             echo "Cloudflare Pages project lookup failed with HTTP $status."
