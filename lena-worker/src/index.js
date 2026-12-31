@@ -22,22 +22,24 @@ function validOrigin(request, env) {
   const origin = request.headers.get("Origin") || "";
   return Boolean(env.ALLOWED_ORIGIN && origin === env.ALLOWED_ORIGIN);
 }
+async function hashToken(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+function randomToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+}
 async function authenticate(request, env) {
   const header = request.headers.get("Authorization") || "";
-  const match = /^Bearer ([A-Za-z0-9._~-]+)$/.exec(header);
-  if (!match || !env.NEON_AUTH_JWKS_URL || !env.NEON_AUTH_ISSUER) return null;
-  try {
-    const jwks = createRemoteJWKSet(new URL(env.NEON_AUTH_JWKS_URL));
-    const { payload } = await jwtVerify(match[1], jwks, {
-      issuer: env.NEON_AUTH_ISSUER,
-      audience: env.NEON_AUTH_ISSUER,
-      algorithms: ["EdDSA"]
-    });
-    if (typeof payload.sub !== "string" || !payload.sub) return null;
-    return payload.sub;
-  } catch {
-    return null;
-  }
+  const match = /^Bearer ([a-f0-9]{64})$/.exec(header);
+  if (!match || !env.DATABASE_URL) return null;
+  const sql = db(env);
+  const tokenHash = await hashToken(match[1]);
+  const rows = await sql`SELECT owner_id FROM lena_access_sessions WHERE token_hash = ${tokenHash} AND expires_at > now() LIMIT 1`;
+  if (!rows.length) return null;
+  await sql`UPDATE lena_access_sessions SET last_used_at = now() WHERE token_hash = ${tokenHash}`;
+  return rows[0].owner_id;
 }
 async function readJson(request) {
   const length = Number(request.headers.get("content-length") || 0);
@@ -61,7 +63,21 @@ async function handle(request, env) {
   if (!validOrigin(request, env)) return json({ error: "origin_not_allowed" }, 403);
   const url = new URL(request.url);
   if (url.pathname === "/health" && request.method === "GET") {
-    return json({ service: "lena-private-api", authConfigured: Boolean(env.NEON_AUTH_JWKS_URL && env.NEON_AUTH_ISSUER), databaseConfigured: Boolean(env.DATABASE_URL) }, 200, origin);
+    return json({ service: "lena-private-api", authConfigured: Boolean(env.DATABASE_URL), databaseConfigured: Boolean(env.DATABASE_URL) }, 200, origin);
+  }
+
+  if (url.pathname === "/api/access/redeem" && request.method === "POST") {
+    const body = await readJson(request);
+    const invite = typeof body.invite === "string" ? body.invite : "";
+    if (!/^[a-f0-9]{64}$/.test(invite)) return json({ error: "invite_invalid" }, 401, origin);
+    const sql = db(env);
+    const inviteHash = await hashToken(invite);
+    const redeemed = await sql`UPDATE lena_access_invites SET used_at = now() WHERE token_hash = ${inviteHash} AND used_at IS NULL AND expires_at > now() RETURNING owner_id`;
+    if (!redeemed.length) return json({ error: "invite_invalid" }, 401, origin);
+    const accessToken = randomToken();
+    const sessionHash = await hashToken(accessToken);
+    await sql`INSERT INTO lena_access_sessions (token_hash, owner_id, expires_at) VALUES (${sessionHash}, ${redeemed[0].owner_id}, now() + interval '30 days')`;
+    return json({ accessToken, expiresInDays: 30 }, 200, origin);
   }
 
   const ownerId = await authenticate(request, env);
