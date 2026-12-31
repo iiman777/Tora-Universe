@@ -231,3 +231,20 @@ Remaining deployment blockers:
 - Everyday calculations are constrained to simple calculations and must be self-checked; the assistant must not claim complex calculations are verified when they are not.
 - Creative tasks should be completed where supported, while unavailable file/document and voice features must not be promised.
 - Latest verified source commit: `5083df6c680e93ff54158a423d9861aa97d3db6b`.
+
+
+## Cloudflare deployment preparation and CI results — 2026-12-31
+
+- Added `.github/workflows/lena-ci.yml`: frontend production build, Worker tests, Worker syntax check, and production dependency audit. It runs only for relevant paths on the Lena feature branch / PRs.
+- First CI exposed a real dependency issue: `@neon/auth@^1.0.0` does not exist in npm. Updated to published `^0.10.0`.
+- First CI also exposed literal escaped newline characters in `src/main.js`, which were removed by replacing the affected code with valid source.
+- Reworked signup to show a six-digit email verification form using Neon `emailOtp.verifyEmail`, including resend. The API bearer token is now taken from the JWT-injected `getSession().data.session.token` instead of a nonexistent `authClient.token()` method.
+- CI run `52912187753` completed successfully: frontend build passed; Worker tests passed (3/3); Worker syntax check passed.
+- Added production-only npm audit checks. Latest audit-enabled CI run `52912319928` was pending at the time this checkpoint was written; do not claim audit success until it completes.
+- Hardened Worker JWT verification to check both issuer and audience. Neon documentation confirms Managed Better Auth uses the auth URL origin for both claims.
+- Added `https://lena-assistant.pages.dev` to the dedicated Neon Auth trusted-origin allowlist.
+- Added production Worker vars in `lena-worker/wrangler.toml`: Neon Auth JWKS, issuer origin, and exact Pages CORS origin. Only `DATABASE_URL` remains a Worker secret.
+- Added `.github/workflows/lena-cloudflare-deploy.yml` (manual dispatch only): deploys Worker, extracts its workers.dev URL, builds the site with that URL, creates Pages project `lena-assistant` if missing, then deploys Pages.
+- Added `docs/LENA-CLOUDFLARE-DEPLOYMENT.md` with the exact secret setup and run instructions.
+- Cloudflare deployment has NOT run. Cloudflare account credentials are not connected in this session. Required GitHub Actions secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `LENA_DATABASE_URL`.
+- No private Olga/family data has been inserted into the public repository or database.
