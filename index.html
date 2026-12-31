@@ -666,6 +666,35 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
 .leo-cat{width:54%;max-width:126px;flex:none;margin-left:-13%;position:relative;z-index:1;filter:drop-shadow(0 8px 16px rgba(242,154,83,.32))}
 @media(max-width:620px){.tora-couple-photo{width:100%;margin:20px auto 10px;border-radius:16px}.tora-cat-pair .cat{width:70%}.leo-cat{width:56%;margin-left:-16%}}
 </style>
+
+<style id="family-chat-interface">
+/* Compact family space: keep the original chats and photograph; preserve legacy game files untouched. */
+header.top,.holiday-banner,#profilePanel,.hero,#planets,#first-meeting,#quiz,footer,
+.game-overlay,.overlay{display:none!important}
+#tora .pet-area,#tora>.sub{display:none!important}
+main{max-width:900px!important;padding:clamp(14px,3vw,28px) 14px 42px!important}
+#tora,#companionChannel,#levaChat{margin:14px auto!important;padding:clamp(15px,3vw,24px)!important}
+#tora h2,#levaChat h2{margin:0 0 14px;text-align:center}
+#tora .tora-chat{max-width:820px;margin:0 auto}
+.tora-couple-photo{display:block;width:min(100%,820px);margin:18px auto;border-radius:22px;overflow:hidden}
+.tora-couple-photo img{display:block;width:100%;height:auto;object-fit:contain}
+#companionChannel .universe-heading{padding-top:0}
+#levaChat .universe-heading{padding:0 8px 12px}
+#levaChat .leva-chat{max-width:820px;margin:0 auto}
+#levaChat .tora-chat-log{min-height:175px;max-height:min(42dvh,430px)}
+#levaChat .leva-memory-panel .tora-memory-empty{margin:6px 0 0}
+#levaChat .leva-chat-status{min-height:1.2em;margin:8px 2px 0;color:#cbd9ee;font-size:.82rem}
+#levaChat .leva-chat-status[data-kind="error"]{color:#ffb8c5}
+#levaChat .leva-chat-status[data-kind="success"]{color:#b9efda}
+@media(max-width:600px){
+ main{padding:10px 10px 30px!important}
+ #tora,#companionChannel,#levaChat{margin:10px auto!important;padding:14px 12px!important}
+ .tora-couple-photo{margin:12px auto;border-radius:16px}
+ #levaChat .tora-chat-compose{grid-template-columns:1fr}
+ #levaChat .tora-chat-compose button{justify-self:end}
+}
+</style>
+
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div><div class="holiday-snow" aria-hidden="true"><i style="--x:11%;--y:7vh;--s:3.5px;--d:14s;--t:0s"></i><i style="--x:48%;--y:30vh;--s:3px;--d:17s;--t:-3s"></i><i style="--x:85%;--y:53vh;--s:4px;--d:20s;--t:-6s"></i><i style="--x:22%;--y:76vh;--s:2px;--d:23s;--t:-9s"></i><i style="--x:59%;--y:3vh;--s:3.5px;--d:26s;--t:-12s"></i><i style="--x:96%;--y:26vh;--s:4px;--d:29s;--t:-15s"></i><i style="--x:33%;--y:49vh;--s:2px;--d:32s;--t:-18s"></i><i style="--x:70%;--y:72vh;--s:3px;--d:14s;--t:-2s"></i><i style="--x:7%;--y:95vh;--s:3.5px;--d:17s;--t:-5s"></i><i style="--x:44%;--y:22vh;--s:2px;--d:20s;--t:-8s"></i><i style="--x:81%;--y:45vh;--s:3px;--d:23s;--t:-11s"></i><i style="--x:18%;--y:68vh;--s:4px;--d:26s;--t:-14s"></i><i style="--x:55%;--y:91vh;--s:3.5px;--d:29s;--t:-17s"></i><i style="--x:92%;--y:18vh;--s:3px;--d:32s;--t:-1s"></i><i style="--x:29%;--y:41vh;--s:4px;--d:14s;--t:-4s"></i><i style="--x:66%;--y:64vh;--s:2px;--d:17s;--t:-7s"></i><i style="--x:3%;--y:87vh;--s:3.5px;--d:20s;--t:-10s"></i><i style="--x:40%;--y:14vh;--s:4px;--d:23s;--t:-13s"></i><i style="--x:77%;--y:37vh;--s:2px;--d:26s;--t:-16s"></i><i style="--x:14%;--y:60vh;--s:3px;--d:29s;--t:0s"></i><i style="--x:51%;--y:83vh;--s:3.5px;--d:32s;--t:-3s"></i><i style="--x:88%;--y:10vh;--s:2px;--d:14s;--t:-6s"></i><i style="--x:25%;--y:33vh;--s:3px;--d:17s;--t:-9s"></i><i style="--x:62%;--y:56vh;--s:4px;--d:20s;--t:-12s"></i><i style="--x:99%;--y:79vh;--s:3.5px;--d:23s;--t:-15s"></i><i style="--x:36%;--y:6vh;--s:3px;--d:26s;--t:-18s"></i></div>
@@ -682,7 +711,7 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
  <div id="profileSummary" class="profile-summary"></div><div id="profileGameplay" class="profile-block"></div><div id="profileLocations" class="profile-block"></div><div id="profileMissions" class="profile-block"></div><div id="profilePeople" class="profile-block"></div>
 </section>
 
-<section class="section" id="tora"><h2>А это Тора — твоя звёздная подруга</h2><p class="sub">Она живёт среди звёзд, обожает новые истории и очень рада, что ты наконец заглянула.</p>
+<section class="section" id="tora"><h2>Чат с Торой ✨</h2><p class="sub">Твоя звёздная собеседница.</p>
 <div class="pet-area"><div class="cat-wrap"><div class="tora-cat-pair"><svg class="cat" id="cat" role="button" tabindex="0" aria-label="Погладить Тору в новогодней шапочке и шарфике" viewBox="0 0 220 210" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0fb"/><stop offset="1" stop-color="#c9baff"/></linearGradient><radialGradient id="belly"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#f4dafa" stop-opacity=".2"/></radialGradient></defs>
 <path d="M53 75 47 24 Q45 12 57 20 L91 48 Q111 39 132 48 L163 20 Q176 11 174 29 L168 78 Q187 103 179 143 Q170 184 112 185 Q51 184 41 143 Q31 104 53 75Z" fill="url(#fur)" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
@@ -716,8 +745,8 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
 </svg></div></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада! Наконец-то ты здесь! Я Тора — хранительница этой маленькой галактики. Я приготовила для тебя кое-что особенное. Ну что, отправимся смотреть? ✨</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
 
 <div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Можно поговорить с Торой ✨</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="5000" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><div class="tora-chat-tools"><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></div></form></div></section>
-<figure class="tora-couple-photo" aria-label="Дима, Влада и Тора вместе">
- <img src="assets/avatars/couple-original.webp" alt="Дима, Влада и Тора вместе в космическом интерьере" loading="eager" decoding="async">
+<figure class="tora-couple-photo" aria-label="Дима, Влада и Лёва вместе">
+ <img src="assets/avatars/couple-original.webp" alt="Дима, Влада и Лёва вместе" loading="eager" decoding="async">
 </figure>
 <section class="section" id="companionChannel" aria-labelledby="companionTitle">
   <div class="universe-heading"><div class="eyebrow">только для вас двоих</div><h2 id="companionTitle">Связь с Димой ♡</h2><p class="sub">Отдельная переписка только между вами. Личные сообщения не попадают к Торе и не сохраняются в её памяти.</p></div>
@@ -785,6 +814,36 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
     <p class="companion-status" id="companionStatus" role="status" aria-live="polite">Личный канал пока не подключён.</p>
   </div>
 </section>
+
+<section class="section leva-chat-section" id="levaChat" aria-labelledby="levaChatTitle">
+  <div class="universe-heading">
+    <div class="eyebrow">наш маленький исследователь</div>
+    <h2 id="levaChatTitle">Лёва 🐾</h2>
+    <p class="sub">Отдельный чат с рыжим непоседой. Он уже что-то исследует — кажется, снова дверь.</p>
+  </div>
+  <div class="tora-chat leva-chat" id="levaChatPanel">
+    <div class="tora-chat-head">
+      <strong>Можно поговорить с Лёвой ✨</strong>
+      <div class="actions">
+        <button class="soft tiny" id="levaMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button>
+      </div>
+    </div>
+    <div class="tora-memory-panel leva-memory-panel" id="levaMemoryPanel" hidden>
+      <div class="tora-memory-top"><strong>Память Лёвы</strong><span id="levaMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div>
+      <div id="levaMemoryList" class="tora-memory-list"></div>
+      <p class="tora-memory-empty">Скажи «Лёва, запомни…», чтобы сохранить важную привычку, обещание или предпочтение.</p>
+    </div>
+    <div class="tora-chat-log" id="levaChatLog" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="tora-message pet">Мр-р-р! Привет, мам! Привет, пап! Я тут кое-что нашёл… Оно похоже на дверцу. Интересно, что будет, если попробовать открыть? 🐾</div>
+    </div>
+    <form class="tora-chat-compose" id="levaChatForm">
+      <textarea id="levaChatInput" maxlength="5000" rows="2" placeholder="Напиши Лёве — он уже слушает..." aria-label="Сообщение для Лёвы"></textarea>
+      <div class="tora-chat-tools"><button class="primary tiny" id="levaChatSend" type="submit">Отправить</button></div>
+    </form>
+    <p class="leva-chat-status" id="levaChatStatus" aria-live="polite"></p>
+  </div>
+</section>
+
 <section class="hero" id="home"><div class="eyebrow">где-то среди миллиарда звёзд</div><h1>Твоя маленькая<br>вселенная</h1><p>Я создал эту маленькую вселенную для тебя. Здесь можно выдохнуть, улыбнуться, помечтать и хотя бы ненадолго оставить весь шум за пределами этого мира. И главное — помнить, как сильно ты дорога мне.</p><div class="holiday-greeting">❄️ <span>С наступающим Новым годом, Владочка!</span> ✨</div><button class="primary" id="enter">Начать наше путешествие ✨</button><p class="holiday-note">Пусть в этой маленькой вселенной будет чуточку больше света, уюта и добрых чудес.</p></section>
 <section class="section universe-section" id="planets"><div class="universe-heading"><div class="eyebrow">твои дороги среди звёзд</div><h2>Карта маленькой вселенной</h2><p class="sub">Каждый огонёк — место, где тебя уже ждёт история. Коснись его, чтобы отправиться туда.</p></div><div id="landingUniverseMap">
 <div class="universe-map-wrap" aria-label="Карта миров">
@@ -1958,4 +2017,5 @@ renderLandingUniverseMap();
 
 
 
-</script><script src="companion-client.js?v=4" defer></script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=7" defer></script><script src="tora-voice.js" defer></script></body></html>
+</script><script src="companion-client.js?v=4" defer></script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=7" defer></script><script src="tora-voice.js" defer></script><script src="leva-chat.js?v=1"></script>
+</body></html>
