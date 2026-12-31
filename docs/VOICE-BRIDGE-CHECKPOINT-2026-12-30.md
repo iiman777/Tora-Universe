@@ -30,5 +30,11 @@
 2. Если Worker продолжит отвечать ошибкой, агент выведет HTTP-код и тело ответа; по ним исправить точную причину без повторной настройки моделей.
 3. Проверить генерацию MP3 и воспроизведение на опубликованном сайте, включая iPhone.
 
+## Исправление Cloudflare 1010
+- Причина установлена по точному ответу `403 error code: 1010`: Cloudflare Browser Integrity Check блокировал стандартный User-Agent `Python-urllib` ещё до Worker. Это не ошибка токена и не ошибка D1.
+- В `voice-bridge/agent/tora_voice_agent.py` добавлен описательный `User-Agent: ToraVoiceAgent/1.0 (+https://github.com/iiman777/Tora-Universe)` и `Accept: application/json` (commit `b92d0a70cbb847784a2c9ca3d732cbab8e66f6ff`). Повторные запросы при таком non-retryable 1010 прекращаются.
+- Источник причины и рекомендуемого решения: документация Cloudflare Error 1010 — https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/.
+- Следующее подтверждение: перезапустить локальный агент через launcher и убедиться, что он получает пустую очередь без 403; затем отправить тестовое сообщение Торе и подтвердить генерацию MP3.
+
 ## Последующее улучшение запуска
 - Добавлен `tools/Start-ToraVoiceAgent.ps1` (commit `917889f45129d19739899a446ac62d51a8c06683`): проверяет существующий конфиг, не читает и не выводит токен, загружает актуальный Python-агент из основной ветки во временный файл и запускает существующим Python runtime.
