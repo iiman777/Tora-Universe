@@ -330,3 +330,10 @@ Remaining deployment blockers:
 - The stable production URL is configured as the Worker CORS origin. The preview URL is not the recommended entry point for the private invitation.
 - End-to-end redemption from a real browser, chat model response, persistence after reload, and mobile browser behavior have not yet been independently verified. Do not claim those round trips passed until tested.
 - `main` remains unchanged; all Lena work remains on `feature/lena-assistant-site`.
+## Production-domain correction — 2026-12-31
+
+- Root cause found in deployment history: the successful Pages job deployed the feature build to a generated preview URL (`430367a6.lena-assistant.pages.dev`). The workflow only configured `production_branch` when creating a Pages project; if the project already existed, it never corrected its production branch. Thus a green deploy did not prove that the stable `lena-assistant.pages.dev` domain was serving the new interactive bundle.
+- Workflow fix committed on `feature/lena-assistant-site`: `676a71154caccd75d8a82fa60b35126ab4f8a44c`; follow-up smoke-test regex correction: `5ccac20727a3dbdb6ae2af158d2a6ed0b39f87f5`.
+- The workflow now explicitly sets the existing Pages project's production branch to `feature/lena-assistant-site`, deploys that branch explicitly, then checks the stable domain HTML and JS bundle for the private API URL and invite activation handler.
+- This correction is committed but has not yet been confirmed deployed. GitHub Actions did not return a workflow run for either commit during this session. Do not tell Olga the stable site is fixed until the new workflow completes and its live-domain smoke test passes.
+- The one-time invite remains unused; do not generate or consume another invite during deployment diagnosis.
