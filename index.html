@@ -489,6 +489,16 @@ main{max-width:920px;padding:18px 20px 54px}
 .tora-couple-portrait figcaption{padding:10px 12px;text-align:center;color:#f5e6ff;font:400 1rem Georgia,serif;letter-spacing:.04em}
 #toraChat.tora-chat{background:linear-gradient(145deg,rgba(12,27,54,.96),rgba(27,27,62,.96))!important;background-image:none!important}
 @media(max-width:600px){.tora-couple-portraits{gap:9px;margin:14px auto 16px}.tora-couple-portrait{border-radius:14px}.tora-couple-portrait figcaption{padding:8px 5px;font-size:.9rem}.tora-couple-portrait img{max-height:360px}}
+/* One seamless couple photo above Tora chat; Leo joins Tora in her companion spot. */
+.tora-couple-portraits{width:min(100%,900px);margin:18px auto 20px;overflow:hidden;border:1px solid rgba(220,210,255,.25);border-radius:22px;box-shadow:0 14px 34px rgba(2,7,24,.28);background:#11172f}
+.tora-couple-photo{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;line-height:0}
+.tora-couple-photo img{display:block;width:100%;height:auto;min-width:0;object-fit:cover;object-position:center}
+.tora-couple-photo img+img{margin-left:-1px}
+.cat-pair{display:flex;align-items:flex-end;justify-content:center;gap:0;width:100%;padding:12px 5px}
+.cat-pair .cat{width:58%;max-width:170px;flex:none}
+.leo-cat{width:43%;max-width:132px;flex:none;filter:drop-shadow(0 10px 20px rgba(242,154,83,.32));animation:float 3.3s ease-in-out infinite}
+@media(max-width:620px){.tora-couple-portraits{margin:14px auto 16px;border-radius:16px}.cat-pair{padding:10px 2px}.cat-pair .cat{width:57%}.leo-cat{width:43%}}
+#toraChat.tora-chat{background:linear-gradient(145deg,rgba(12,27,54,.96),rgba(27,27,62,.96))!important;background-image:none!important}
 </style>
 </head>
 <body>
@@ -503,7 +513,7 @@ main{max-width:920px;padding:18px 20px 54px}
 </section>
 
 <section class="section" id="tora"><h2>А это Тора — твоя звёздная подруга</h2><p class="sub">Она живёт среди звёзд, обожает новые истории и очень рада, что ты наконец заглянула.</p>
-<div class="pet-area"><div class="cat-wrap"><svg class="cat" id="cat" role="button" tabindex="0" aria-label="Погладить Тору в новогодней шапочке и шарфике" viewBox="0 0 220 210" xmlns="http://www.w3.org/2000/svg">
+<div class="pet-area"><div class="cat-wrap"><div class="cat-pair"><svg class="cat" id="cat" role="button" tabindex="0" aria-label="Погладить Тору в новогодней шапочке и шарфике" viewBox="0 0 220 210" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0fb"/><stop offset="1" stop-color="#c9baff"/></linearGradient><radialGradient id="belly"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#f4dafa" stop-opacity=".2"/></radialGradient></defs>
 <path d="M53 75 47 24 Q45 12 57 20 L91 48 Q111 39 132 48 L163 20 Q176 11 174 29 L168 78 Q187 103 179 143 Q170 184 112 185 Q51 184 41 143 Q31 104 53 75Z" fill="url(#fur)" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
 <path d="M56 49 58 31 80 51M143 51 164 30 161 53" fill="#e9b5e9" opacity=".8"/>
@@ -522,12 +532,22 @@ main{max-width:920px;padding:18px 20px 54px}
 <circle cx="45" cy="63" r="3" fill="#fff"/><circle cx="176" cy="72" r="4" fill="#fff"/><path d="M32 79l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#f7c4e7"/><path d="M105 25l3 5 5 1-4 4 1 5-5-3-5 3 1-5-4-4 5-1z" fill="#f6dfa7" stroke="#fff4d8" stroke-width="1"/>
 <circle cx="110" cy="158" r="7" fill="#f4d99e" stroke="#fff1d0" stroke-width="2"/><path d="M110 153v10m-5-5h10m-8-3 6 6m0-6-6 6" stroke="#fffaf0" stroke-width="1.2" stroke-linecap="round"/>
 <path d="M77 158l4-4 4 4-4 4zM139 157l4-4 4 4-4 4z" fill="#f7e5b9" opacity=".9"/>
-</svg></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада! Наконец-то ты здесь! Я Тора — хранительница этой маленькой галактики. Я приготовила для тебя кое-что особенное. Ну что, отправимся смотреть? ✨</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
+</svg>
+<svg class="leo-cat" viewBox="0 0 180 170" role="img" aria-label="Лёва, рыжий кот">
+ <defs><linearGradient id="leoFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd18a"/><stop offset="1" stop-color="#d97832"/></linearGradient></defs>
+ <path d="M37 67 31 20Q30 12 39 18L68 42Q90 32 112 42L141 18Q150 12 149 23L143 68Q157 86 153 119Q148 151 91 153Q34 151 28 119Q24 86 37 67Z" fill="url(#leoFur)" stroke="#ffe0b0" stroke-width="3"/>
+ <path d="M42 49 40 29 62 48M119 48 141 29 137 51" fill="#e99a63"/>
+ <ellipse cx="67" cy="88" rx="8" ry="11" fill="#68452f"/><ellipse cx="112" cy="88" rx="8" ry="11" fill="#68452f"/>
+ <circle cx="69" cy="85" r="3" fill="#fff"/><circle cx="114" cy="85" r="3" fill="#fff"/>
+ <path d="M84 105Q90 111 96 105Q91 116 84 105Z" fill="#b85e69"/><path d="M90 112Q84 122 76 116M90 112Q97 122 105 116" fill="none" stroke="#754a3b" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M79 109 52 105M79 115 51 119M101 109 128 105M101 115 129 119" stroke="#fff0d8" stroke-width="2" stroke-linecap="round"/>
+ <path d="M38 130Q13 139 20 154Q28 166 48 150" fill="none" stroke="#d97832" stroke-width="13" stroke-linecap="round"/>
+ <path d="M65 147Q90 139 116 147" fill="none" stroke="#ffe1b7" stroke-width="5" stroke-linecap="round"/>
+</svg></div></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада! Наконец-то ты здесь! Я Тора — хранительница этой маленькой галактики. Я приготовила для тебя кое-что особенное. Ну что, отправимся смотреть? ✨</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
 
-<div class="tora-couple-portraits" aria-label="Портреты Димы и Влады">
-  <figure class="tora-couple-portrait"><img src="assets/avatars/dima-cinematic.webp" alt="Портрет Димы" loading="eager" decoding="async"><figcaption>Дима</figcaption></figure>
-  <figure class="tora-couple-portrait"><img src="assets/avatars/vlada-cinematic.webp" alt="Портрет Влады" loading="eager" decoding="async"><figcaption>Влада</figcaption></figure>
-</div>
+<figure class="tora-couple-portraits" aria-label="Общее фото Димы и Влады">
+  <div class="tora-couple-photo"><img src="assets/avatars/dima-cinematic.webp" alt="" loading="eager" decoding="async"><img src="assets/avatars/vlada-cinematic.webp" alt="" loading="eager" decoding="async"></div>
+</figure>
 <div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Можно поговорить с Торой ✨</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="1200" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></form></div></section>
 <section class="section" id="companionChannel" aria-labelledby="companionTitle">
   <div class="universe-heading"><div class="eyebrow">только для вас двоих</div><h2 id="companionTitle">Связь с Димой ♡</h2><p class="sub">Отдельная переписка только между вами. Личные сообщения не попадают к Торе и не сохраняются в её памяти.</p></div>
