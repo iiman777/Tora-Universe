@@ -1,0 +1,63 @@
+name: Lena CI
+
+on:
+  push:
+    branches:
+      - feature/lena-assistant-site
+    paths:
+      - "index.html"
+      - "src/**"
+      - "package.json"
+      - "vite.config.js"
+      - "lena-worker/**"
+      - ".github/workflows/lena-ci.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "src/**"
+      - "package.json"
+      - "vite.config.js"
+      - "lena-worker/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lena-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install frontend dependencies
+        run: npm install --no-package-lock
+      - name: Build frontend
+        run: npm run build
+        env:
+          VITE_NEON_AUTH_URL: ${{ vars.LENA_NEON_AUTH_URL }}
+          VITE_LENA_API_URL: ${{ vars.LENA_API_URL }}
+
+  worker:
+    name: Worker tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lena-worker
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Worker dependencies
+        run: npm install --no-package-lock
+      - name: Run Worker tests
+        run: npm test
+      - name: Check Worker syntax
+        run: node --check src/index.js
