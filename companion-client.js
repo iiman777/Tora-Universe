@@ -5,6 +5,18 @@
   const $ = id => document.getElementById(id);
   const state = { token: "", profile: "", timer: null, busy: false, lastMessageId: "", knownIncoming: new Set(), messagesInitialized: false, readPending: false };
   const tokenKey = "toraCompanionSession";
+  const saveSession = value => {
+    try {
+      localStorage.setItem(tokenKey, JSON.stringify(value));
+      sessionStorage.removeItem(tokenKey);
+    } catch {
+      try { sessionStorage.setItem(tokenKey, JSON.stringify(value)); } catch {}
+    }
+  };
+  const clearSavedSession = () => {
+    try { localStorage.removeItem(tokenKey); } catch {}
+    clearSavedSession();
+  };
   const setupProfile = $("companionSetupProfile");
   const setupToken = $("companionSetupToken");
   const copyVladaCode = $("companionCopyVladaCode");
@@ -252,7 +264,7 @@
         password: $("companionLoginPassword").value
       }});
       state.token = data.token;
-      try { sessionStorage.setItem(tokenKey, JSON.stringify({ token: data.token, profile: data.profile })); } catch {}
+      saveSession({ token: data.token, profile: data.profile });
       $("companionLoginPassword").value = "";
       signedIn(data.profile);
     } catch (error) { status(error.message, "error"); }
@@ -360,9 +372,11 @@
   });
   window.addEventListener("focus", () => { if (state.token) loadMessages(); });
   try {
-    const saved = JSON.parse(sessionStorage.getItem(tokenKey) || "null");
+    const saved = JSON.parse(localStorage.getItem(tokenKey) || sessionStorage.getItem(tokenKey) || "null");
     if (saved?.token && ["dima", "vlada"].includes(saved.profile)) {
       state.token = saved.token;
+      // Upgrade a valid legacy tab-only session to this device's persistent session.
+      saveSession(saved);
       request("/me").then(data => signedIn(data.profile)).catch(() => signOut(false));
     }
   } catch {}
