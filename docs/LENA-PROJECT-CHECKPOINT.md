@@ -316,3 +316,17 @@ Remaining deployment blockers:
 - Neon Auth resources were preserved but are no longer in the app's active sign-in path.
 - The invitation is a bearer credential until first use. Do not publish it. The frontend removes the invite query parameter immediately after loading and stores the resulting session token locally.
 - Production deployment and end-to-end redemption/chat verification are pending CI/deploy results; do not treat the feature as live until those checks pass.
+
+
+## Private invitation release — verified deployment checkpoint — 2026-12-31
+
+- Feature branch code head at release: `3f40d87fbcd4edc1eef5db5ed33988ed01475398`.
+- Lena CI run #28 (`52951027712`) completed successfully: frontend build, production dependency audit, Worker production dependency audit, 4 Worker tests, and Worker syntax check.
+- Cloudflare deploy run #22 (`52951027664`) completed successfully. Private Worker deployment and Pages deployment both succeeded.
+- Worker health gate passed with `accessConfigured=true` and `databaseConfigured=true`.
+- Pages deployment URL: `https://da3a8f0e.lena-assistant.pages.dev`; production project URL: `https://lena-assistant.pages.dev`.
+- Dedicated Neon access tables contain one unused invitation for the fixed private owner and zero active sessions at release time. Existing conversation and memory counts remain zero; no existing records were deleted.
+- A single-use 256-bit invitation was generated for private delivery; only its SHA-256 hash is stored in Neon. The raw invitation is intentionally not committed to this public repository.
+- The stable production URL is configured as the Worker CORS origin. The preview URL is not the recommended entry point for the private invitation.
+- End-to-end redemption from a real browser, chat model response, persistence after reload, and mobile browser behavior have not yet been independently verified. Do not claim those round trips passed until tested.
+- `main` remains unchanged; all Lena work remains on `feature/lena-assistant-site`.
