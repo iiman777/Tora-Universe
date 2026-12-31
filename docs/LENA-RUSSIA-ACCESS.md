@@ -52,3 +52,19 @@ https://developers.cloudflare.com/support/troubleshooting/general-troubleshootin
 - Не копировать персональный профиль Ольги, чаты или память в Git.
 - Не публиковать секреты и не просить пользователя присылать их в чат.
 - Не оплачивать VPS, домен или AI API без отдельного согласования стоимости.
+
+
+## Подготовленный deployment workflow
+
+Добавлен ручной workflow `.github/workflows/lena-vps-deploy.yml`. Он не запускается автоматически и ничего не создаёт в облаке. После подготовки VPS нужно добавить GitHub Actions secrets:
+
+- `LENA_VPS_HOST` — IP или hostname сервера.
+- `LENA_VPS_USER` — SSH-пользователь с правом запускать Docker и писать в `/opt/lena`.
+- `LENA_VPS_SSH_KEY` — приватный SSH-ключ (только GitHub secret).
+- `LENA_VPS_KNOWN_HOSTS` — заранее проверенная SSH host key строка.
+- `LENA_VPS_ENV_FILE` — полный приватный файл переменных из `lena-server/.env.example`, заполненный реальными значениями.
+- `LENA_DOMAIN` — публичный домен без схемы.
+
+На сервере заранее нужны Docker Engine и Docker Compose plugin, открытые входящие порты TCP 80/443 и DNS A-запись домена на публичный IPv4 сервера. Workflow клонирует эту ветку, безопасно обновляет её fast-forward, устанавливает env-файл с правами 600, запускает Compose с Caddy TLS и проверяет публичный `/health`.
+
+**Не запускай workflow до готовности DNS, сервера и секретов.** Секреты не нужно отправлять в переписку.
