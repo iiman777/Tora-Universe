@@ -311,11 +311,17 @@ composer?.addEventListener("submit", async (event) => {
   }
 });
 
+// Render an actionable first-visit screen immediately. Do not leave the
+// static, intentionally disabled demo composer visible while Neon Auth loads.
+showAuth("Подключаю защищённый вход…");
+
 if (!authUrl || !apiUrl) {
   showAuth("Подключение ещё не настроено. Нужны отдельные адреса Neon Auth и Lena API.");
 } else {
   try {
     authClient = createAuthClient(authUrl);
+    // Session discovery may be slow or temporarily unreachable on mobile
+    // networks; the sign-in/sign-up controls must remain usable meanwhile.
     await boot();
   } catch (error) {
     showAuth(error?.message || "Не удалось подключиться к авторизации.");
