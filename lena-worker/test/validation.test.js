@@ -10,7 +10,7 @@ function req(path, method = "GET", origin = "https://lena.example", headers = {}
 test("health exposes configuration flags only and is origin restricted", async () => {
   const response = await worker.fetch(req("/health"), env);
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { service: "lena-private-api", authConfigured: false, databaseConfigured: false });
+  assert.deepEqual(await response.json(), { service: "lena-private-api", accessConfigured: false, databaseConfigured: false });
   const denied = await worker.fetch(req("/health", "GET", "https://attacker.example"), env);
   assert.equal(denied.status, 403);
 });
