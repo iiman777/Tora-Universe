@@ -200,3 +200,25 @@ Remaining deployment blockers:
 - Build, browser sign-in, email verification, API integration, and cross-account isolation tests remain unrun.
 
 - Neon Auth email/password now requires email verification via one-time code (OTP); shared development SMTP is configured by Neon. Production launch still requires verified production email delivery and a restricted signup policy.
+
+
+## Complete setup answers restored — 2026-12-31
+
+- Added `docs/LENA-REQUIREMENTS.md` with the complete recoverable answers from setup blocks 1–9. It intentionally excludes Olga's personal/family facts because this repository is public.
+- Applied the approved persona, learning, consent, privacy, and capability boundaries to the Worker system prompt.
+- Important nuance preserved: the preferred voice quality is soft and gentle, but voice is explicitly not enabled in the current text-first release.
+- The full private Olga profile is to be provisioned only in her authenticated private memory after sign-in; never in Git, public prompts, or public docs.
+- The requirements include phone-first layout, avatar above chat, searchable history, configurable themes, simple settings, and no notifications. Some UI requirements remain unimplemented.
+
+## Actual infrastructure state — corrected 2026-12-31
+
+- Dedicated Neon project `lena-assistant-private` exists in `aws-eu-central-1`, PostgreSQL 17, database `lena`.
+- Neon Managed Better Auth is enabled with email/password and email verification.
+- Dedicated tables for conversations, messages, memories, and rate limits were created by migration.
+- Existing `pulsehome-vlada-demo` and Tora resources were not modified.
+- Cloudflare Worker source exists, but no Worker deployment or Pages publication has been performed.
+- Cloudflare deployment tools are not connected in this session. No deployment credentials/secrets are available through the current integrations.
+- No production API URL has been set in the frontend. A real chat is not yet available publicly.
+- Worker model binding is configured in source but model invocation/quota have not been verified.
+- Frontend build, browser sign-in, email verification, cross-account isolation, and end-to-end chat tests remain unverified.
+- Public repository branch remains `feature/lena-assistant-site`; `main` is untouched.
