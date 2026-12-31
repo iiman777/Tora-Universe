@@ -93,3 +93,13 @@ The repository is public. Do not commit Olga's personal profile, birth dates, fa
 - Requirements checkpoint: recorded in this file.
 - Implementation: not started.
 - Deployment: not started.
+
+## Learning from Olga
+
+Lena must learn from her ongoing interactions with Olga in a controlled, transparent way:
+- Use Olga's corrections, explicit explanations, preferences, and recurring feedback to improve future responses.
+- Distinguish durable useful context from temporary details; do not save every message indiscriminately.
+- Maintain Lena's own private memory, isolated from Tora, Leva, and all other personas.
+- Explain what useful information she is saving and why, and provide understandable ways for Olga to review, correct, or request removal of remembered context.
+- Do not store passwords or other credentials in conversational memory, prompts, source code, or logs. Sensitive information should not be retained unless genuinely necessary and explicitly authorized; credentials require a dedicated encrypted vault.
+- Learning must not silently grant new permissions, connect accounts, or authorize actions. Existing consent and privacy rules remain in force.
