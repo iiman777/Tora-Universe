@@ -198,3 +198,5 @@ Remaining deployment blockers:
 - The site has not been published and no production origin has been allowlisted.
 - An Olga-specific signup restriction has not been configured. Do not expose open sign-up publicly until an allowlist/invitation approach is in place.
 - Build, browser sign-in, email verification, API integration, and cross-account isolation tests remain unrun.
+
+- Neon Auth email/password now requires email verification via one-time code (OTP); shared development SMTP is configured by Neon. Production launch still requires verified production email delivery and a restricted signup policy.
