@@ -1,0 +1,4 @@
+{$LENA_DOMAIN} {
+  encode zstd gzip
+  reverse_proxy lena:3000
+}

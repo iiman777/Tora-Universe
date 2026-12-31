@@ -1,0 +1,87 @@
+name: Deploy Lena to Russia-hosted VPS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lena-vps-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.LENA_VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.LENA_VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_SSH_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Prepare server checkout
+        env:
+          VPS_HOST: ${{ secrets.LENA_VPS_HOST }}
+          VPS_USER: ${{ secrets.LENA_VPS_USER }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST"
+          test -n "$VPS_USER"
+          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes "$VPS_USER@$VPS_HOST" 'set -euo pipefail
+            mkdir -p /opt/lena
+            if [ ! -d /opt/lena/repo/.git ]; then
+              git clone --branch feature/lena-russia-access --single-branch https://github.com/iiman777/Tora-Universe.git /opt/lena/repo
+            else
+              git -C /opt/lena/repo fetch origin feature/lena-russia-access
+              git -C /opt/lena/repo checkout feature/lena-russia-access
+              git -C /opt/lena/repo pull --ff-only origin feature/lena-russia-access
+            fi
+            mkdir -p /opt/lena/repo/lena-server
+          '
+
+      - name: Install private environment file
+        env:
+          VPS_HOST: ${{ secrets.LENA_VPS_HOST }}
+          VPS_USER: ${{ secrets.LENA_VPS_USER }}
+          VPS_ENV_FILE: ${{ secrets.LENA_VPS_ENV_FILE }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_ENV_FILE"
+          printf '%s' "$VPS_ENV_FILE" | ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes "$VPS_USER@$VPS_HOST" 'umask 077; cat > /opt/lena/repo/lena-server/.env; chmod 600 /opt/lena/repo/lena-server/.env'
+
+      - name: Build and restart application
+        env:
+          VPS_HOST: ${{ secrets.LENA_VPS_HOST }}
+          VPS_USER: ${{ secrets.LENA_VPS_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes "$VPS_USER@$VPS_HOST" 'set -euo pipefail
+            cd /opt/lena/repo
+            docker compose -f lena-server/compose.yaml up -d --build
+            docker compose -f lena-server/compose.yaml ps
+          '
+
+      - name: Verify public HTTPS health endpoint
+        env:
+          LENA_DOMAIN: ${{ secrets.LENA_DOMAIN }}
+        run: |
+          set -euo pipefail
+          test -n "$LENA_DOMAIN"
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error "https://$LENA_DOMAIN/health" | jq -e '.service == "lena-private-api" and .runtime == "node" and .authConfigured == true and .databaseConfigured == true' >/dev/null; then
+              echo "Lena VPS health check passed."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Lena VPS health check failed. Check DNS, TLS, server logs, and environment settings."
+          exit 1
