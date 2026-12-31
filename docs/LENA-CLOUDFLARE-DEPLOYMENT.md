@@ -62,3 +62,15 @@ Neon Auth trusted origin для `https://lena-assistant.pages.dev` уже доб
 
 
 Последняя отметка: пользователь подтвердил добавление `LENA_DATABASE_URL` в GitHub Actions secrets (2026-12-31). Значение секрета не читается и не сохраняется в репозитории.
+
+
+## Диагностика первого развёртывания — 2026-12-31
+
+- Worker `lena-private-api` успешно развёрнут: `https://lena-private-api.dvorcoveduard8.workers.dev`.
+- Neon `DATABASE_URL` успешно установлен как секрет Worker; значение не раскрывалось.
+- Worker повторно опубликован после установки секрета; GitHub Actions health-check прошёл: `authConfigured=true` и `databaseConfigured=true`.
+- Worker tests прошли: 3/3.
+- Vite frontend build прошёл.
+- Cloudflare Pages project lookup вернул HTTP 403, Cloudflare error 10000 Authentication error. Значит, текущему API token не хватает разрешения Pages для данного Account.
+- Исправление: в Cloudflare Dashboard → Manage Account → API Tokens открыть существующий токен, добавить Account permission `Cloudflare Pages: Edit` (сохранить прежние Workers Scripts: Edit и Workers AI: Read), сохранить обновлённый токен. Если токен нельзя редактировать — создать новый с этими тремя разрешениями и заменить GitHub Actions secret `CLOUDFLARE_API_TOKEN`.
+- Не добавлять Global API Key. После обновления токена повторить workflow `Deploy Lena to Cloudflare` для ветки `feature/lena-assistant-site`.
