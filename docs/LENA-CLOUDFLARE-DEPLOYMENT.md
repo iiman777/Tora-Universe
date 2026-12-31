@@ -10,9 +10,9 @@
 
 | Имя | Значение |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` | Cloudflare API Token |
-| `CLOUDFLARE_ACCOUNT_ID` | Account ID из Cloudflare Dashboard |
-| `LENA_DATABASE_URL` | Пуллированная PostgreSQL connection string проекта Neon `lena-assistant-private`, база `lena` |
+| `CLOUDFLARE_API_TOKEN` | Уже существует в Actions secrets. Проверь, что у него есть нужные разрешения ниже; новый токен пока не создавай. |
+| `LENA_DATABASE_URL` | Обязательная пуллированная PostgreSQL connection string проекта Neon `lena-assistant-private`, база `lena`. |
+| `CLOUDFLARE_ACCOUNT_ID` | Необязателен, если токен видит ровно один Cloudflare account. Workflow попробует определить его автоматически; если не получится — добавь Account ID отдельным secret. |
 
 Ни один секрет не нужно отправлять в чат или коммитить в Git.
 
@@ -31,7 +31,7 @@ Account ID находится в Cloudflare Dashboard в разделе акка
 
 ## 3. Запустить публикацию
 
-После добавления трёх secrets следующий push в `feature/lena-assistant-site` автоматически запустит публикацию. Если изменений нет, попроси меня сделать небольшой безопасный commit в этой ветке — он запустит pipeline. Основная ветка не используется.
+После добавления `LENA_DATABASE_URL` следующий push в `feature/lena-assistant-site` автоматически запустит публикацию. Уже сохранённый Cloudflare token будет использован для определения account ID, если его разрешения это позволяют. Если изменений нет, попроси меня сделать небольшой безопасный commit в этой ветке — он запустит pipeline. Основная ветка не используется.
 
 Workflow:
 1. Установит зависимости и повторит Worker tests.
