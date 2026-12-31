@@ -68,3 +68,13 @@ https://developers.cloudflare.com/support/troubleshooting/general-troubleshootin
 На сервере заранее нужны Docker Engine и Docker Compose plugin, открытые входящие порты TCP 80/443 и DNS A-запись домена на публичный IPv4 сервера. Workflow клонирует эту ветку, безопасно обновляет её fast-forward, устанавливает env-файл с правами 600, запускает Compose с Caddy TLS и проверяет публичный `/health`.
 
 **Не запускай workflow до готовности DNS, сервера и секретов.** Секреты не нужно отправлять в переписку.
+
+
+## Контрольная точка реализации — 2026-12-31
+
+- Ветка: `feature/lena-russia-access`; все изменения изолированы от `main`, Tora и PulseHome.
+- PR: https://github.com/iiman777/Tora-Universe/pull/50 — draft, направлен в `feature/lena-assistant-site`, не слит.
+- Node server job CI run `52930256763`: тесты прошли, `node --check server.js` прошёл, production dependency audit прошёл. В этой попытке frontend job был отменён до шага Vite build; сборку фронтенда пока не отмечать как успешную.
+- Следующий CI run после изменений Docker/Caddy ожидает выполнения; не считать его успешным до получения conclusion.
+- Production не переключался: текущие Pages/Worker остаются как резервный вариант, но для Ольги в российской сети не решают проблему Cloudflare.
+- VPS, домен и AI provider не создавались и не оплачивались. Для реального запуска требуются пользовательский аккаунт/доступ к VPS, DNS домена и серверный ключ совместимого AI API.
