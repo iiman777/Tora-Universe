@@ -101,6 +101,14 @@ async function handle(request, env) {
     const sql = db(env);
     const owns = await sql`SELECT id FROM lena_conversations WHERE id = ${conversationId} AND owner_id = ${ownerId}`;
     if (!owns.length) return json({ error: "not_found" }, 404, origin);
+    const windowStart = new Date(Math.floor(Date.now() / 60000) * 60000);
+    const quota = await sql`INSERT INTO lena_rate_limits (owner_id, window_start, request_count)
+      VALUES (${ownerId}, ${windowStart}, 1)
+      ON CONFLICT (owner_id, window_start) DO UPDATE
+      SET request_count = lena_rate_limits.request_count + 1
+      WHERE lena_rate_limits.request_count < 5
+      RETURNING request_count`;
+    if (!quota.length) return json({ error: "rate_limited", retryAfterSeconds: 60 - Math.floor((Date.now() % 60000) / 1000) }, 429, origin);
     const history = await sql`SELECT role, content FROM lena_messages WHERE conversation_id = ${conversationId} AND owner_id = ${ownerId} ORDER BY created_at DESC LIMIT ${MAX_HISTORY}`;
     const memoryRows = await sql`SELECT content FROM lena_memories WHERE owner_id = ${ownerId} ORDER BY updated_at DESC LIMIT 12`;
     const context = history.reverse().map(row => ({ role: row.role, content: row.content }));
