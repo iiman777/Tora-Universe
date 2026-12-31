@@ -1,6 +1,6 @@
 # Lena — подготовка публикации Cloudflare
 
-Публикация запускается из GitHub Actions вручную и работает только с веткой `feature/lena-assistant-site`. Основная ветка и сайт Торы не затрагиваются.
+Публикация запускается GitHub Actions при изменениях сайта/API в ветке `feature/lena-assistant-site`. Основная ветка и сайт Торы не затрагиваются. Если три секрета ещё не добавлены, workflow безопасно пропускает публикацию и не падает.
 
 ## 1. Добавить три GitHub Actions secrets
 
@@ -31,10 +31,7 @@ Account ID находится в Cloudflare Dashboard в разделе акка
 
 ## 3. Запустить публикацию
 
-Открой:
-https://github.com/iiman777/Tora-Universe/actions/workflows/lena-cloudflare-deploy.yml
-
-Выбери ветку `feature/lena-assistant-site` и нажми Run workflow.
+После добавления трёх secrets следующий push в `feature/lena-assistant-site` автоматически запустит публикацию. Если изменений нет, попроси меня сделать небольшой безопасный commit в этой ветке — он запустит pipeline. Основная ветка не используется.
 
 Workflow:
 1. Установит зависимости и повторит Worker tests.
