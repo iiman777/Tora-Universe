@@ -171,3 +171,30 @@ Important limitations and unverified items:
 - Memory review UI was added after the initial backend scaffold; this is still unverified in a browser.
 
 - Added an atomic per-user limit of five chat requests per minute in the private database migration and Worker.
+
+
+## Dedicated Neon environment provisioned — 2026-12-31
+
+A separate Neon project was created in the connected Free-plan organization:
+- Project: `lena-assistant-private`
+- Project ID: `silent-brook-75205623`
+- Region: `aws-eu-central-1`
+- PostgreSQL: 17
+- Default branch: `main` (`br-polished-shadow-bgfdjj84`)
+- Database: `lena`
+- Neon Managed Better Auth: enabled with Better Auth provider.
+- Auth base URL: `https://ep-curly-morning-bgeupm7k.neonauth.c-9.eu-central-1.aws.neon.tech/lena/auth`
+- JWKS URL: `https://ep-curly-morning-bgeupm7k.neonauth.c-9.eu-central-1.aws.neon.tech/lena/auth/.well-known/jwks.json`
+- Email/password sign-in is enabled. Email verification is currently off; configure and verify a production email provider before public launch.
+- Localhost origins are currently allowed for development; no production trusted origin has been added.
+- The four Lena tables and indexes (conversations, messages, memories, per-user rate limits) were successfully created in the dedicated database.
+- The existing `pulsehome-vlada-demo` Neon project was not modified.
+
+The public frontend environment example now contains the dedicated Neon Auth URL. The API URL remains unset until an API deployment exists.
+
+Remaining deployment blockers:
+- The Lena API source is currently a Cloudflare Worker package, but no Cloudflare deployment credentials/tool connection are available in this environment. No Worker deployment has been attempted.
+- No AI provider credentials or approved AI Gateway configuration have been supplied; the chat endpoint's model binding is not live until a compatible provider is configured.
+- The site has not been published and no production origin has been allowlisted.
+- An Olga-specific signup restriction has not been configured. Do not expose open sign-up publicly until an allowlist/invitation approach is in place.
+- Build, browser sign-in, email verification, API integration, and cross-account isolation tests remain unrun.
