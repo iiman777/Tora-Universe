@@ -152,9 +152,36 @@ jobs:
             echo "Cloudflare Pages project lookup failed with HTTP $status."
             exit 1
           fi
-      - name: Deploy Pages
+      - name: Ensure feature branch serves the production domain
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ needs.deploy-worker.outputs.account_id }}
+        run: |
+          set -euo pipefail
+          response="$(curl -fsS -X PATCH \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"production_branch":"feature/lena-assistant-site"}' \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/lena-assistant")"
+          printf '%s' "$response" | jq -e '.success == true and .result.production_branch == "feature/lena-assistant-site"' >/dev/null
+
+      - name: Deploy Pages production branch
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ needs.deploy-worker.outputs.account_id }}
-          command: pages deploy dist --project-name=lena-assistant
+          command: pages deploy dist --project-name=lena-assistant --branch=feature/lena-assistant-site
+
+      - name: Verify the production domain serves the interactive app
+        env:
+          VITE_LENA_API_URL: ${{ needs.deploy-worker.outputs.api_url }}
+        run: |
+          set -euo pipefail
+          curl -fsS https://lena-assistant.pages.dev/ -o /tmp/lena-live.html
+          asset_src="$(grep -Eo 'src="[^"]+\\.js"' /tmp/lena-live.html | head -n 1 | cut -d '"' -f 2)"
+          test -n "$asset_src"
+          asset_path="${asset_src#./}"
+          asset_path="${asset_path#/}"
+          curl -fsS "https://lena-assistant.pages.dev/$asset_path" -o /tmp/lena-live.js
+          grep -F "$VITE_LENA_API_URL" /tmp/lena-live.js >/dev/null
+          grep -F "Открыть личный чат" /tmp/lena-live.js >/dev/null
