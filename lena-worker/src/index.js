@@ -1,5 +1,4 @@
 import { neon } from "@neondatabase/serverless";
-import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const MAX_BODY_BYTES = 24_000;
@@ -63,7 +62,7 @@ async function handle(request, env) {
   if (!validOrigin(request, env)) return json({ error: "origin_not_allowed" }, 403);
   const url = new URL(request.url);
   if (url.pathname === "/health" && request.method === "GET") {
-    return json({ service: "lena-private-api", authConfigured: Boolean(env.DATABASE_URL), databaseConfigured: Boolean(env.DATABASE_URL) }, 200, origin);
+    return json({ service: "lena-private-api", accessConfigured: Boolean(env.DATABASE_URL), databaseConfigured: Boolean(env.DATABASE_URL) }, 200, origin);
   }
 
   if (url.pathname === "/api/access/redeem" && request.method === "POST") {
@@ -82,6 +81,17 @@ async function handle(request, env) {
 
   const ownerId = await authenticate(request, env);
   if (!ownerId) return json({ error: "unauthorized" }, 401, origin);
+
+  if (url.pathname === "/api/access/session" && request.method === "DELETE") {
+    const header = request.headers.get("Authorization") || "";
+    const match = /^Bearer ([a-f0-9]{64})$/.exec(header);
+    if (match) {
+      const sql = db(env);
+      const tokenHash = await hashToken(match[1]);
+      await sql`DELETE FROM lena_access_sessions WHERE token_hash = ${tokenHash} AND owner_id = ${ownerId}`;
+    }
+    return json({ signedOut: true }, 200, origin);
+  }
 
   if (url.pathname === "/api/conversations" && request.method === "GET") {
     const sql = db(env);
