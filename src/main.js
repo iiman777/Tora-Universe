@@ -1,12 +1,10 @@
-import { createAuthClient } from "@neon/auth";
-
-const authUrl = import.meta.env.VITE_NEON_AUTH_URL;
 const apiUrl = import.meta.env.VITE_LENA_API_URL;
 const chat = document.querySelector(".chat");
 const composer = document.querySelector(".composer");
 const input = composer?.querySelector("input");
 const send = composer?.querySelector("button");
-let authClient = null;
+const ACCESS_KEY = "lena_private_access_v1";
+let accessToken = localStorage.getItem(ACCESS_KEY) || "";
 let conversationId = null;
 let pending = false;
 
@@ -30,121 +28,44 @@ function showAuth(error = "") {
   chat.replaceChildren();
   conversationId = null;
   const panel = el("section", { className: "auth-panel" });
-  panel.append(el("h2", {}, "Вход в личное пространство"));
-  panel.append(el("p", {}, "Твои разговоры и воспоминания будут доступны только после входа."));
-  const email = el("input", { type: "email", autocomplete: "email", placeholder: "Электронная почта", required: "true" });
-  const password = el("input", { type: "password", autocomplete: "current-password", placeholder: "Пароль", required: "true", minlength: "8" });
-  const name = el("input", { type: "text", autocomplete: "name", placeholder: "Имя для регистрации (необязательно)" });
-  const feedback = el("p", { className: "auth-feedback", role: "status" }, error);
-  const actions = el("div", { className: "auth-actions" });
-
-  const showVerification = (address, passwordValue) => {
-    chat.replaceChildren();
-    const verifyPanel = el("section", { className: "auth-panel" });
-    verifyPanel.append(el("h2", {}, "Подтверждение почты"));
-    verifyPanel.append(el("p", {}, "Мы отправили шестизначный код на " + address + ". Введи его, чтобы открыть личное пространство."));
-    const code = el("input", { type: "text", inputmode: "numeric", autocomplete: "one-time-code", placeholder: "Код из письма", maxlength: "6", required: "true" });
-    const status = el("p", { className: "auth-feedback", role: "status" });
-    const verify = el("button", { type: "button", className: "send", onclick: async () => {
-      const otp = code.value.trim();
-      if (!/^\d{6}$/.test(otp)) { status.textContent = "Введи шестизначный код из письма."; return; }
-      verify.disabled = true;
-      status.textContent = "Проверяю код…";
-      try {
-        await authClient.emailOtp.verifyEmail({ email: address, otp });
-        const session = await authClient.getSession();
-        if (!session?.data?.user && passwordValue) {
-          await authClient.signIn.email({ email: address, password: passwordValue });
-        }
-        await boot();
-      } catch (e) {
-        status.textContent = e?.message || "Не удалось подтвердить почту. Проверь код и попробуй ещё раз.";
-        verify.disabled = false;
-      }
-    } }, "Подтвердить почту");
-    const resend = el("button", { type: "button", className: "auth-secondary", onclick: async () => {
-      resend.disabled = true;
-      try {
-        await authClient.emailOtp.sendVerificationOtp({ email: address, type: "email-verification" });
-        status.textContent = "Новый код отправлен.";
-      } catch (e) {
-        status.textContent = e?.message || "Не удалось отправить новый код.";
-      } finally { resend.disabled = false; }
-    } }, "Отправить код повторно");
-    const back = el("button", { type: "button", className: "auth-secondary", onclick: () => showAuth() }, "← Назад ко входу");
-    verifyPanel.append(code, verify, resend, back, status);
-    chat.append(verifyPanel);
-    setComposerEnabled(false);
-    code.focus();
-  };
-
-  const run = async (mode) => {
-    feedback.textContent = "";
-    const address = email.value.trim().toLowerCase();
-    if (!address || !password.value) { feedback.textContent = "Укажи почту и пароль."; return; }
-    try {
-      if (mode === "signup") {
-        const result = await authClient.signUp.email({
-          email: address,
-          password: password.value,
-          name: name.value.trim() || "Ольга"
-        });
-        if (result?.error) throw new Error(result.error.message || "Не удалось создать аккаунт.");
-        showVerification(address, password.value);
-        return;
-      }
-      const result = await authClient.signIn.email({ email: address, password: password.value });
-      if (result?.error) throw new Error(result.error.message || "Не удалось выполнить вход.");
-      await boot();
-    } catch (e) {
-      const message = e?.message || "Не удалось выполнить вход.";
-      const needsVerification = mode === "signin" &&
-        /email.*(not verified|unverified|verification required)|verify.*email|почт.*(не подтвержд|подтвержден)/i.test(message);
-      if (needsVerification) {
-        try {
-          await authClient.emailOtp.sendVerificationOtp({ email: address, type: "email-verification" });
-          showVerification(address, password.value);
-          return;
-        } catch (otpError) {
-          feedback.textContent = otpError?.message || message;
-          return;
-        }
-      }
-      feedback.textContent = message;
-    }
-  };
-
-  actions.append(el("button", { type: "button", className: "send", onclick: () => run("signin") }, "Войти"));
-  actions.append(el("button", { type: "button", className: "auth-secondary", onclick: () => run("signup") }, "Создать аккаунт"));
-  panel.append(email, password, name, actions, feedback);
+  panel.append(el("h2", {}, "Личное пространство Лены"));
+  panel.append(el("p", {}, "Доступ открывается по персональной пригласительной ссылке. Регистрация и общий аккаунт не нужны."));
+  panel.append(el("p", { className: "auth-feedback", role: "status" }, error || "Открой персональную ссылку-приглашение, которую тебе передали. Она действует только один раз."));
   chat.append(panel);
   setComposerEnabled(false);
 }
-
-async function token() {
-  // Managed Neon Auth exposes the API JWT through authClient.token(),
-  // not through getSession().session.token.
-  const result = await authClient.token();
-  const bearer = result?.data?.token;
-  if (result?.error || typeof bearer !== "string" || !bearer) {
-    throw new Error("Не удалось получить токен авторизации. Войди снова.");
+async function redeemInvite(invite) {
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete("invite");
+  history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+  const response = await fetch(new URL("/api/access/redeem", apiUrl), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ invite })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || typeof data.accessToken !== "string") {
+    throw new Error(data.error === "invite_invalid" ? "Ссылка недействительна или уже использована. Попроси новую." : "Не удалось активировать приватный доступ. Попробуй ещё раз.");
   }
-  return bearer;
+  accessToken = data.accessToken;
+  localStorage.setItem(ACCESS_KEY, accessToken);
 }
 
 async function api(path, options = {}) {
-  const bearer = await token();
+  if (!accessToken) throw new Error("unauthorized");
   const response = await fetch(new URL(path, apiUrl), {
     ...options,
     headers: {
       "content-type": "application/json",
-      authorization: "Bearer " + bearer,
+      authorization: "Bearer " + accessToken,
       ...(options.headers || {})
     }
   });
   const data = await response.json().catch(() => ({}));
   if (response.status === 401) {
-    showAuth("Сессия завершилась. Войди снова.");
+    accessToken = "";
+    localStorage.removeItem(ACCESS_KEY);
+    showAuth("Срок приватной сессии закончился. Открой новую пригласительную ссылку.");
     throw new Error("unauthorized");
   }
   if (!response.ok) throw new Error(data.error || "Ошибка сервера");
@@ -237,11 +158,7 @@ async function showMemories() {
 }
 
 async function boot() {
-  const session = await authClient.getSession();
-  if (session?.error || !session?.data?.user) {
-    showAuth();
-    return;
-  }
+  if (!accessToken) { showAuth(); return; }
 
   chat.replaceChildren();
   const bar = el("div", { className: "chat-toolbar" });
@@ -263,8 +180,9 @@ async function boot() {
     type: "button",
     className: "auth-secondary",
     onclick: async () => {
-      await authClient.signOut();
-      showAuth();
+      accessToken = "";
+      localStorage.removeItem(ACCESS_KEY);
+      showAuth("Ты вышла из личного пространства. Для повторного входа понадобится новая пригласительная ссылка.");
     }
   }, "Выйти");
   bar.append(fresh, memories, logout);
@@ -311,19 +229,15 @@ composer?.addEventListener("submit", async (event) => {
   }
 });
 
-// Render an actionable first-visit screen immediately. Do not leave the
-// static, intentionally disabled demo composer visible while Neon Auth loads.
-showAuth("Подключаю защищённый вход…");
-
-if (!authUrl || !apiUrl) {
-  showAuth("Подключение ещё не настроено. Нужны отдельные адреса Neon Auth и Lena API.");
+// Redeem a one-time private invitation or restore this browser's session.
+const invite = new URL(location.href).searchParams.get("invite");
+if (!apiUrl) {
+  showAuth("Сервис пока не настроен. Попробуй позже.");
+} else if (invite) {
+  showAuth("Активирую личный доступ…");
+  try { await redeemInvite(invite); await boot(); }
+  catch (error) { showAuth(error?.message || "Не удалось активировать доступ."); }
 } else {
-  try {
-    authClient = createAuthClient(authUrl);
-    // Session discovery may be slow or temporarily unreachable on mobile
-    // networks; the sign-in/sign-up controls must remain usable meanwhile.
-    await boot();
-  } catch (error) {
-    showAuth(error?.message || "Не удалось подключиться к авторизации.");
-  }
+  try { await boot(); }
+  catch (error) { showAuth(error?.message || "Не удалось восстановить личную сессию."); }
 }
