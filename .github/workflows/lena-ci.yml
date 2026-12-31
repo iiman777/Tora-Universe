@@ -38,6 +38,8 @@ jobs:
           node-version: 22
       - name: Install frontend dependencies
         run: npm install --no-package-lock
+      - name: Audit frontend production dependencies
+        run: npm audit --omit=dev --audit-level=high
       - name: Build frontend
         run: npm run build
         env:
@@ -57,6 +59,8 @@ jobs:
           node-version: 22
       - name: Install Worker dependencies
         run: npm install --no-package-lock
+      - name: Audit Worker production dependencies
+        run: npm audit --omit=dev --audit-level=high
       - name: Run Worker tests
         run: npm test
       - name: Check Worker syntax
