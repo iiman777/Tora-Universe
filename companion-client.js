@@ -41,11 +41,44 @@
     node.dataset.kind = kind;
   };
   const formatDate = value => new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short" }).format(new Date(value));
+  let stickerSequence = 0;
+  const renderMessageBody = (container, raw) => {
+    const labels = ["Сердечко", "Смущение", "Злость", "Недоумение", "Грусть", "Радость", "Смятение"];
+    const token = /✧(Сердечко|Смущение|Злость|Недоумение|Грусть|Радость|Смятение)✧/g;
+    const text = String(raw ?? "");
+    let cursor = 0, match;
+    while ((match = token.exec(text))) {
+      if (match.index > cursor) container.append(document.createTextNode(text.slice(cursor, match.index)));
+      const source = root.querySelector(`.cosmic-reaction[data-sticker-label="${match[1]}"] svg`);
+      if (source) {
+        const sticker = source.cloneNode(true);
+        const suffix = "-message-" + (++stickerSequence);
+        const ids = new Map();
+        sticker.querySelectorAll("[id]").forEach(el => {
+          const oldId = el.id, newId = oldId + suffix;
+          ids.set(oldId, newId); el.id = newId;
+        });
+        const all = [sticker, ...sticker.querySelectorAll("*")];
+        for (const el of all) for (const attr of [...el.attributes]) {
+          let value = attr.value;
+          for (const [oldId, newId] of ids) value = value.replaceAll("#" + oldId, "#" + newId);
+          if (value !== attr.value) el.setAttribute(attr.name, value);
+        }
+        sticker.classList.add("cosmic-message-sticker");
+        sticker.setAttribute("role", "img");
+        sticker.setAttribute("aria-label", match[1]);
+        container.append(sticker);
+      } else container.append(document.createTextNode(match[0]));
+      cursor = token.lastIndex;
+    }
+    if (cursor < text.length) container.append(document.createTextNode(text.slice(cursor)));
+  };
   const addMessage = item => {
     const node = document.createElement("article");
     node.className = "companion-message" + (item.sender === state.profile ? " mine" : "");
     const body = document.createElement("div");
-    body.textContent = item.body;
+    body.classList.add("companion-message-body");
+    renderMessageBody(body, item.body);
     const meta = document.createElement("small");
     const readLabel = item.sender === state.profile ? (item.readAt ? " · Прочитано" : " · Отправлено") : "";
     meta.textContent = (item.sender === "dima" ? "Дима" : "Влада") + " · " + formatDate(item.createdAt) + readLabel;
@@ -263,10 +296,12 @@
     if (!button || !root.contains(button)) return;
     const field = $("companionMessage");
     if (!field || field.disabled || $("companionChat").hidden) return;
-    const emoji = button.dataset.reaction || "";
+    const label = button.dataset.stickerLabel || "";
+    if (!label) return;
+    const stickerToken = "✧" + label + "✧";
     const start = field.selectionStart ?? field.value.length;
     const end = field.selectionEnd ?? start;
-    field.setRangeText(emoji, start, end, "end");
+    field.setRangeText(stickerToken, start, end, "end");
     field.focus();
     field.dispatchEvent(new Event("input", { bubbles: true }));
   });
