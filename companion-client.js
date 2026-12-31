@@ -42,14 +42,17 @@
   };
   const formatDate = value => new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short" }).format(new Date(value));
   let stickerSequence = 0;
+  const stickerNames = {
+    heart: "Сердечко", shy: "Смущение", angry: "Злость",
+    confused: "Недоумение", sad: "Грусть", joy: "Радость", flustered: "Смятение"
+  };
   const renderMessageBody = (container, raw) => {
-    const labels = ["Сердечко", "Смущение", "Злость", "Недоумение", "Грусть", "Радость", "Смятение"];
-    const token = /✧(Сердечко|Смущение|Злость|Недоумение|Грусть|Радость|Смятение)✧/g;
+    const token = new RegExp("\\\\[\\\\[tora-sticker:(heart|shy|angry|confused|sad|joy|flustered)\\\\]\\\\]", "g");
     const text = String(raw ?? "");
     let cursor = 0, match;
     while ((match = token.exec(text))) {
       if (match.index > cursor) container.append(document.createTextNode(text.slice(cursor, match.index)));
-      const source = root.querySelector(`.cosmic-reaction[data-sticker-label="${match[1]}"] svg`);
+      const source = root.querySelector(`.cosmic-reaction[data-reaction="${match[1]}"] svg`);
       if (source) {
         const sticker = source.cloneNode(true);
         const suffix = "-message-" + (++stickerSequence);
@@ -66,7 +69,7 @@
         }
         sticker.classList.add("cosmic-message-sticker");
         sticker.setAttribute("role", "img");
-        sticker.setAttribute("aria-label", match[1]);
+        sticker.setAttribute("aria-label", stickerNames[match[1]]);
         container.append(sticker);
       } else container.append(document.createTextNode(match[0]));
       cursor = token.lastIndex;
@@ -296,9 +299,9 @@
     if (!button || !root.contains(button)) return;
     const field = $("companionMessage");
     if (!field || field.disabled || $("companionChat").hidden) return;
-    const label = button.dataset.stickerLabel || "";
-    if (!label) return;
-    const stickerToken = "✧" + label + "✧";
+    const reaction = button.dataset.reaction || "";
+    if (!stickerNames[reaction]) return;
+    const stickerToken = "[[tora-sticker:" + reaction + "]]";
     const start = field.selectionStart ?? field.value.length;
     const end = field.selectionEnd ?? start;
     field.setRangeText(stickerToken, start, end, "end");
