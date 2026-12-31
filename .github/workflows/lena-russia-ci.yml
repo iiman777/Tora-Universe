@@ -1,0 +1,57 @@
+name: Lena Russia-hosted CI
+
+on:
+  push:
+    branches:
+      - feature/lena-russia-access
+    paths:
+      - "index.html"
+      - "src/**"
+      - "package.json"
+      - "vite.config.js"
+      - "lena-server/**"
+      - ".github/workflows/lena-russia-ci.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "src/**"
+      - "package.json"
+      - "vite.config.js"
+      - "lena-server/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lena-russia-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --package-lock-only --ignore-scripts && npm install
+      - run: npm run build
+        env:
+          VITE_NEON_AUTH_URL: ${{ vars.LENA_NEON_AUTH_URL }}
+          VITE_LENA_API_URL: ""
+
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lena-server
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --package-lock-only --ignore-scripts && npm install
+      - run: npm test
+      - run: node --check server.js
+      - run: npm audit --omit=dev --audit-level=high
