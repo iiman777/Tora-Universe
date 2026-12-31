@@ -668,7 +668,7 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
 </style>
 <style id="family-chat-only">
 /* Стартовый экран: только AI-чаты, исходная фотография и личный канал. Игровые модули сохранены в проекте, но не показываются. */
-main{max-width:820px;padding:22px 16px 54px}main>.top,main>.holiday-banner,main>.profile-panel,main>.hero,main>.section:not(#tora):not(#companionChannel):not(#levaChannel),main>figure:not(.tora-couple-photo),main>.note{display:none!important}
+main{max-width:820px;padding:22px 16px 54px}main>.top,main>.profile-panel,main>.hero,main>.section:not(#tora):not(#companionChannel):not(#levaChannel),main>figure:not(.tora-couple-photo),main>.note{display:none!important}
 #tora{display:block!important;margin:0 0 22px;padding:0;border:0;background:transparent;backdrop-filter:none}
 #tora>h2,#tora>.sub,#tora>.pet-area{display:none!important}
 #tora .tora-chat{display:block!important;margin:0;padding:16px;border-radius:22px}
@@ -681,6 +681,21 @@ main{max-width:820px;padding:22px 16px 54px}main>.top,main>.holiday-banner,main>
 .leva-chat-compose textarea{width:100%;min-height:48px;max-height:140px;resize:vertical;border:1px solid #ffffff2a;border-radius:14px;background:#100d24;color:#fff;padding:12px;font:inherit}
 #levaMemoryPanel[hidden]{display:none}
 @media(max-width:620px){main{padding:14px 12px 40px}#companionChannel,#levaChannel{padding:16px}.tora-couple-photo{margin:14px auto}}
+</style>
+
+<style id="family-avatar-restoration">
+/* Restore the New Year tree and recognizable character portraits on the compact family home. */
+main>.holiday-banner{display:grid!important}
+.holiday-banner{position:relative;z-index:3}
+.chat-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.chat-identity>strong{display:block;min-width:0;line-height:1.35}
+.chat-avatar{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;overflow:hidden;border:1px solid rgba(255,230,245,.38);border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff5ff,#c8a9e8 58%,#66518d);box-shadow:0 4px 16px #08061555}
+.chat-avatar svg{display:block;width:100%;height:100%;object-fit:contain}
+.leva-avatar{background:radial-gradient(circle at 35% 25%,#fff0d9,#efb16e 58%,#a85b32);border-color:#ffd4a2a8;box-shadow:0 4px 16px #6c321e55}
+.tora-avatar svg{width:100%;height:100%;padding:2px}
+#tora .tora-chat-head{align-items:center}
+#levaChannel .tora-chat-head{align-items:center}
+@media(max-width:480px){.chat-avatar{flex-basis:50px;width:50px;height:50px}.chat-identity{gap:9px}}
 </style>
 </head>
 <body>
@@ -731,7 +746,7 @@ main{max-width:820px;padding:22px 16px 54px}main>.top,main>.holiday-banner,main>
  <path d="M65 147Q90 139 116 147" fill="none" stroke="#ffe1b7" stroke-width="5" stroke-linecap="round"/>
 </svg></div></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада! Наконец-то ты здесь! Я Тора — хранительница этой маленькой галактики. Я приготовила для тебя кое-что особенное. Ну что, отправимся смотреть? ✨</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
 
-<div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Можно поговорить с Торой ✨</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="5000" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><div class="tora-chat-tools"><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></div></form></div></section>
+<div class="tora-chat" id="toraChat"><div class="tora-chat-head"><div class="chat-identity"><span class="chat-avatar tora-avatar" id="toraChatAvatar" aria-hidden="true"></span><strong>Можно поговорить с Торой ✨</strong></div><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="5000" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><div class="tora-chat-tools"><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></div></form></div></section>
 <figure class="tora-couple-photo" aria-label="Дима, Влада и Лёва вместе">
  <img src="assets/avatars/couple-original.webp" alt="Дима, Влада и Лёва вместе в космическом интерьере" loading="eager" decoding="async">
 </figure>
@@ -803,7 +818,7 @@ main{max-width:820px;padding:22px 16px 54px}main>.top,main>.holiday-banner,main>
 </section>
 <section class="section" id="levaChannel" aria-labelledby="levaTitle">
  <div class="universe-heading"><div class="eyebrow">наш любопытный исследователь</div><h2 id="levaTitle">Лёва — наш маленький непоседа 🐾</h2><p class="sub">Личный разговор Лёвы с мамой Владой. Он может задавать вопросы, делиться открытиями и просить о помощи.</p></div>
- <div class="tora-chat"><div class="tora-chat-head"><strong>Личный чат с Лёвой 🐈</strong><button class="soft tiny" id="levaMemoryToggle" type="button">Воспоминания ♡</button></div>
+ <div class="tora-chat"><div class="tora-chat-head"><div class="chat-identity"><span class="chat-avatar leva-avatar" aria-hidden="true"><svg viewBox="0 0 120 120" role="img" aria-label="Рыжий кот Лёва" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="levaFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd18a"/><stop offset="1" stop-color="#c96a2c"/></linearGradient><radialGradient id="levaMuzzle"><stop stop-color="#fff1df"/><stop offset="1" stop-color="#f6c99c"/></radialGradient></defs><path d="M20 48 18 15Q18 7 27 13L46 29Q60 24 74 29L94 13Q103 8 102 18L100 49Q111 64 105 88Q99 112 60 113Q21 112 15 88Q9 64 20 48Z" fill="url(#levaFur)" stroke="#ffe0b7" stroke-width="2.5"/><path d="m25 39-2-15 14 12m48 0 13-13-2 17" fill="#f3a5a0"/><ellipse cx="39" cy="61" rx="5" ry="7" fill="#70452f"/><ellipse cx="81" cy="61" rx="5" ry="7" fill="#70452f"/><circle cx="40.5" cy="59" r="1.8" fill="#fff"/><circle cx="82.5" cy="59" r="1.8" fill="#fff"/><ellipse cx="60" cy="79" rx="19" ry="13" fill="url(#levaMuzzle)"/><path d="m55 75 5 4 5-4q-5 10-10 0" fill="#a95662"/><path d="M60 80q-6 8-12 3m12-3q6 8 12 3M43 78 24 74m19 12-20 3m54-11 19-4m-19 12 20 3" fill="none" stroke="#8f5a43" stroke-width="1.7" stroke-linecap="round"/><path d="M22 94q-12-10-10-25 3-10 10-7" fill="none" stroke="#d98545" stroke-width="8" stroke-linecap="round"/></svg></span><strong>Личный чат с Лёвой 🐈</strong></div><button class="soft tiny" id="levaMemoryToggle" type="button">Воспоминания ♡</button></div>
  <div class="tora-memory-panel" id="levaMemoryPanel" hidden><div class="tora-memory-top"><strong>Личная память Лёвы</strong><span id="levaMemoryStatus">Отдельно от памяти Торы</span></div><div class="tora-memory-list" id="levaMemoryList"></div></div>
  <div class="tora-chat-log" id="levaChatLog" role="log" aria-live="polite"></div><form class="leva-chat-compose" id="levaChatForm"><textarea id="levaChatInput" maxlength="5000" rows="2" placeholder="Напиши Лёве, мама…" aria-label="Сообщение Лёве"></textarea><button class="primary tiny" id="levaChatSend" type="submit">Отправить</button></form></div>
 </section>
@@ -1997,4 +2012,4 @@ renderLandingUniverseMap();
 
 
 
-</script><script src="companion-client.js?v=4" defer></script><script src="leva-chat.js?v=1" defer></script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=7" defer></script><script src="tora-voice.js" defer></script></body></html>
+</script><script src="companion-client.js?v=4" defer></script><script src="leva-chat.js?v=1" defer></script><script src="family-avatars.js?v=1" defer></script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=7" defer></script><script src="tora-voice.js" defer></script></body></html>
