@@ -37,3 +37,13 @@
 - No mobile Safari validation has been performed.
 - No Worker or Pages deployment has been performed.
 - No test suite has been run for this checkpoint.
+
+
+## Short-phrase benchmark — user confirmed audio quality
+- Test phrase: `Владочка, привет.`
+- Fish S2 Pro server returned HTTP 200 and streamed 102,400 bytes of PCM16.
+- First PCM bytes arrived after 3.858 seconds; full request completed in 12.10 seconds.
+- User converted the PCM to WAV and confirmed the short phrase sounds good.
+- Compared with the earlier longer prompt's 12.734-second first-audio latency, this short request reduced time-to-first-audio by about 70%.
+- The 102,400-byte result is approximately 1.16 seconds of mono PCM at 44.1 kHz, consistent with a short greeting; no audio truncation was reported by the user.
+- This remains a raw-prompt benchmark, not yet a full `make_prompt()` / emotion-director integration benchmark.
