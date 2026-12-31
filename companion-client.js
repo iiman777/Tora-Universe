@@ -47,7 +47,7 @@
     confused: "Недоумение", sad: "Грусть", joy: "Радость", flustered: "Смятение"
   };
   const renderMessageBody = (container, raw) => {
-    const token = new RegExp("\\\\[\\\\[tora-sticker:(heart|shy|angry|confused|sad|joy|flustered)\\\\]\\\\]", "g");
+    const token = /\[\[tora-sticker:(heart|shy|angry|confused|sad|joy|flustered)\]\]/g;
     const text = String(raw ?? "");
     let cursor = 0, match;
     while ((match = token.exec(text))) {
