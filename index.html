@@ -640,17 +640,13 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
 .tora-cat-pair .cat{width:58%;max-width:170px;flex:none}
 .leo-cat{display:block;width:43%;max-width:132px;flex:none;filter:drop-shadow(0 10px 20px rgba(242,154,83,.32));animation:float 3.3s ease-in-out infinite}
 @media(max-width:620px){.tora-couple-photo{margin:14px auto;border-radius:15px}.tora-cat-pair{padding:10px 2px}.tora-cat-pair .cat{width:57%}.leo-cat{width:43%}}
-/* Correct placement: couple image belongs above the private Dima-Vlada chat. */
-.tora-couple-photo{display:block;width:min(100%,900px);margin:26px auto 12px;overflow:hidden;border:1px solid rgba(220,210,255,.28);border-radius:22px;box-shadow:0 14px 34px rgba(2,7,24,.28);background:#11172f;line-height:0}
-.tora-couple-photo-frame{display:grid;grid-template-columns:1fr 1fr;width:100%;aspect-ratio:2/1;overflow:hidden}
-.tora-couple-photo-left,.tora-couple-photo-right{min-width:0;min-height:0;overflow:hidden}
-.tora-couple-photo-left img,.tora-couple-photo-right img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.tora-couple-photo-left img{object-position:left center}
-.tora-couple-photo-right img{transform:scale(1.3);transform-origin:right center}
+/* Original high-resolution couple image: one intact photo, no split panels. */
+.tora-couple-photo{display:block;width:min(100%,820px);margin:26px auto 14px;overflow:hidden;border:1px solid rgba(220,210,255,.28);border-radius:22px;box-shadow:0 14px 34px rgba(2,7,24,.28);background:#11172f;line-height:0}
+.tora-couple-photo img{display:block;width:100%;height:auto;object-fit:contain}
 .tora-cat-pair{width:100%;display:flex;align-items:flex-end;justify-content:center;gap:0;padding:10px 0}
 .tora-cat-pair .cat{width:68%;max-width:158px;flex:none}
 .leo-cat{width:54%;max-width:126px;flex:none;margin-left:-13%;position:relative;z-index:1;filter:drop-shadow(0 8px 16px rgba(242,154,83,.32))}
-@media(max-width:620px){.tora-couple-photo{margin:20px auto 10px;border-radius:16px}.tora-couple-photo-frame{aspect-ratio:1.8/1}.tora-cat-pair .cat{width:70%}.leo-cat{width:56%;margin-left:-16%}}
+@media(max-width:620px){.tora-couple-photo{width:100%;margin:20px auto 10px;border-radius:16px}.tora-cat-pair .cat{width:70%}.leo-cat{width:56%;margin-left:-16%}}
 </style>
 </head>
 <body>
@@ -702,11 +698,8 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
 </svg></div></div><div><div class="speech" aria-live="polite"><strong>Тора:</strong><br><span id="toraText">Мяу, Влада! Наконец-то ты здесь! Я Тора — хранительница этой маленькой галактики. Я приготовила для тебя кое-что особенное. Ну что, отправимся смотреть? ✨</span></div><div class="actions"><button class="soft tiny" id="pet">Погладить Тору ♡</button><button class="soft tiny" id="talk" aria-expanded="true" aria-controls="toraChat">Поговорить с Торой</button></div></div></div>
 
 <div class="tora-chat" id="toraChat"><div class="tora-chat-head"><strong>Можно поговорить с Торой ✨</strong><div class="actions"><button class="soft tiny" id="toraMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button><button class="soft tiny" id="toraChatClose" type="button" aria-label="Закрыть разговор">Закрыть</button></div></div><div class="tora-memory-panel" id="toraMemoryPanel" hidden><div class="tora-memory-top"><strong>Маленькая память Торы</strong><span id="toraMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div><div id="toraMemoryList" class="tora-memory-list"></div><div class="actions"><button class="soft tiny" id="toraMemoryExport" type="button">Скачать копию</button><label class="soft tiny" for="toraMemoryImport" style="cursor:pointer">Восстановить копию</label><input id="toraMemoryImport" type="file" accept="application/json,.json" hidden></div></div><div class="tora-chat-log" id="toraChatLog" role="log" aria-live="polite" aria-relevant="additions"><div class="tora-message pet">Мур-р-р! Я рядом. Расскажешь, о чём думаешь? Я умею слушать и хранить маленькие секреты. ♡</div></div><form class="tora-chat-compose" id="toraChatForm"><textarea id="toraChatInput" maxlength="5000" rows="2" placeholder="Напиши Торе — она слушает..." aria-label="Сообщение для Торы"></textarea><div class="tora-chat-tools"><button class="primary tiny" id="toraChatSend" type="submit">Отправить</button></div></form></div></section>
-<figure class="tora-couple-photo" aria-label="Общая фотография Димы и Влады">
- <div class="tora-couple-photo-frame">
-  <div class="tora-couple-photo-left"><img src="assets/avatars/dima-cinematic.webp" alt="Дима" loading="eager" decoding="async"></div>
-  <div class="tora-couple-photo-right"><img src="assets/avatars/vlada-cinematic.webp" alt="Влада" loading="eager" decoding="async"></div>
- </div>
+<figure class="tora-couple-photo" aria-label="Дима, Влада и Тора вместе">
+ <img src="assets/avatars/couple-original.webp" alt="Дима, Влада и Тора вместе в космическом интерьере" loading="eager" decoding="async">
 </figure>
 <section class="section" id="companionChannel" aria-labelledby="companionTitle">
   <div class="universe-heading"><div class="eyebrow">только для вас двоих</div><h2 id="companionTitle">Связь с Димой ♡</h2><p class="sub">Отдельная переписка только между вами. Личные сообщения не попадают к Торе и не сохраняются в её памяти.</p></div>
