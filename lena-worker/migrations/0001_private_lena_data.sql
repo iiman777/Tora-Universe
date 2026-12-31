@@ -33,3 +33,10 @@ CREATE INDEX IF NOT EXISTS lena_memories_owner_updated
   ON lena_memories(owner_id, updated_at DESC);
 
 -- Deliberately no shared/global profile table and no cross-persona identifiers.
+
+CREATE TABLE IF NOT EXISTS lena_rate_limits (
+  owner_id TEXT NOT NULL,
+  window_start TIMESTAMPTZ NOT NULL,
+  request_count INTEGER NOT NULL CHECK (request_count BETWEEN 1 AND 5),
+  PRIMARY KEY(owner_id, window_start)
+);
