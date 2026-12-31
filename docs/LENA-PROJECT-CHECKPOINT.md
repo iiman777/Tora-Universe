@@ -289,3 +289,17 @@ Remaining deployment blockers:
 - Web search is not implemented. Lena cannot yet search the public internet; do not describe that capability as active.
 - Voice remains disabled as agreed. Final approved portrait, history search, and theme controls may still be incomplete and need UI review.
 - `main` was not modified. All deployment work remains on `feature/lena-assistant-site`.
+
+
+## Authentication and live-release audit — 2026-12-31 15:19 +0500
+
+- Audited the current Lena feature branch after the first successful Cloudflare release. Branch HEAD: `5292ae63f12d2d2de0003a224ff621f4168aa3ef`. The latest code-bearing release commit is `143cfdc3afacbe5a81b1f15b4c37301de3a6e1c3`; HEAD is a documentation-only checkpoint after that release.
+- Production deployment workflow run `52913295147`, attempt 2, completed successfully. Both jobs succeeded: private Worker deployment and Pages build/publication. Worker health gate reported both `authConfigured=true` and `databaseConfigured=true`.
+- Stable site: https://lena-assistant.pages.dev . Worker: https://lena-private-api.dvorcoveduard8.workers.dev .
+- Authentication behavior confirmed by source review: startup calls Neon Auth `getSession()`; an existing authenticated session goes directly to `boot()` and opens the account without showing signup. If there is no valid session, the site renders the sign-in form with a separate `Создать аккаунт` action. Signup uses email verification OTP. This is expected session reuse, not public/anonymous access.
+- Logout calls Neon Auth `signOut()`; API requests require a bearer JWT. Worker verifies signature, issuer, audience, and scopes conversation/message/memory queries and writes by the authenticated JWT subject (`owner_id`). No client-selected profile is used for authorization.
+- The current frontend automatically loads the most recently updated conversation for the authenticated account; it creates a conversation only when that account has none. It does not intentionally create a new conversation on each visit.
+- Worker code includes AI chat, per-owner conversation/message storage, private memories, and a per-minute request limit. AI calls use the configured Workers AI binding/model. Internet search is not implemented and must not be advertised as available.
+- Verification boundary: the successful Actions run proves build/deploy and Worker health configuration, not a real browser signup/login/email-OTP/chat round trip. Current Worker test suite has 3 validation tests; it does not yet provide end-to-end auth, database persistence, OTP, or cross-account integration coverage. These remain explicit verification tasks.
+- No production code, database records, auth users, secrets, or deployed resources were changed during this audit. No forced logout or account reset was performed. No changes were made to `main`, Tora, or Leva.
+- Next safe verification: test on a separate browser/device with an unauthenticated session; verify signup + email OTP, sign-in, chat reply, reload/history restore, logout, and that another account cannot read the first account's conversations or memories. Do not clear the existing browser session or reset credentials before this test.
