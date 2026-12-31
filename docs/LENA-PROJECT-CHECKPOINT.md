@@ -261,3 +261,17 @@ Remaining deployment blockers:
 - No Cloudflare Worker or Pages deployment has yet happened. The next required action is to add `LENA_DATABASE_URL` to GitHub Actions secrets. Then the next relevant push to `feature/lena-assistant-site` will automatically run the deployment. The workflow will try to discover the Cloudflare Account ID using the existing token.
 - Do not paste the database URL or Cloudflare token into chat. Add them directly in GitHub repository Settings → Secrets and variables → Actions.
 - Neon Auth trusted origin is configured for `https://lena-assistant.pages.dev`; Worker verifies JWT signature, issuer, and audience.
+
+
+## First Cloudflare deployment attempt — 2026-12-31
+
+- Workflow run `52913295147` completed with overall failure only in the Pages job.
+- Private Worker deployed successfully at `https://lena-private-api.dvorcoveduard8.workers.dev`.
+- Worker deployment completed twice (bootstrap then configured deployment); the Neon `DATABASE_URL` secret was uploaded successfully.
+- Worker health gate passed, confirming `authConfigured=true` and `databaseConfigured=true`.
+- Worker test suite passed 3/3. Frontend `npm run build` passed (Vite output generated).
+- Cloudflare account ID was successfully auto-discovered: `0365c74e09a22ac19a034ee14ed4192b`.
+- Pages project lookup failed with HTTP 403 / Cloudflare error 10000 Authentication error. Existing token therefore lacks Pages permission (or its permission scope is not applied to this account). No Pages site was published.
+- Required user-side action: edit the existing Cloudflare API token and add Account → Cloudflare Pages → Edit, preserving Workers Scripts → Edit and Workers AI → Read. Alternatively create a replacement scoped token with all three permissions and update GitHub Actions secret `CLOUDFLARE_API_TOKEN`. Never use Global API Key or paste token into chat.
+- After token update, rerun `Deploy Lena to Cloudflare` on `feature/lena-assistant-site`.
+- Main remains unchanged; no Olga/family personal data was added to the public repository.
