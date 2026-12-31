@@ -8,9 +8,7 @@
     "build": "vite build",
     "preview": "vite preview"
   },
-  "dependencies": {
-    "@neon/auth": "^0.10.0"
-  },
+  "dependencies": {},
   "devDependencies": {
     "vite": "^6.4.1"
   },
