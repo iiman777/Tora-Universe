@@ -24,11 +24,11 @@ Frontend build-time variables (.env.local, never commit):
 - `VITE_NEON_AUTH_URL`: already recorded in `.env.example`.
 - `VITE_LENA_API_URL`: deployed Lena Worker base URL; currently not set.
 
-Worker variables/secrets:
-- `DATABASE_URL` — secret, pooled connection string for the dedicated Lena database.
-- `NEON_AUTH_JWKS_URL` — the JWKS URL above.
-- `NEON_AUTH_ISSUER` — exact issuer expected in Neon Auth access tokens; verify against a real issued token before deployment.
-- `ALLOWED_ORIGIN` — exact frontend origin, no wildcard.
+Worker configuration in `lena-worker/wrangler.toml`:
+- `NEON_AUTH_JWKS_URL` — dedicated Neon Auth JWKS URL.
+- `NEON_AUTH_ISSUER` — Neon Auth URL origin (the exact issuer/audience expected in JWTs).
+- `ALLOWED_ORIGIN` — exact Pages origin `https://lena-assistant.pages.dev`.
+- `DATABASE_URL` — the only secret; provisioned with `wrangler secret put` from GitHub Actions.
 
 The Worker verifies EdDSA JWTs against the configured JWKS and requires the expected issuer. It derives owner_id only from the verified JWT subject. Client-provided owner/profile IDs are never accepted.
 
@@ -52,14 +52,12 @@ All user-owned records are scoped to the authenticated JWT subject.
 
 ## Worker deployment
 
-From `lena-worker/`:
-1. Run `npm install`.
-2. Configure the separate Cloudflare Worker named `lena-private-api`.
-3. Set the required variables/secrets above using Wrangler secrets/vars; never put values in Git.
-4. Verify the exact Neon Auth issuer from an issued token.
-5. Deploy with `npm run deploy`.
-6. Verify `/health` reports auth and database configuration as present.
-7. Test unauthenticated API requests return 401; test one account cannot read another account's conversation or memory.
+Deployment is prepared through `.github/workflows/lena-cloudflare-deploy.yml` and runs only by manual dispatch on `feature/lena-assistant-site`.
+1. Add repository Actions secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `LENA_DATABASE_URL`.
+2. The Cloudflare API token needs Account permissions: Workers Scripts Edit, Workers AI Read, and Pages Edit.
+3. The workflow installs dependencies, runs Worker tests, uploads `DATABASE_URL` as a Worker secret, deploys `lena-private-api`, builds the Vite site with the resulting Worker URL, creates Pages project `lena-assistant` if missing, and deploys the static site.
+4. Neon Auth trusted origin `https://lena-assistant.pages.dev` has already been added.
+5. After deployment, verify `/health` reports `authConfigured: true` and `databaseConfigured: true`; test signup + OTP verification + sign-in, and verify cross-account isolation.
 
 ## Current limitations
 
