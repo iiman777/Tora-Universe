@@ -697,7 +697,13 @@ main>.holiday-banner{display:grid!important}
 #levaChannel .tora-chat-head{align-items:center}
 @media(max-width:480px){.chat-avatar{flex-basis:50px;width:50px;height:50px}.chat-identity{gap:9px}}
 </style>
-</head>
+
+<style id="family-avatar-force-visible">
+.chat-identity{display:flex!important;align-items:center!important;gap:12px!important;min-width:0}
+.chat-avatar{display:grid!important;place-items:center!important;flex:0 0 58px!important;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important;overflow:hidden!important;border-radius:50%!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important}
+.chat-avatar svg,.chat-avatar .family-avatar-art{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;visibility:visible!important;opacity:1!important}
+@media(max-width:480px){.chat-avatar{flex-basis:52px!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;max-width:52px!important;max-height:52px!important}}
+</style></head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div><div class="holiday-snow" aria-hidden="true"><i style="--x:11%;--y:7vh;--s:3.5px;--d:14s;--t:0s"></i><i style="--x:48%;--y:30vh;--s:3px;--d:17s;--t:-3s"></i><i style="--x:85%;--y:53vh;--s:4px;--d:20s;--t:-6s"></i><i style="--x:22%;--y:76vh;--s:2px;--d:23s;--t:-9s"></i><i style="--x:59%;--y:3vh;--s:3.5px;--d:26s;--t:-12s"></i><i style="--x:96%;--y:26vh;--s:4px;--d:29s;--t:-15s"></i><i style="--x:33%;--y:49vh;--s:2px;--d:32s;--t:-18s"></i><i style="--x:70%;--y:72vh;--s:3px;--d:14s;--t:-2s"></i><i style="--x:7%;--y:95vh;--s:3.5px;--d:17s;--t:-5s"></i><i style="--x:44%;--y:22vh;--s:2px;--d:20s;--t:-8s"></i><i style="--x:81%;--y:45vh;--s:3px;--d:23s;--t:-11s"></i><i style="--x:18%;--y:68vh;--s:4px;--d:26s;--t:-14s"></i><i style="--x:55%;--y:91vh;--s:3.5px;--d:29s;--t:-17s"></i><i style="--x:92%;--y:18vh;--s:3px;--d:32s;--t:-1s"></i><i style="--x:29%;--y:41vh;--s:4px;--d:14s;--t:-4s"></i><i style="--x:66%;--y:64vh;--s:2px;--d:17s;--t:-7s"></i><i style="--x:3%;--y:87vh;--s:3.5px;--d:20s;--t:-10s"></i><i style="--x:40%;--y:14vh;--s:4px;--d:23s;--t:-13s"></i><i style="--x:77%;--y:37vh;--s:2px;--d:26s;--t:-16s"></i><i style="--x:14%;--y:60vh;--s:3px;--d:29s;--t:0s"></i><i style="--x:51%;--y:83vh;--s:3.5px;--d:32s;--t:-3s"></i><i style="--x:88%;--y:10vh;--s:2px;--d:14s;--t:-6s"></i><i style="--x:25%;--y:33vh;--s:3px;--d:17s;--t:-9s"></i><i style="--x:62%;--y:56vh;--s:4px;--d:20s;--t:-12s"></i><i style="--x:99%;--y:79vh;--s:3.5px;--d:23s;--t:-15s"></i><i style="--x:36%;--y:6vh;--s:3px;--d:26s;--t:-18s"></i></div>
 
@@ -818,7 +824,7 @@ main>.holiday-banner{display:grid!important}
 </section>
 <section class="section" id="levaChannel" aria-labelledby="levaTitle">
  <div class="universe-heading"><div class="eyebrow">наш любопытный исследователь</div><h2 id="levaTitle">Лёва — наш маленький непоседа 🐾</h2><p class="sub">Личный разговор Лёвы с мамой Владой. Он может задавать вопросы, делиться открытиями и просить о помощи.</p></div>
- <div class="tora-chat"><div class="tora-chat-head"><div class="chat-identity"><span class="chat-avatar leva-avatar" aria-hidden="true"><svg viewBox="0 0 120 120" role="img" aria-label="Рыжий кот Лёва" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="levaFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd18a"/><stop offset="1" stop-color="#c96a2c"/></linearGradient><radialGradient id="levaMuzzle"><stop stop-color="#fff1df"/><stop offset="1" stop-color="#f6c99c"/></radialGradient></defs><path d="M20 48 18 15Q18 7 27 13L46 29Q60 24 74 29L94 13Q103 8 102 18L100 49Q111 64 105 88Q99 112 60 113Q21 112 15 88Q9 64 20 48Z" fill="url(#levaFur)" stroke="#ffe0b7" stroke-width="2.5"/><path d="m25 39-2-15 14 12m48 0 13-13-2 17" fill="#f3a5a0"/><ellipse cx="39" cy="61" rx="5" ry="7" fill="#70452f"/><ellipse cx="81" cy="61" rx="5" ry="7" fill="#70452f"/><circle cx="40.5" cy="59" r="1.8" fill="#fff"/><circle cx="82.5" cy="59" r="1.8" fill="#fff"/><ellipse cx="60" cy="79" rx="19" ry="13" fill="url(#levaMuzzle)"/><path d="m55 75 5 4 5-4q-5 10-10 0" fill="#a95662"/><path d="M60 80q-6 8-12 3m12-3q6 8 12 3M43 78 24 74m19 12-20 3m54-11 19-4m-19 12 20 3" fill="none" stroke="#8f5a43" stroke-width="1.7" stroke-linecap="round"/><path d="M22 94q-12-10-10-25 3-10 10-7" fill="none" stroke="#d98545" stroke-width="8" stroke-linecap="round"/></svg></span><strong>Личный чат с Лёвой 🐈</strong></div><button class="soft tiny" id="levaMemoryToggle" type="button">Воспоминания ♡</button></div>
+ <div class="tora-chat"><div class="tora-chat-head"><div class="chat-identity"><span class="chat-avatar leva-avatar" id="levaChatAvatar" aria-hidden="true"><svg viewBox="0 0 120 120" role="img" aria-label="Рыжий кот Лёва" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="levaFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd18a"/><stop offset="1" stop-color="#c96a2c"/></linearGradient><radialGradient id="levaMuzzle"><stop stop-color="#fff1df"/><stop offset="1" stop-color="#f6c99c"/></radialGradient></defs><path d="M20 48 18 15Q18 7 27 13L46 29Q60 24 74 29L94 13Q103 8 102 18L100 49Q111 64 105 88Q99 112 60 113Q21 112 15 88Q9 64 20 48Z" fill="url(#levaFur)" stroke="#ffe0b7" stroke-width="2.5"/><path d="m25 39-2-15 14 12m48 0 13-13-2 17" fill="#f3a5a0"/><ellipse cx="39" cy="61" rx="5" ry="7" fill="#70452f"/><ellipse cx="81" cy="61" rx="5" ry="7" fill="#70452f"/><circle cx="40.5" cy="59" r="1.8" fill="#fff"/><circle cx="82.5" cy="59" r="1.8" fill="#fff"/><ellipse cx="60" cy="79" rx="19" ry="13" fill="url(#levaMuzzle)"/><path d="m55 75 5 4 5-4q-5 10-10 0" fill="#a95662"/><path d="M60 80q-6 8-12 3m12-3q6 8 12 3M43 78 24 74m19 12-20 3m54-11 19-4m-19 12 20 3" fill="none" stroke="#8f5a43" stroke-width="1.7" stroke-linecap="round"/><path d="M22 94q-12-10-10-25 3-10 10-7" fill="none" stroke="#d98545" stroke-width="8" stroke-linecap="round"/></svg></span><strong>Личный чат с Лёвой 🐈</strong></div><button class="soft tiny" id="levaMemoryToggle" type="button">Воспоминания ♡</button></div>
  <div class="tora-memory-panel" id="levaMemoryPanel" hidden><div class="tora-memory-top"><strong>Личная память Лёвы</strong><span id="levaMemoryStatus">Отдельно от памяти Торы</span></div><div class="tora-memory-list" id="levaMemoryList"></div></div>
  <div class="tora-chat-log" id="levaChatLog" role="log" aria-live="polite"></div><form class="leva-chat-compose" id="levaChatForm"><textarea id="levaChatInput" maxlength="5000" rows="2" placeholder="Напиши Лёве, мама…" aria-label="Сообщение Лёве"></textarea><button class="primary tiny" id="levaChatSend" type="submit">Отправить</button></form></div>
 </section>
@@ -2012,4 +2018,24 @@ renderLandingUniverseMap();
 
 
 
-</script><script src="companion-client.js?v=4" defer></script><script src="leva-chat.js?v=1" defer></script><script src="family-avatars.js?v=1" defer></script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=7" defer></script><script src="tora-voice.js" defer></script></body></html>
+</script><script src="companion-client.js?v=4" defer></script><script src="leva-chat.js?v=1" defer></script>
+<script id="inline-family-chat-avatars">
+(()=>{'use strict';
+function mount(sourceSelector,targetId,label){
+ const source=document.querySelector(sourceSelector),target=document.getElementById(targetId);
+ if(!source||!target)return;
+ const avatar=source.cloneNode(true);
+ avatar.removeAttribute('id');avatar.removeAttribute('role');avatar.removeAttribute('tabindex');
+ avatar.removeAttribute('aria-label');avatar.classList.remove('cat','leo-cat');
+ avatar.classList.add('family-avatar-art');
+ avatar.style.cssText='display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;cursor:default!important;pointer-events:none!important;animation:none!important;filter:none!important;object-fit:contain!important';
+ avatar.setAttribute('aria-label',label);
+ target.replaceChildren(avatar);
+ target.style.setProperty('display','grid','important');
+ target.style.setProperty('visibility','visible','important');
+ target.style.setProperty('opacity','1','important');
+}
+function init(){mount('#cat','toraChatAvatar','Аватар Торы');mount('.leo-cat','levaChatAvatar','Рыжий аватар Лёвы')}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=7" defer></script><script src="tora-voice.js" defer></script></body></html>
