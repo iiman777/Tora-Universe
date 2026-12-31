@@ -40,5 +40,8 @@ test('Leva chat has an independent client history and explicit memory capture', 
   assert.match(client, /persona: "leva"/);
   assert.match(client, /запомни/);
   assert.match(client, /const history = \[\]/);
+  assert.match(client, /leva-universe-history-v1/);
+  assert.match(client, /persistHistory\(\)/);
+  assert.match(client, /levaHistoryClear/);
   assert.doesNotMatch(client, /ToraVoice/);
 });
