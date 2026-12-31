@@ -24,20 +24,31 @@ function setComposerEnabled(enabled) {
   if (send) send.disabled = !enabled;
 }
 
-function showAuth(error = "") {
+function showAuth(error = "", invite = "") {
   chat.replaceChildren();
   conversationId = null;
   const panel = el("section", { className: "auth-panel" });
   panel.append(el("h2", {}, "Личное пространство Лены"));
-  panel.append(el("p", {}, "Доступ открывается по персональной пригласительной ссылке. Регистрация и общий аккаунт не нужны."));
-  panel.append(el("p", { className: "auth-feedback", role: "status" }, error || "Открой персональную ссылку-приглашение, которую тебе передали. Она действует только один раз."));
+  panel.append(el("p", {}, "Доступ открывается по персональной пригласительной ссылке. Регистрация и пароль не нужны."));
+  panel.append(el("p", { className: "auth-feedback", role: "status", "aria-live": "polite" }, error || (invite ? "Приглашение готово. Нажми кнопку, чтобы открыть личный чат." : "Открой персональную пригласительную ссылку, которую тебе передали.")));
+  if (invite) {
+    const activate = el("button", { type: "button", className: "send" }, "Открыть личный чат");
+    activate.addEventListener("click", async () => {
+      activate.disabled = true;
+      activate.textContent = "Подключаю Лену…";
+      try {
+        await redeemInvite(invite);
+        await boot();
+      } catch (e) {
+        showAuth(e?.message || "Не удалось активировать приглашение. Попробуй ещё раз.", invite);
+      }
+    });
+    panel.append(activate);
+  }
   chat.append(panel);
   setComposerEnabled(false);
 }
 async function redeemInvite(invite) {
-  const cleanUrl = new URL(location.href);
-  cleanUrl.searchParams.delete("invite");
-  history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
   const response = await fetch(new URL("/api/access/redeem", apiUrl), {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -49,6 +60,9 @@ async function redeemInvite(invite) {
   }
   accessToken = data.accessToken;
   localStorage.setItem(ACCESS_KEY, accessToken);
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete("invite");
+  history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
 }
 
 async function api(path, options = {}) {
@@ -235,9 +249,7 @@ const invite = new URL(location.href).searchParams.get("invite");
 if (!apiUrl) {
   showAuth("Сервис пока не настроен. Попробуй позже.");
 } else if (invite) {
-  showAuth("Активирую личный доступ…");
-  try { await redeemInvite(invite); await boot(); }
-  catch (error) { showAuth(error?.message || "Не удалось активировать доступ."); }
+  showAuth("", invite);
 } else {
   try { await boot(); }
   catch (error) { showAuth(error?.message || "Не удалось восстановить личную сессию."); }
