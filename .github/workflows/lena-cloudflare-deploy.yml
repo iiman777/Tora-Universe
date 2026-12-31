@@ -38,7 +38,7 @@ jobs:
         working-directory: .
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ steps.preflight.outputs.account_id }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           LENA_DATABASE_URL: ${{ secrets.LENA_DATABASE_URL }}
         run: |
           set -euo pipefail
@@ -148,5 +148,5 @@ jobs:
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: ${{ needs.deploy-worker.outputs.account_id }}
           command: pages deploy dist --project-name=lena-assistant --branch=feature/lena-assistant-site
