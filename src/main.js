@@ -180,6 +180,7 @@ async function boot() {
     type: "button",
     className: "auth-secondary",
     onclick: async () => {
+      try { await api("/api/access/session", { method: "DELETE" }); } catch {}
       accessToken = "";
       localStorage.removeItem(ACCESS_KEY);
       showAuth("Ты вышла из личного пространства. Для повторного входа понадобится новая пригласительная ссылка.");
