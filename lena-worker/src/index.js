@@ -30,6 +30,7 @@ async function authenticate(request, env) {
     const jwks = createRemoteJWKSet(new URL(env.NEON_AUTH_JWKS_URL));
     const { payload } = await jwtVerify(match[1], jwks, {
       issuer: env.NEON_AUTH_ISSUER,
+      audience: env.NEON_AUTH_ISSUER,
       algorithms: ["EdDSA"]
     });
     if (typeof payload.sub !== "string" || !payload.sub) return null;
