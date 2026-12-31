@@ -682,7 +682,7 @@ main{max-width:900px!important;padding:clamp(14px,3vw,28px) 14px 42px!important}
 #levaChat .universe-heading{padding:0 8px 12px}
 #levaChat .leva-chat{max-width:820px;margin:0 auto}
 #levaChat .tora-chat-log{min-height:175px;max-height:min(42dvh,430px)}
-#levaChat .leva-memory-panel .tora-memory-empty{margin:6px 0 0}
+#levaChat .leva-memory-panel .leva-memory-hint{margin:6px 0 0;color:#b9c9e2;font-size:.82rem;line-height:1.5}
 #levaChat .leva-chat-status{min-height:1.2em;margin:8px 2px 0;color:#cbd9ee;font-size:.82rem}
 #levaChat .leva-chat-status[data-kind="error"]{color:#ffb8c5}
 #levaChat .leva-chat-status[data-kind="success"]{color:#b9efda}
@@ -826,12 +826,13 @@ main{max-width:900px!important;padding:clamp(14px,3vw,28px) 14px 42px!important}
       <strong>Можно поговорить с Лёвой ✨</strong>
       <div class="actions">
         <button class="soft tiny" id="levaMemoryToggle" type="button" aria-expanded="false">Воспоминания ♡</button>
+        <button class="soft tiny" id="levaHistoryClear" type="button">Очистить историю</button>
       </div>
     </div>
     <div class="tora-memory-panel leva-memory-panel" id="levaMemoryPanel" hidden>
       <div class="tora-memory-top"><strong>Память Лёвы</strong><span id="levaMemoryStatus" aria-live="polite">Хранится на этом устройстве</span></div>
       <div id="levaMemoryList" class="tora-memory-list"></div>
-      <p class="tora-memory-empty">Скажи «Лёва, запомни…», чтобы сохранить важную привычку, обещание или предпочтение.</p>
+      <p class="leva-memory-hint">Скажи «Лёва, запомни…», чтобы сохранить важную привычку, обещание или предпочтение.</p>
     </div>
     <div class="tora-chat-log" id="levaChatLog" role="log" aria-live="polite" aria-relevant="additions">
       <div class="tora-message pet">Мр-р-р! Привет, мам! Привет, пап! Я тут кое-что нашёл… Оно похоже на дверцу. Интересно, что будет, если попробовать открыть? 🐾</div>
