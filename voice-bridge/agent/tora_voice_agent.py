@@ -27,7 +27,11 @@ def load_config():
 def request(config, path, method="GET", body=None, content_type="application/json"):
     url = config["endpoint"].rstrip("/") + path
     payload = body
-    headers = {"Authorization": "Bearer " + config["token"]}
+    headers = {
+        "Authorization": "Bearer " + config["token"],
+        "User-Agent": "ToraVoiceAgent/1.0 (+https://github.com/iiman777/Tora-Universe)",
+        "Accept": "application/json"
+    }
     if content_type:
         headers["Content-Type"] = content_type
     req = urllib.request.Request(url, data=payload, headers=headers, method=method)
@@ -92,6 +96,9 @@ def main():
             except Exception:
                 detail = ""
             print("Bridge HTTP error:", exc.code, detail or exc.reason)
+            if exc.code == 403 and "1010" in detail:
+                print("Cloudflare rejected the client signature; the agent now sends an explicit ToraVoiceAgent User-Agent. Stop here rather than retrying a non-retryable block.")
+                break
             time.sleep(delay)
             delay = min(delay * 2, 30)
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
