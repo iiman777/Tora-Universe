@@ -46,35 +46,51 @@
     heart: "Сердечко", shy: "Смущение", angry: "Злость",
     confused: "Недоумение", sad: "Грусть", joy: "Радость", flustered: "Смятение"
   };
+  const cloneSticker = (key, className) => {
+    const source = root.querySelector('.cosmic-reaction[data-reaction="' + key + '"] svg');
+    if (!source) return null;
+    const sticker = source.cloneNode(true);
+    const suffix = "-sticker-" + (++stickerSequence);
+    const ids = new Map();
+    sticker.querySelectorAll("[id]").forEach(el => {
+      const oldId = el.id, newId = oldId + suffix;
+      ids.set(oldId, newId); el.id = newId;
+    });
+    const all = [sticker, ...sticker.querySelectorAll("*")];
+    for (const el of all) for (const attr of [...el.attributes]) {
+      let value = attr.value;
+      for (const [oldId, newId] of ids) value = value.replaceAll("#" + oldId, "#" + newId);
+      if (value !== attr.value) el.setAttribute(attr.name, value);
+    }
+    sticker.classList.add(className);
+    sticker.setAttribute("role", "img");
+    sticker.setAttribute("aria-label", stickerNames[key]);
+    return sticker;
+  };
   const renderMessageBody = (container, raw) => {
-    const token = /\[\[tora-sticker:(heart|shy|angry|confused|sad|joy|flustered)\]\]/g;
+    const token = /\[\[tora-sticker:(heart|shy|angry|confused|sad|joy|flustered)\]\]|✧(Сердечко|Смущение|Злость|Недоумение|Грусть|Радость|Смятение)✧/g;
     const text = String(raw ?? "");
     let cursor = 0, match;
     while ((match = token.exec(text))) {
       if (match.index > cursor) container.append(document.createTextNode(text.slice(cursor, match.index)));
-      const source = root.querySelector(`.cosmic-reaction[data-reaction="${match[1]}"] svg`);
-      if (source) {
-        const sticker = source.cloneNode(true);
-        const suffix = "-message-" + (++stickerSequence);
-        const ids = new Map();
-        sticker.querySelectorAll("[id]").forEach(el => {
-          const oldId = el.id, newId = oldId + suffix;
-          ids.set(oldId, newId); el.id = newId;
-        });
-        const all = [sticker, ...sticker.querySelectorAll("*")];
-        for (const el of all) for (const attr of [...el.attributes]) {
-          let value = attr.value;
-          for (const [oldId, newId] of ids) value = value.replaceAll("#" + oldId, "#" + newId);
-          if (value !== attr.value) el.setAttribute(attr.name, value);
-        }
-        sticker.classList.add("cosmic-message-sticker");
-        sticker.setAttribute("role", "img");
-        sticker.setAttribute("aria-label", stickerNames[match[1]]);
-        container.append(sticker);
-      } else container.append(document.createTextNode(match[0]));
+      const key = match[1] || Object.keys(stickerNames).find(item => stickerNames[item] === match[2]);
+      const sticker = key && cloneSticker(key, "cosmic-message-sticker");
+      if (sticker) container.append(sticker);
+      else container.append(document.createTextNode(match[0]));
       cursor = token.lastIndex;
     }
     if (cursor < text.length) container.append(document.createTextNode(text.slice(cursor)));
+  };
+  const serializeComposer = field => {
+    const walk = node => {
+      if (node.nodeType === Node.TEXT_NODE) return node.textContent || "";
+      if (node.nodeType !== Node.ELEMENT_NODE) return "";
+      if (node.matches("[data-tora-sticker]")) return "[[tora-sticker:" + node.dataset.toraSticker + "]]";
+      if (node.tagName === "BR") return "\n";
+      const value = [...node.childNodes].map(walk).join("");
+      return value + (["DIV", "P"].includes(node.tagName) ? "\n" : "");
+    };
+    return [...field.childNodes].map(walk).join("").replace(/\n+$/g, "").trim();
   };
   const addMessage = item => {
     const node = document.createElement("article");
@@ -298,22 +314,39 @@
     const button = event.target.closest("[data-reaction]");
     if (!button || !root.contains(button)) return;
     const field = $("companionMessage");
-    if (!field || field.disabled || $("companionChat").hidden) return;
+    if (!field || field.getAttribute("aria-disabled") === "true" || $("companionChat").hidden) return;
     const reaction = button.dataset.reaction || "";
     if (!stickerNames[reaction]) return;
-    const stickerToken = "[[tora-sticker:" + reaction + "]]";
-    const start = field.selectionStart ?? field.value.length;
-    const end = field.selectionEnd ?? start;
-    field.setRangeText(stickerToken, start, end, "end");
+    const selection = window.getSelection();
+    let range;
+    if (selection?.rangeCount && field.contains(selection.anchorNode)) {
+      range = selection.getRangeAt(0);
+    } else {
+      range = document.createRange();
+      range.selectNodeContents(field);
+      range.collapse(false);
+    }
+    range.deleteContents();
+    const sticker = cloneSticker(reaction, "cosmic-composer-sticker");
+    if (!sticker) return;
+    sticker.dataset.toraSticker = reaction;
+    range.insertNode(sticker);
+    const spacer = document.createTextNode("\u00a0");
+    range.setStartAfter(sticker);
+    range.insertNode(spacer);
+    range.setStartAfter(spacer);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
     field.focus();
     field.dispatchEvent(new Event("input", { bubbles: true }));
   });
   $("companionSend").addEventListener("click", async () => {
     const field = $("companionMessage");
-    const message = field.value.trim();
+    const message = serializeComposer(field);
     if (!message || state.busy) return;
     state.busy = true; $("companionSend").disabled = true;
-    try { await request("/messages", { method: "POST", body: { message } }); field.value = ""; await loadMessages(); status("Сообщение отправлено.", "success"); }
+    try { await request("/messages", { method: "POST", body: { message } }); field.replaceChildren(); await loadMessages(); status("Сообщение отправлено.", "success"); }
     catch (error) { status(error.message, "error"); }
     finally { state.busy = false; $("companionSend").disabled = false; }
   });
