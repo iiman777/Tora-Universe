@@ -67,8 +67,9 @@ The repository is public. Do not commit Olga's personal profile, birth dates, fa
 ## Current repository facts
 
 - Repository: `iiman777/Tora-Universe` (public).
-- The branch `feature/lena-assistant-site` exists and currently points to the same base commit as `main`: `57b7ac9c10eda7aaa1965d1b5e595306930d0901`.
-- At branch creation, the tree contained only `index.html` and `family-avatars.js`; the current `index.html` is a small base page, not the large Tora application.
+- The branch `feature/lena-assistant-site` was created from `main` at `57b7ac9c10eda7aaa1965d1b5e595306930d0901`; it now has its own commits and must remain isolated.
+- The inherited `index.html` was not a neutral starter page: it contained the older dark, Vlada-themed site. It has now been replaced on this branch only with an independent, light, mobile-first Lena interface. The original `main` file was not changed.
+- The current branch tree contains `index.html`, `family-avatars.js`, and `docs/LENA-PROJECT-CHECKPOINT.md`.
 - The separate Tora development branch contains substantial frontend, Worker, D1, and deployment code, but must not be copied wholesale or connected without a security and architecture audit.
 - No Lena backend, authentication, private database, deployment, or working chat has been implemented yet.
 - No production deployment or publication has been performed for Lena.
@@ -91,7 +92,8 @@ The repository is public. Do not commit Olga's personal profile, birth dates, fa
 - Voice: explicitly out of scope for now.
 - Branch isolation: created and verified.
 - Requirements checkpoint: recorded in this file.
-- Implementation: not started.
+- Frontend: initial responsive chat shell committed on 2026-12-31. It includes a temporary monogram avatar placeholder, warm visual style, desktop navigation shell, and explicit disabled composer state.
+- Backend/authentication/private memory: not implemented. The UI clearly states that messages are not sent and no AI responses or history are connected yet.
 - Deployment: not started.
 
 ## Learning from Olga
@@ -103,3 +105,12 @@ Lena must learn from her ongoing interactions with Olga in a controlled, transpa
 - Explain what useful information she is saving and why, and provide understandable ways for Olga to review, correct, or request removal of remembered context.
 - Do not store passwords or other credentials in conversational memory, prompts, source code, or logs. Sensitive information should not be retained unless genuinely necessary and explicitly authorized; credentials require a dedicated encrypted vault.
 - Learning must not silently grant new permissions, connect accounts, or authorize actions. Existing consent and privacy rules remain in force.
+
+
+## Verified implementation checkpoint — 2026-12-31
+
+- Branch HEAD after the frontend commit: `a6ed8557fd87fabfad3c3dc7fdce97a73ebe8bb9`.
+- Frontend file: `index.html`; replaced only on `feature/lena-assistant-site`.
+- No production deployment, Pages configuration change, Worker change, D1 change, or Tora/Leva integration was made.
+- The avatar is deliberately a temporary typographic placeholder; no final portrait has been approved or added.
+- No runtime/browser test has been performed in this step. Next: audit existing backend/authentication options, then implement private sign-in and isolated memory before enabling message submission.
