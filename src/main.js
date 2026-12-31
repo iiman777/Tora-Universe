@@ -74,14 +74,56 @@ async function newConversation() {
   const result = await api("/api/conversations", { method: "POST", body: JSON.stringify({ title: "Новый разговор" }) });
   conversationId = result.id;
 }
-async function boot() {
+
+async function showMemories() {
+  chat.replaceChildren();
+  const back = el("button", { type: "button", className: "auth-secondary", onclick: boot }, "← К разговору");
+  const heading = el("h2", {}, "Что Лена запомнила");
+  const intro = el("p", { className: "memory-intro" }, "Здесь можно посмотреть личные воспоминания, добавить полезное или удалить ненужное. Эти записи принадлежат только твоему аккаунту.");
+  const form = el("form", { className: "memory-form" });
+  const field = el("textarea", { placeholder: "Например: предпочитаю короткие и понятные объяснения", rows: "3", required: "true" });
+  const save = el("button", { type: "submit", className: "send" }, "Сохранить воспоминание");
+  form.append(field, save);
+  const list = el("div", { className: "memory-list" });
+  const status = el("p", { className: "auth-feedback", role: "status" });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const content = field.value.trim();
+    if (!content) return;
+    save.disabled = true;
+    try {
+      await api("/api/memories", { method: "POST", body: JSON.stringify({ content, category: "preference" }) });
+      field.value = ""; status.textContent = "Сохранено в твоей личной памяти.";
+      await renderList();
+    } catch (e) { status.textContent = e.message; }
+    finally { save.disabled = false; }
+  });
+  async function renderList() {
+    list.replaceChildren();
+    const result = await api("/api/memories");
+    if (!result.memories?.length) { list.append(el("p", { className: "memory-empty" }, "Пока нет сохранённых воспоминаний.")); return; }
+    for (const memory of result.memories) {
+      const item = el("article", { className: "memory-item" });
+      item.append(el("p", {}, memory.content));
+      const remove = el("button", { type: "button", className: "auth-secondary", onclick: async () => {
+        remove.disabled = true;
+        try { await api("/api/memories/" + memory.id, { method: "DELETE" }); await renderList(); }
+        catch (e) { status.textContent = e.message; remove.disabled = false; }
+      } }, "Удалить");
+      item.append(remove); list.append(item);
+    }
+  }
+  chat.append(back, heading, intro, form, status, list);
+  try { await renderList(); } catch (e) { status.textContent = e.message; }
+}
+\nasync function boot() {
   const session = await authClient.getSession();
   if (session?.error || !session?.data?.user) { showAuth(); return; }
   chat.replaceChildren();
   const bar = el("div", { className: "chat-toolbar" });
   const fresh = el("button", { type: "button", className: "auth-secondary", onclick: async () => { try { await newConversation(); chat.replaceChildren(); appendMessage("assistant", "Я рядом, Ольга. О чём поговорим?"); } catch (e) { appendMessage("assistant", e.message); } } }, "Новый разговор");
-  const logout = el("button", { type: "button", className: "auth-secondary", onclick: async () => { await authClient.signOut(); showAuth(); } }, "Выйти");
-  bar.append(fresh, logout); chat.append(bar);
+  const memories = el("button", { type: "button", className: "auth-secondary", onclick: showMemories }, "Память");\n  const logout = el("button", { type: "button", className: "auth-secondary", onclick: async () => { await authClient.signOut(); showAuth(); } }, "Выйти");
+  bar.append(fresh, memories, logout); chat.append(bar);
   const list = await api("/api/conversations");
   const latest = list.conversations?.[0];
   if (latest) {
