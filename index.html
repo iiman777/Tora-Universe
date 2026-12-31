@@ -666,6 +666,22 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
 .leo-cat{width:54%;max-width:126px;flex:none;margin-left:-13%;position:relative;z-index:1;filter:drop-shadow(0 8px 16px rgba(242,154,83,.32))}
 @media(max-width:620px){.tora-couple-photo{width:100%;margin:20px auto 10px;border-radius:16px}.tora-cat-pair .cat{width:70%}.leo-cat{width:56%;margin-left:-16%}}
 </style>
+<style id="family-chat-only">
+/* Стартовый экран: только AI-чаты, исходная фотография и личный канал. Игровые модули сохранены в проекте, но не показываются. */
+main{max-width:820px;padding:22px 16px 54px}main>.top,main>.holiday-banner,main>.profile-panel,main>.hero,main>.section:not(#tora):not(#companionChannel):not(#levaChannel),main>figure:not(.tora-couple-photo),main>.note{display:none!important}
+#tora{display:block!important;margin:0 0 22px;padding:0;border:0;background:transparent;backdrop-filter:none}
+#tora>h2,#tora>.sub,#tora>.pet-area{display:none!important}
+#tora .tora-chat{display:block!important;margin:0;padding:16px;border-radius:22px}
+.tora-couple-photo{display:block!important;margin:18px auto 22px;max-width:100%;border-radius:24px;overflow:hidden}
+.tora-couple-photo img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+#companionChannel,#levaChannel{display:block!important;margin:18px 0;padding:20px;border-radius:24px}
+#companionChannel .universe-heading,#levaChannel .universe-heading{margin-bottom:14px}
+#levaChatLog{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding:2px 3px 12px}
+.leva-chat-compose{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}
+.leva-chat-compose textarea{width:100%;min-height:48px;max-height:140px;resize:vertical;border:1px solid #ffffff2a;border-radius:14px;background:#100d24;color:#fff;padding:12px;font:inherit}
+#levaMemoryPanel[hidden]{display:none}
+@media(max-width:620px){main{padding:14px 12px 40px}#companionChannel,#levaChannel{padding:16px}.tora-couple-photo{margin:14px auto}}
+</style>
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div><div class="glow"></div><div class="holiday-snow" aria-hidden="true"><i style="--x:11%;--y:7vh;--s:3.5px;--d:14s;--t:0s"></i><i style="--x:48%;--y:30vh;--s:3px;--d:17s;--t:-3s"></i><i style="--x:85%;--y:53vh;--s:4px;--d:20s;--t:-6s"></i><i style="--x:22%;--y:76vh;--s:2px;--d:23s;--t:-9s"></i><i style="--x:59%;--y:3vh;--s:3.5px;--d:26s;--t:-12s"></i><i style="--x:96%;--y:26vh;--s:4px;--d:29s;--t:-15s"></i><i style="--x:33%;--y:49vh;--s:2px;--d:32s;--t:-18s"></i><i style="--x:70%;--y:72vh;--s:3px;--d:14s;--t:-2s"></i><i style="--x:7%;--y:95vh;--s:3.5px;--d:17s;--t:-5s"></i><i style="--x:44%;--y:22vh;--s:2px;--d:20s;--t:-8s"></i><i style="--x:81%;--y:45vh;--s:3px;--d:23s;--t:-11s"></i><i style="--x:18%;--y:68vh;--s:4px;--d:26s;--t:-14s"></i><i style="--x:55%;--y:91vh;--s:3.5px;--d:29s;--t:-17s"></i><i style="--x:92%;--y:18vh;--s:3px;--d:32s;--t:-1s"></i><i style="--x:29%;--y:41vh;--s:4px;--d:14s;--t:-4s"></i><i style="--x:66%;--y:64vh;--s:2px;--d:17s;--t:-7s"></i><i style="--x:3%;--y:87vh;--s:3.5px;--d:20s;--t:-10s"></i><i style="--x:40%;--y:14vh;--s:4px;--d:23s;--t:-13s"></i><i style="--x:77%;--y:37vh;--s:2px;--d:26s;--t:-16s"></i><i style="--x:14%;--y:60vh;--s:3px;--d:29s;--t:0s"></i><i style="--x:51%;--y:83vh;--s:3.5px;--d:32s;--t:-3s"></i><i style="--x:88%;--y:10vh;--s:2px;--d:14s;--t:-6s"></i><i style="--x:25%;--y:33vh;--s:3px;--d:17s;--t:-9s"></i><i style="--x:62%;--y:56vh;--s:4px;--d:20s;--t:-12s"></i><i style="--x:99%;--y:79vh;--s:3.5px;--d:23s;--t:-15s"></i><i style="--x:36%;--y:6vh;--s:3px;--d:26s;--t:-18s"></i></div>
@@ -785,6 +801,13 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
     <p class="companion-status" id="companionStatus" role="status" aria-live="polite">Личный канал пока не подключён.</p>
   </div>
 </section>
+<section class="section" id="levaChannel" aria-labelledby="levaTitle">
+ <div class="universe-heading"><div class="eyebrow">наш любопытный исследователь</div><h2 id="levaTitle">Лёва — наш маленький непоседа 🐾</h2><p class="sub">Личный разговор Лёвы с мамой Владой. Он может задавать вопросы, делиться открытиями и просить о помощи.</p></div>
+ <div class="tora-chat"><div class="tora-chat-head"><strong>Личный чат с Лёвой 🐈</strong><button class="soft tiny" id="levaMemoryToggle" type="button">Воспоминания ♡</button></div>
+ <div class="tora-memory-panel" id="levaMemoryPanel" hidden><div class="tora-memory-top"><strong>Личная память Лёвы</strong><span id="levaMemoryStatus">Отдельно от памяти Торы</span></div><div class="tora-memory-list" id="levaMemoryList"></div></div>
+ <div class="tora-chat-log" id="levaChatLog" role="log" aria-live="polite"></div><form class="leva-chat-compose" id="levaChatForm"><textarea id="levaChatInput" maxlength="5000" rows="2" placeholder="Напиши Лёве, мама…" aria-label="Сообщение Лёве"></textarea><button class="primary tiny" id="levaChatSend" type="submit">Отправить</button></form></div>
+</section>
+
 <section class="hero" id="home"><div class="eyebrow">где-то среди миллиарда звёзд</div><h1>Твоя маленькая<br>вселенная</h1><p>Я создал эту маленькую вселенную для тебя. Здесь можно выдохнуть, улыбнуться, помечтать и хотя бы ненадолго оставить весь шум за пределами этого мира. И главное — помнить, как сильно ты дорога мне.</p><div class="holiday-greeting">❄️ <span>С наступающим Новым годом, Владочка!</span> ✨</div><button class="primary" id="enter">Начать наше путешествие ✨</button><p class="holiday-note">Пусть в этой маленькой вселенной будет чуточку больше света, уюта и добрых чудес.</p></section>
 <section class="section universe-section" id="planets"><div class="universe-heading"><div class="eyebrow">твои дороги среди звёзд</div><h2>Карта маленькой вселенной</h2><p class="sub">Каждый огонёк — место, где тебя уже ждёт история. Коснись его, чтобы отправиться туда.</p></div><div id="landingUniverseMap">
 <div class="universe-map-wrap" aria-label="Карта миров">
@@ -815,7 +838,7 @@ input::placeholder,textarea::placeholder{color:#9dbbd0!important}
 
 </main>
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog"><button class="close" id="close" aria-label="Закрыть">×</button><h3 id="dialogTitle">Маленький секрет</h3><p id="dialogText"></p><button class="primary tiny" id="ok">Обнять вселенную ♡</button></div></div>
-<script src="tora-memory.js?v=1"></script>
+<script src="tora-memory.js?v=2"></script>
 <script>
 
 
@@ -845,7 +868,23 @@ function addToraMessage(role,text,sources=[],webSearch=null){
  $('toraChatLog').append(node);$('toraChatLog').scrollTop=$('toraChatLog').scrollHeight
  return node;
 }
-async function sendToraMessage(event){event.preventDefault();if(toraChatBusy)return;const field=$('toraChatInput'),message=field.value.trim();if(!message)return;if(message.length>5000)return;const userMessage=message;field.value='';addToraMessage('user',userMessage);toraChatHistory.push({role:'user',content:userMessage});while(toraChatHistory.length>10||toraChatHistory.reduce((sum,item)=>sum+item.content.length,0)>9000)toraChatHistory.splice(0,1);toraChatBusy=true;$('toraChatSend').disabled=true;try{await toraMemoryReady;const saved=await window.ToraMemory.captureExplicit(userMessage);if(saved){renderToraMemories();$('toraMemoryStatus').textContent='Я сохранила это воспоминание на устройстве ♡'}const memories=await window.ToraMemory.findRelevant(userMessage,8);if(!TORA_API_ENDPOINT)throw new Error('Тора пока не подключена к серверу.');const payload={messages:toraChatHistory,memory:memories.map(item=>item.text)};const response=await fetch(TORA_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(25000)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Не удалось получить ответ.');if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('Тора задумалась и не смогла ответить.');const reply=data.reply.trim().slice(0,2400);const assistantNode=addToraMessage('assistant',reply,data.sources,data.webSearch);window.ToraVoice?.attach(assistantNode,reply,toraChatHistory.slice(-4));toraChatHistory.push({role:'assistant',content:reply});while(toraChatHistory.length>10||toraChatHistory.reduce((sum,item)=>sum+item.content.length,0)>9000)toraChatHistory.splice(0,1);$('toraText').textContent=reply.slice(0,220);}catch(error){const detail=error?.name==='TimeoutError'||error?.name==='AbortError'?'сервер не ответил за отведённое время':(error?.message||'неизвестная ошибка');const fallback=!TORA_API_ENDPOINT?'Я пока не могу дотянуться до звёздного сервера. Но я никуда не пропала — оставь мне пару слов, и мы продолжим, когда связь появится. ♡':'Связь с моим звёздным сервером не получилась: '+detail+'. Попробуем ещё раз чуть позже? ♡';addToraMessage('assistant',fallback)}finally{toraChatBusy=false;$('toraChatSend').disabled=false;field.focus()}}
+
+// Лёва может иногда самостоятельно вмешаться в общий разговор с Торой.
+async function inviteLevaIntoToraChat(markerText){
+ const clean=String(markerText||'').trim().slice(0,240);if(!clean)return;
+ try{
+  const response=await fetch(TORA_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({persona:'leva',profile:'vlada',messages:[{role:'user',content:'Тора обратилась к тебе в общем семейном чате: '+clean}],memory:[]}),signal:AbortSignal.timeout(20000)});
+  const data=await response.json().catch(()=>({}));if(!response.ok||typeof data.reply!=='string'||!data.reply.trim())return;
+  const reply=data.reply.trim().slice(0,900);addToraMessage('assistant','Лёва 🐾: '+reply);toraChatHistory.push({role:'assistant',content:'Лёва в общем чате сказал: '+reply});
+  const follow=[...toraChatHistory.slice(-7),{role:'user',content:'Ответь Лёве на его последнюю реплику в общем семейном чате. Продолжайте разговор естественно.'}];
+  const next=await fetch(TORA_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({persona:'tora',profile:'vlada',messages:follow}),signal:AbortSignal.timeout(20000)});
+  const nextData=await next.json().catch(()=>({}));if(next.ok&&typeof nextData.reply==='string'&&nextData.reply.trim()){
+   const responseText=nextData.reply.trim().replace(/\\[\\[LEVA:[\\s\\S]*?\\]\\]/g,'').trim().slice(0,1800);
+   if(responseText){addToraMessage('assistant',responseText,nextData.sources,nextData.webSearch);toraChatHistory.push({role:'assistant',content:responseText});}
+  }
+ }catch(error){console.warn('Лёва пока не смог подключиться к разговору Торы:',error)}
+}
+async function sendToraMessage(event){event.preventDefault();if(toraChatBusy)return;const field=$('toraChatInput'),message=field.value.trim();if(!message)return;if(message.length>5000)return;const userMessage=message;field.value='';addToraMessage('user',userMessage);toraChatHistory.push({role:'user',content:userMessage});while(toraChatHistory.length>10||toraChatHistory.reduce((sum,item)=>sum+item.content.length,0)>9000)toraChatHistory.splice(0,1);toraChatBusy=true;$('toraChatSend').disabled=true;try{await toraMemoryReady;const saved=await window.ToraMemory.captureExplicit(userMessage);if(saved){renderToraMemories();$('toraMemoryStatus').textContent='Я сохранила это воспоминание на устройстве ♡'}const memories=await window.ToraMemory.findRelevant(userMessage,8);if(!TORA_API_ENDPOINT)throw new Error('Тора пока не подключена к серверу.');const payload={messages:toraChatHistory,memory:memories.map(item=>item.text)};const response=await fetch(TORA_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(25000)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Не удалось получить ответ.');if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('Тора задумалась и не смогла ответить.');const rawReply=data.reply.trim().slice(0,2400);const levaMarker=rawReply.match(/\\[\\[LEVA:([\\s\\S]*?)\\]\\]/);const reply=rawReply.replace(/\\[\\[LEVA:[\\s\\S]*?\\]\\]/g,'').trim();const assistantNode=addToraMessage('assistant',reply,data.sources,data.webSearch);window.ToraVoice?.attach(assistantNode,reply,toraChatHistory.slice(-4));toraChatHistory.push({role:'assistant',content:reply});if(levaMarker)await inviteLevaIntoToraChat(levaMarker[1]);while(toraChatHistory.length>10||toraChatHistory.reduce((sum,item)=>sum+item.content.length,0)>9000)toraChatHistory.splice(0,1);$('toraText').textContent=reply.slice(0,220);}catch(error){const detail=error?.name==='TimeoutError'||error?.name==='AbortError'?'сервер не ответил за отведённое время':(error?.message||'неизвестная ошибка');const fallback=!TORA_API_ENDPOINT?'Я пока не могу дотянуться до звёздного сервера. Но я никуда не пропала — оставь мне пару слов, и мы продолжим, когда связь появится. ♡':'Связь с моим звёздным сервером не получилась: '+detail+'. Попробуем ещё раз чуть позже? ♡';addToraMessage('assistant',fallback)}finally{toraChatBusy=false;$('toraChatSend').disabled=false;field.focus()}}
 function renderToraMemories(){const host=$('toraMemoryList');if(!host)return;host.replaceChildren();window.ToraMemory.list().then(items=>{if(!items.length){const empty=document.createElement('div');empty.className='tora-memory-empty';empty.textContent='Пока здесь тихо. Скажи Торе «Запомни, что…», и важное останется с вами.';host.append(empty);return}for(const item of items){const row=document.createElement('div');row.className='tora-memory-item';const body=document.createElement('span');body.textContent=item.text;const remove=document.createElement('button');remove.type='button';remove.textContent='Забыть';remove.setAttribute('aria-label','Забыть: '+item.text);remove.onclick=async()=>{await window.ToraMemory.remove(item.id);renderToraMemories()};row.append(body,remove);host.append(row)}}).catch(()=>{$('toraMemoryStatus').textContent='Не удалось открыть память на этом устройстве'})}
 $('toraMemoryToggle').onclick=()=>{const panel=$('toraMemoryPanel'),open=panel.hidden;panel.hidden=!open;$('toraMemoryToggle').setAttribute('aria-expanded',String(open));if(open)renderToraMemories()};
 $('toraMemoryExport').onclick=async()=>{try{const blob=new Blob([JSON.stringify(await window.ToraMemory.exportData(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tora-memory-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{$('toraMemoryStatus').textContent='Не удалось создать копию'}};
@@ -1958,4 +1997,4 @@ renderLandingUniverseMap();
 
 
 
-</script><script src="companion-client.js?v=4" defer></script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=7" defer></script><script src="tora-voice.js" defer></script></body></html>
+</script><script src="companion-client.js?v=4" defer></script><script src="leva-chat.js?v=1" defer></script><script src="shared-progression.js?v=1" defer></script><script src="rpg-game.js?v=7" defer></script><script src="tora-voice.js" defer></script></body></html>
