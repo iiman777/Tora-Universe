@@ -52,7 +52,7 @@ All user-owned records are scoped to the authenticated JWT subject.
 
 ## Worker deployment
 
-Deployment is prepared through `.github/workflows/lena-cloudflare-deploy.yml` and runs only by manual dispatch on `feature/lena-assistant-site`.
+Deployment is prepared through `.github/workflows/lena-cloudflare-deploy.yml` and triggers on relevant pushes to `feature/lena-assistant-site`. It safely skips deployment when required repository secrets are absent.
 1. Add repository Actions secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `LENA_DATABASE_URL`.
 2. The Cloudflare API token needs Account permissions: Workers Scripts Edit, Workers AI Read, and Pages Edit.
 3. The workflow installs dependencies, runs Worker tests, uploads `DATABASE_URL` as a Worker secret, deploys `lena-private-api`, builds the Vite site with the resulting Worker URL, creates Pages project `lena-assistant` if missing, and deploys the static site.
