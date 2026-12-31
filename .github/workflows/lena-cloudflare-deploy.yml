@@ -1,4 +1,5 @@
 name: Deploy Lena to Cloudflare
+# Release trigger: database secret supplied; deploy only from the isolated Lena feature branch.
 
 on:
   push:
