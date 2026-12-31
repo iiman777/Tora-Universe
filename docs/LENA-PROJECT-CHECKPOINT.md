@@ -114,3 +114,31 @@ Lena must learn from her ongoing interactions with Olga in a controlled, transpa
 - No production deployment, Pages configuration change, Worker change, D1 change, or Tora/Leva integration was made.
 - The avatar is deliberately a temporary typographic placeholder; no final portrait has been approved or added.
 - No runtime/browser test has been performed in this step. Next: audit existing backend/authentication options, then implement private sign-in and isolated memory before enabling message submission.
+
+
+## Existing Tora backend security audit — 2026-12-31
+
+The existing Worker and D1 implementation were inspected as a possible reuse candidate. **They are not safe to reuse for Lena in their current form.**
+
+Verified findings:
+- The Worker source explicitly states that profile selection is a convenience boundary, not authentication.
+- The `/memory` endpoint accepts a caller-selected profile (`vlada`, `dima`, `shared`, or `leva`) and reads/writes persistent memory without verifying a user identity or session.
+- The chat endpoint also accepts a client-selected profile and memory context. CORS origin restriction is not authentication and does not provide user-level authorization.
+- The D1 schema partitions records by profile string, not by an authenticated owner.
+- Therefore copying this Worker, pointing Lena at this D1 database, or merely changing profile names would expose a cross-user/private-memory risk.
+
+Decision:
+- Do not connect Lena to the Tora Worker or Tora D1 database.
+- Build a separate identity and data boundary for Lena. Authentication must be verified server-side on every private API request; database access must be scoped to the authenticated user, not a client-provided profile label.
+- Keep Olga's private profile, messages, and learned memory out of the public Git repository.
+- No Neon project, database, auth provider, domain, or paid resource has been provisioned in this step. Neon Managed Better Auth is a candidate for a new app with no existing identity, subject to confirming project region/compatibility and deployment architecture before provisioning.
+
+## Next implementation sequence
+
+1. Select and provision a separate authentication/backend environment only after checking existing connected resources and region/plan constraints.
+2. Implement sign-up/sign-in/session restoration and server-side authorization checks.
+3. Create user-owned conversation and memory tables with database-level isolation; test that a second account cannot read or mutate the first account's data.
+4. Implement the Lena chat API and model integration behind the authenticated server boundary.
+5. Implement transparent memory extraction, review/correction/removal controls, and consent gates.
+6. Enable the composer only after the authenticated API is deployed and verified.
+7. Add the final approved portrait, conversation search, and theme controls.
