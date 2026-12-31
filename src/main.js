@@ -97,7 +97,20 @@ function showAuth(error = "") {
       if (result?.error) throw new Error(result.error.message || "Не удалось выполнить вход.");
       await boot();
     } catch (e) {
-      feedback.textContent = e?.message || "Не удалось выполнить вход.";
+      const message = e?.message || "Не удалось выполнить вход.";
+      const needsVerification = mode === "signin" &&
+        /email.*(not verified|unverified|verification required)|verify.*email|почт.*(не подтвержд|подтвержден)/i.test(message);
+      if (needsVerification) {
+        try {
+          await authClient.emailOtp.sendVerificationOtp({ email: address, type: "email-verification" });
+          showVerification(address, password.value);
+          return;
+        } catch (otpError) {
+          feedback.textContent = otpError?.message || message;
+          return;
+        }
+      }
+      feedback.textContent = message;
     }
   };
 
@@ -109,10 +122,12 @@ function showAuth(error = "") {
 }
 
 async function token() {
-  const result = await authClient.getSession();
-  const bearer = result?.data?.session?.token;
+  // Managed Neon Auth exposes the API JWT through authClient.token(),
+  // not through getSession().session.token.
+  const result = await authClient.token();
+  const bearer = result?.data?.token;
   if (result?.error || typeof bearer !== "string" || !bearer) {
-    throw new Error("Сессия истекла. Войди снова.");
+    throw new Error("Не удалось получить токен авторизации. Войди снова.");
   }
   return bearer;
 }
