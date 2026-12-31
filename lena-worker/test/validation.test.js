@@ -27,3 +27,13 @@ test("preflight is restricted to the configured origin", async () => {
   const denied = await worker.fetch(req("/api/chat", "OPTIONS", "https://attacker.example"), env);
   assert.equal(denied.status, 403);
 });
+
+test("private invitation endpoint rejects malformed tokens without exposing data", async () => {
+  const response = await worker.fetch(new Request("https://api.example/api/access/redeem", {
+    method: "POST",
+    headers: { Origin: "https://lena.example", "Content-Type": "application/json" },
+    body: JSON.stringify({ invite: "not-a-valid-invite" })
+  }), env);
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "invite_invalid" });
+});
