@@ -169,3 +169,5 @@ Important limitations and unverified items:
 - Do not use the app with real private information until the dedicated services are provisioned and the security tests pass.
 
 - Memory review UI was added after the initial backend scaffold; this is still unverified in a browser.
+
+- Added an atomic per-user limit of five chat requests per minute in the private database migration and Worker.
