@@ -69,3 +69,26 @@ Deployment is prepared through `.github/workflows/lena-cloudflare-deploy.yml` an
 - Email verification, production SMTP, and the final trusted origin must be tested before real use.
 - Do not provision Olga's private family profile until her authenticated account exists and the private API is deployed and verified.
 - Do not reuse Tora or Leva identity, conversations, memory, Workers, or D1 resources.
+
+
+## Private invitation access — 2026-12-31
+
+- The public sign-up and password form has been removed from the frontend.
+- Private access is granted through a single-use invitation token. The invitation expires after seven days and can be redeemed only once.
+- The Worker stores only SHA-256 hashes of invitation and session tokens. The invitation exchange returns a random opaque session token; the browser stores it locally and sends it as a bearer token.
+- Each session expires after 30 days. Logout revokes the server-side session.
+- The owner identity is assigned by the database invitation record; the browser cannot select or override an owner ID.
+- All existing conversation, message, and memory queries continue to scope records to the server-resolved owner ID.
+- Additive migration: `lena-worker/migrations/0002_private_link_access.sql`. It was applied to the dedicated Neon `lena` database.
+- Neon Auth is no longer used by the frontend or Worker. Its existing project/configuration has not been deleted or otherwise changed.
+- Security note: the invitation URL is a bearer credential until its first redemption. Share it privately and do not post it publicly. After redemption, the URL is immediately removed from browser history; the browser retains a 30-day opaque session token. A fresh invitation is required after session expiry or logout.
+
+
+## Private invite rollout checkpoint — 2026-12-31
+
+- Implemented private, single-use invite redemption in the Lena Worker and removed email/password signup UI.
+- Added hashed invite/session tables and server-side owner resolution; no client-supplied owner ID is trusted.
+- Added 30-day sessions and server-side logout revocation.
+- Applied the additive access-table migration to the dedicated Neon database and inserted one seven-day single-use invitation for the private owner identity.
+- Existing Neon Auth project and existing conversation/memory tables were preserved; no rows were deleted.
+- CI/deployment still needs to complete before the invitation link can be used against production.
