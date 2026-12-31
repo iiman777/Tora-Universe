@@ -1,7 +1,7 @@
 import { createAuthClient } from "@neon/auth";
 
 const authUrl = import.meta.env.VITE_NEON_AUTH_URL;
-const apiUrl = import.meta.env.VITE_LENA_API_URL;
+const apiUrl = import.meta.env.VITE_LENA_API_URL || window.location.origin;
 const chat = document.querySelector(".chat");
 const composer = document.querySelector(".composer");
 const input = composer?.querySelector("input");
