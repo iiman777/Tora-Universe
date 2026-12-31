@@ -1,6 +1,16 @@
 name: Deploy Lena to Cloudflare
 
 on:
+  push:
+    branches:
+      - feature/lena-assistant-site
+    paths:
+      - "index.html"
+      - "src/**"
+      - "package.json"
+      - "vite.config.js"
+      - "lena-worker/**"
+      - ".github/workflows/lena-cloudflare-deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -16,50 +26,54 @@ jobs:
     name: Deploy private API
     runs-on: ubuntu-latest
     outputs:
+      ready: ${{ steps.preflight.outputs.ready }}
       api_url: ${{ steps.deploy.outputs.api_url }}
     defaults:
       run:
         working-directory: lena-worker
     steps:
+      - name: Check deployment secrets
+        id: preflight
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          LENA_DATABASE_URL: ${{ secrets.LENA_DATABASE_URL }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$LENA_DATABASE_URL" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cloudflare deployment skipped: add CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and LENA_DATABASE_URL to repository Actions secrets."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v6
+        if: steps.preflight.outputs.ready == 'true'
         with:
           ref: feature/lena-assistant-site
       - uses: actions/setup-node@v6
+        if: steps.preflight.outputs.ready == 'true'
         with:
           node-version: 22
       - name: Install Worker dependencies
+        if: steps.preflight.outputs.ready == 'true'
         run: npm install --no-package-lock
       - name: Check Worker tests
+        if: steps.preflight.outputs.ready == 'true'
         run: npm test
-      - name: Validate deployment secrets
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          LENA_DATABASE_URL: ${{ secrets.LENA_DATABASE_URL }}
-        run: |
-          set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing CLOUDFLARE_API_TOKEN"; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
-          test -n "$LENA_DATABASE_URL" || { echo "Missing LENA_DATABASE_URL"; exit 1; }
       - name: Bootstrap Worker deployment
+        if: steps.preflight.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          npx wrangler deploy
+        run: npx wrangler deploy
       - name: Configure private database secret
+        if: steps.preflight.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           LENA_DATABASE_URL: ${{ secrets.LENA_DATABASE_URL }}
-        run: |
-          set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing CLOUDFLARE_API_TOKEN"; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
-          test -n "$LENA_DATABASE_URL" || { echo "Missing LENA_DATABASE_URL"; exit 1; }
-          printf '%s' "$LENA_DATABASE_URL" | npx wrangler secret put DATABASE_URL
+        run: printf '%s' "$LENA_DATABASE_URL" | npx wrangler secret put DATABASE_URL
       - name: Publish configured Worker and capture URL
+        if: steps.preflight.outputs.ready == 'true'
         id: deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -81,6 +95,7 @@ jobs:
     name: Build and publish website
     runs-on: ubuntu-latest
     needs: deploy-worker
+    if: needs.deploy-worker.outputs.ready == 'true'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -101,8 +116,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing CLOUDFLARE_API_TOKEN"; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
           status="$(curl -sS -o /tmp/lena-pages-project.json -w '%{http_code}' \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/lena-assistant")"
