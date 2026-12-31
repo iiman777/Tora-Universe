@@ -258,6 +258,18 @@
     } catch (error) { status(error.message, "error"); }
     finally { state.busy = false; button.disabled = false; }
   });
+  root.querySelector(".cosmic-reactions")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-reaction]");
+    if (!button || !root.contains(button)) return;
+    const field = $("companionMessage");
+    if (!field || field.disabled || $("companionChat").hidden) return;
+    const emoji = button.dataset.reaction || "";
+    const start = field.selectionStart ?? field.value.length;
+    const end = field.selectionEnd ?? start;
+    field.setRangeText(emoji, start, end, "end");
+    field.focus();
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   $("companionSend").addEventListener("click", async () => {
     const field = $("companionMessage");
     const message = field.value.trim();
