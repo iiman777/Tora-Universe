@@ -167,3 +167,5 @@ Important limitations and unverified items:
 - Memory is currently explicit create/list/delete at the API layer. Automatic memory suggestions, user review/edit UI, and safe memory extraction are not yet implemented.
 - The final portrait is still a placeholder; no approved portrait asset has been added.
 - Do not use the app with real private information until the dedicated services are provisioned and the security tests pass.
+
+- Memory review UI was added after the initial backend scaffold; this is still unverified in a browser.
