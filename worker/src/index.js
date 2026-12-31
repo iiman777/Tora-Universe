@@ -925,6 +925,22 @@ export default {
                   }
                 }
               }
+              // Flush a final SSE data line even when the provider closes without a trailing newline.
+              pending += decoder.decode();
+              const finalLine = pending.trim();
+              if (finalLine.startsWith("data:")) {
+                const payload = finalLine.slice(5).trim();
+                if (payload && payload !== "[DONE]") {
+                  try {
+                    const packet = JSON.parse(payload);
+                    const piece = packet?.response ?? packet?.choices?.[0]?.delta?.content;
+                    if (typeof piece === "string" && piece) {
+                      fullReply += piece;
+                      if (fullReply.length <= 2400) send("token", { text: piece });
+                    }
+                  } catch { /* Ignore an incomplete provider frame; done/error below remains authoritative. */ }
+                }
+              }
               const cleanReply = stripInlineLinks(fullReply).slice(0, 2400);
               if (!cleanReply) send("error", { error: "Модель вернула пустой ответ. Попробуй ещё раз." });
               else send("done", { reply: cleanReply });
