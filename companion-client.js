@@ -15,7 +15,7 @@
   };
   const clearSavedSession = () => {
     try { localStorage.removeItem(tokenKey); } catch {}
-    clearSavedSession();
+    try { sessionStorage.removeItem(tokenKey); } catch {}
   };
   const setupProfile = $("companionSetupProfile");
   const setupToken = $("companionSetupToken");
@@ -238,7 +238,7 @@
     clearInterval(state.timer);
     if (state.token && notify) { try { await request("/logout", { method: "POST" }); } catch {} }
     state.token = ""; state.profile = "";
-    try { sessionStorage.removeItem(tokenKey); } catch {}
+    clearSavedSession();
     $("companionAuth").hidden = false;
     $("companionChat").hidden = true;
     status("Войди в личный канал. У каждого участника свой пароль.");
