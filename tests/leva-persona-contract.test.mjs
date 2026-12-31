@@ -45,3 +45,47 @@ test('Leva chat has an independent client history and explicit memory capture', 
   assert.match(client, /levaHistoryClear/);
   assert.doesNotMatch(client, /ToraVoice/);
 });
+
+test('Leva chat uses the existing model and cannot select private Dima memory', async () => {
+  const workerModule = new Function('handleCompanionRequest', worker.replace('export default {', 'return {'))(async () => null);
+  const calls = [];
+  let model = '';
+  let messages = [];
+  const env = {
+    TORA_DB: {
+      prepare(sql) {
+        return {
+          bind(...args) {
+            calls.push({ sql, args });
+            return { all: async () => ({ results: [{ text: 'Общее семейное воспоминание' }] }) };
+          },
+        };
+      },
+    },
+    AI: {
+      run: async (selectedModel, args) => {
+        model = selectedModel;
+        messages = args.messages;
+        return { choices: [{ message: { content: 'Мр-р-р! Привет, пап!' } }] };
+      },
+    },
+  };
+  const response = await workerModule.fetch(new Request('https://worker.test/', {
+    method: 'POST',
+    headers: { Origin: 'https://iiman777.github.io', 'Content-Type': 'application/json', 'CF-Connecting-IP': 'leva-test' },
+    body: JSON.stringify({
+      persona: 'leva',
+      profile: 'dima',
+      messages: [{ role: 'user', content: 'Привет!' }],
+      memory: ['Лёва любит исследовать двери'],
+    }),
+  }), env);
+  assert.equal(response.status, 200);
+  assert.equal(model, '@cf/zai-org/glm-4.7-flash');
+  assert.equal(calls[0].args[0], 'shared');
+  const system = messages.filter(item => item.role === 'system').map(item => item.content);
+  assert.ok(system.some(item => item.includes('ТЫ — ЛЁВА')));
+  assert.ok(system.some(item => item.includes('Общее семейное воспоминание')));
+  assert.ok(system.some(item => item.includes('Лёва любит исследовать двери')));
+  assert.ok(!system.some(item => item.includes('ТЫ — ТОРА')));
+});
