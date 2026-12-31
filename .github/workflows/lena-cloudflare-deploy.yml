@@ -127,6 +127,13 @@ jobs:
         run: npm run build
         env:
           VITE_LENA_API_URL: ${{ needs.deploy-worker.outputs.api_url }}
+      - name: Verify private API URL is embedded in the production bundle
+        run: |
+          set -euo pipefail
+          test -n "$VITE_LENA_API_URL"
+          grep -R -F "$VITE_LENA_API_URL" dist/assets >/dev/null
+        env:
+          VITE_LENA_API_URL: ${{ needs.deploy-worker.outputs.api_url }}
       - name: Create Pages project if needed
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
