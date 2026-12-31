@@ -275,3 +275,17 @@ Remaining deployment blockers:
 - Required user-side action: edit the existing Cloudflare API token and add Account → Cloudflare Pages → Edit, preserving Workers Scripts → Edit and Workers AI → Read. Alternatively create a replacement scoped token with all three permissions and update GitHub Actions secret `CLOUDFLARE_API_TOKEN`. Never use Global API Key or paste token into chat.
 - After token update, rerun `Deploy Lena to Cloudflare` on `feature/lena-assistant-site`.
 - Main remains unchanged; no Olga/family personal data was added to the public repository.
+
+
+## Successful first deployment — 2026-12-31
+
+- Deployment workflow run: https://github.com/iiman777/Tora-Universe/actions/runs/52913295147 (attempt 2, conclusion: success).
+- Both jobs completed successfully: private API deployment and website build/publication.
+- Cloudflare Worker: https://lena-private-api.dvorcoveduard8.workers.dev . Health check confirmed `authConfigured=true` and `databaseConfigured=true`.
+- Frontend production build completed successfully.
+- Cloudflare Pages project `lena-assistant` was created and deployment completed.
+- Deployment URL: https://6fad3c42.lena-assistant.pages.dev ; stable project URL: https://lena-assistant.pages.dev .
+- This confirms deployment/build, not end-to-end browser behavior. Signup/email OTP, authenticated chat persistence, memory UI, and cross-account isolation still require live verification.
+- Web search is not implemented. Lena cannot yet search the public internet; do not describe that capability as active.
+- Voice remains disabled as agreed. Final approved portrait, history search, and theme controls may still be incomplete and need UI review.
+- `main` was not modified. All deployment work remains on `feature/lena-assistant-site`.
