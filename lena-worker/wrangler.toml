@@ -1,0 +1,17 @@
+name = "lena-private-api"
+main = "src/index.js"
+compatibility_date = "2026-12-31"
+workers_dev = true
+
+[vars]
+APP_ENV = "production"
+AI_MODEL = "@cf/zai-org/glm-4.7-flash"
+
+[ai]
+binding = "AI"
+
+# Set these as Worker secrets/vars only after creating a dedicated Lena Neon project:
+# DATABASE_URL (secret)
+# NEON_AUTH_JWKS_URL
+# NEON_AUTH_ISSUER
+# ALLOWED_ORIGIN
