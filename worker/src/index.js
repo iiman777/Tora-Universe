@@ -767,7 +767,7 @@ export default {
           }
           const body = await request.json();
           const profile = typeof body?.profile === "string" ? body.profile.toLowerCase() : "vlada";
-          if (!["vlada", "dima", "shared"].includes(profile)) return json({ error: "Invalid memory profile." }, 400, origin);
+          if (!["vlada", "dima", "shared", "leva"].includes(profile)) return json({ error: "Invalid memory profile." }, 400, origin);
           const action = body?.action;
           const text = typeof body?.text === "string" ? body.text.trim().slice(0, 500) : "";
           if (!text) return json({ error: "Memory text is required." }, 400, origin);
