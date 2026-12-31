@@ -142,3 +142,28 @@ Decision:
 5. Implement transparent memory extraction, review/correction/removal controls, and consent gates.
 6. Enable the composer only after the authenticated API is deployed and verified.
 7. Add the final approved portrait, conversation search, and theme controls.
+
+
+## Private chat implementation — 2026-12-31
+
+Code added on the Lena branch:
+- Root Vite frontend package and environment template.
+- Neon Auth browser sign-in/sign-up/session client.
+- Authenticated chat client for conversation list/create, message history, and sending.
+- Separate Cloudflare Worker package under `lena-worker/`.
+- Worker verifies EdDSA JWTs against Neon Auth JWKS and checks the configured issuer.
+- Worker derives the database owner exclusively from the verified JWT subject; it never trusts a client-supplied profile or owner ID.
+- All conversation, message, and memory SQL queries include the authenticated owner ID.
+- Dedicated Postgres migration creates Lena-only conversation, message, and memory tables.
+- API supports private conversation listing/creation, message history, model chat, and explicit memory create/list/delete.
+- Basic Node test cases cover origin restriction, auth rejection, and preflight behavior.
+- Setup and deployment instructions: `docs/LENA-BACKEND-SETUP.md`.
+
+Important limitations and unverified items:
+- No dedicated Neon project has been provisioned; the existing `pulsehome-vlada-demo` project remains untouched.
+- No Worker has been deployed; no production API URL or frontend origin has been configured.
+- No actual sign-up/sign-in, database migration, cross-account isolation, model response, or browser build has yet been run.
+- The worker tests and Vite build are committed but have not been executed in this environment.
+- Memory is currently explicit create/list/delete at the API layer. Automatic memory suggestions, user review/edit UI, and safe memory extraction are not yet implemented.
+- The final portrait is still a placeholder; no approved portrait asset has been added.
+- Do not use the app with real private information until the dedicated services are provisioned and the security tests pass.
