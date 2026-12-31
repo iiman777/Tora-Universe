@@ -2051,7 +2051,7 @@ function mount(sourceSelector,targetId,label,viewBox,blinkMarkup){
  avatar.removeAttribute('id');avatar.removeAttribute('role');avatar.removeAttribute('tabindex');
  avatar.removeAttribute('aria-label');avatar.classList.remove('cat','leo-cat');
  avatar.classList.add('family-avatar-art');avatar.setAttribute('viewBox',viewBox);
- avatar.style.cssText='display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;cursor:default!important;pointer-events:none!important;animation:none!important;filter:none!important;object-fit:cover!important';
+ avatar.style.cssText='display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;cursor:default!important;pointer-events:none!important';avatar.setAttribute('preserveAspectRatio','xMidYMid slice');
  avatar.setAttribute('aria-label',label);
  const blink=document.createElementNS('http://www.w3.org/2000/svg','g');
  blink.setAttribute('class','avatar-blink');blink.innerHTML=blinkMarkup;avatar.appendChild(blink);
