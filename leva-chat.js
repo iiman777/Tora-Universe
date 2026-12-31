@@ -5,9 +5,20 @@
   if (!root || !endpoint) return;
   const $ = id => document.getElementById(id);
   const memoryKey = "leva-universe-memory-v1";
+  const historyKey = "leva-universe-history-v1";
   const history = [];
   let busy = false;
 
+  const readHistory = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(historyKey) || "[]");
+      return Array.isArray(value) ? value.filter(item => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string").slice(-10) : [];
+    } catch { return []; }
+  };
+  const persistHistory = () => {
+    while (history.length > 10 || history.reduce((sum, item) => sum + item.content.length, 0) > 9000) history.shift();
+    try { localStorage.setItem(historyKey, JSON.stringify(history)); } catch {}
+  };
   const readMemories = () => {
     try {
       const value = JSON.parse(localStorage.getItem(memoryKey) || "[]");
@@ -92,7 +103,7 @@
     field.value = "";
     addMessage("user", message);
     history.push({ role: "user", content: message });
-    while (history.length > 10 || history.reduce((sum, item) => sum + item.content.length, 0) > 9000) history.shift();
+    persistHistory();
     const saved = captureExplicit(message);
     if (saved) {
       $("levaMemoryStatus").textContent = "Воспоминание сохранено на этом устройстве.";
@@ -119,7 +130,7 @@
       const reply = data.reply.trim().slice(0, 2400);
       addMessage("assistant", reply);
       history.push({ role: "assistant", content: reply });
-      while (history.length > 10 || history.reduce((sum, item) => sum + item.content.length, 0) > 9000) history.shift();
+      persistHistory();
       setStatus(saved ? "Запомнил! Мур-р-р." : "");
     } catch (error) {
       const detail = error?.name === "TimeoutError" || error?.name === "AbortError"
@@ -133,6 +144,19 @@
     }
   };
 
+  const savedHistory = readHistory();
+  if (savedHistory.length) {
+    history.push(...savedHistory);
+    $("levaChatLog").replaceChildren();
+    for (const item of savedHistory) addMessage(item.role, item.content);
+  }
+  $("levaHistoryClear").addEventListener("click", () => {
+    history.length = 0;
+    try { localStorage.removeItem(historyKey); } catch {}
+    $("levaChatLog").replaceChildren();
+    addMessage("assistant", "Мр-р-р! Привет, мам! Привет, пап! Я тут кое-что нашёл… Оно похоже на дверцу. Интересно, что будет, если попробовать открыть? 🐾");
+    setStatus("История переписки очищена на этом устройстве.", "success");
+  });
   $("levaMemoryToggle").addEventListener("click", () => {
     const panel = $("levaMemoryPanel");
     const open = panel.hidden;
