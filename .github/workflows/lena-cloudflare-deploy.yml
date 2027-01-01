@@ -108,6 +108,18 @@ jobs:
           echo "api_url=$api_url" >> "$GITHUB_OUTPUT"
           health="$(curl -fsS -H "Origin: https://lena-assistant.pages.dev" "$api_url/health")"
           printf '%s' "$health" | jq -e '.publicAccess == true and .databaseConfigured == true' >/dev/null
+          # Verify the exact read/write path used by the browser before publishing the site.
+          origin="https://lena-assistant.pages.dev"
+          conversations="$(curl -fsS -H "Origin: $origin" "$api_url/api/conversations")"
+          conversation_id="$(printf '%s' "$conversations" | jq -r '.conversations[0].id // empty')"
+          if [ -z "$conversation_id" ]; then
+            created="$(curl -fsS -X POST -H "Origin: $origin" -H "Content-Type: application/json" \
+              --data '{"title":"Новый разговор"}' "$api_url/api/conversations")"
+            conversation_id="$(printf '%s' "$created" | jq -er '.id')"
+          fi
+          history="$(curl -fsS -H "Origin: $origin" "$api_url/api/conversations/$conversation_id/messages")"
+          printf '%s' "$history" | jq -e '.messages | type == "array"' >/dev/null
+          echo "Worker database read/write smoke test passed."
 
   deploy-pages:
     name: Build and publish website
