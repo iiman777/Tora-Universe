@@ -47,7 +47,7 @@ test("web search parser extracts safe result titles, URLs, and snippets", () => 
   assert.deepEqual(parseSearchResults(html), [{
     title: "Example & News",
     url: "https://example.com/article?a=1&b=2",
-    snippet: "Fresh information &#8212; updated today."
+    snippet: "Fresh information — updated today."
   }]);
 });
 
