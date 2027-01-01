@@ -140,7 +140,11 @@ export default {
     catch (error) {
       const origin = request.headers.get("Origin") || "";
       const status = error?.message === "body_too_large" ? 413 : error?.message === "invalid_json" ? 400 : 503;
-      return json({ error: status === 503 ? "service_unavailable" : error.message }, status, origin);
+      console.error("Lena API request failed", { name: error?.name, code: error?.code, message: error?.message });
+      const diagnostic = status === 503
+        ? String(error?.code || error?.message || "unknown_error").slice(0, 160)
+        : undefined;
+      return json({ error: status === 503 ? "service_unavailable" : error.message, diagnostic }, status, origin);
     }
   }
 };
