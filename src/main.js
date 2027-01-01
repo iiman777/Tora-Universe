@@ -3,8 +3,6 @@ const chat = document.querySelector(".chat");
 const composer = document.querySelector(".composer");
 const input = composer?.querySelector("input");
 const send = composer?.querySelector("button");
-const ACCESS_KEY = "lena_private_access_v1";
-let accessToken = localStorage.getItem(ACCESS_KEY) || "";
 let conversationId = null;
 let pending = false;
 
@@ -24,65 +22,26 @@ function setComposerEnabled(enabled) {
   if (send) send.disabled = !enabled;
 }
 
-function showAuth(error = "", invite = "") {
+function showConnectionError(error = "Не удалось подключиться к Лене.") {
   chat.replaceChildren();
   conversationId = null;
   const panel = el("section", { className: "auth-panel" });
-  panel.append(el("h2", {}, "Личное пространство Лены"));
-  panel.append(el("p", {}, "Доступ открывается по персональной пригласительной ссылке. Регистрация и пароль не нужны."));
-  panel.append(el("p", { className: "auth-feedback", role: "status", "aria-live": "polite" }, error || (invite ? "Приглашение готово. Нажми кнопку, чтобы открыть личный чат." : "Открой персональную пригласительную ссылку, которую тебе передали.")));
-  if (invite) {
-    const activate = el("button", { type: "button", className: "send" }, "Открыть личный чат");
-    activate.addEventListener("click", async () => {
-      activate.disabled = true;
-      activate.textContent = "Подключаю Лену…";
-      try {
-        if (!apiUrl) throw new Error("Адрес приватного сервера не попал в сборку сайта. Мы уже проверяем публикацию.");
-        await redeemInvite(invite);
-        await boot();
-      } catch (e) {
-        showAuth(e?.message || "Не удалось активировать приглашение. Попробуй ещё раз.", invite);
-      }
-    });
-    panel.append(activate);
-  }
+  panel.append(el("h2", {}, "Лена временно не отвечает"));
+  panel.append(el("p", { className: "auth-feedback", role: "status", "aria-live": "polite" }, error));
+  panel.append(el("button", { type: "button", className: "send", onclick: () => location.reload() }, "Повторить подключение"));
   chat.append(panel);
   setComposerEnabled(false);
 }
-async function redeemInvite(invite) {
-  const response = await fetch(new URL("/api/access/redeem", apiUrl), {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ invite })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || typeof data.accessToken !== "string") {
-    throw new Error(data.error === "invite_invalid" ? "Ссылка недействительна или уже использована. Попроси новую." : "Не удалось активировать приватный доступ. Попробуй ещё раз.");
-  }
-  accessToken = data.accessToken;
-  localStorage.setItem(ACCESS_KEY, accessToken);
-  const cleanUrl = new URL(location.href);
-  cleanUrl.searchParams.delete("invite");
-  history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
-}
 
 async function api(path, options = {}) {
-  if (!accessToken) throw new Error("unauthorized");
   const response = await fetch(new URL(path, apiUrl), {
     ...options,
     headers: {
       "content-type": "application/json",
-      authorization: "Bearer " + accessToken,
       ...(options.headers || {})
     }
   });
   const data = await response.json().catch(() => ({}));
-  if (response.status === 401) {
-    accessToken = "";
-    localStorage.removeItem(ACCESS_KEY);
-    showAuth("Срок приватной сессии закончился. Открой новую пригласительную ссылку.");
-    throw new Error("unauthorized");
-  }
   if (!response.ok) throw new Error(data.error || "Ошибка сервера");
   return data;
 }
@@ -173,7 +132,6 @@ async function showMemories() {
 }
 
 async function boot() {
-  if (!accessToken) { showAuth(); return; }
 
   chat.replaceChildren();
   const bar = el("div", { className: "chat-toolbar" });
@@ -191,17 +149,7 @@ async function boot() {
     }
   }, "Новый разговор");
   const memories = el("button", { type: "button", className: "auth-secondary", onclick: showMemories }, "Память");
-  const logout = el("button", {
-    type: "button",
-    className: "auth-secondary",
-    onclick: async () => {
-      try { await api("/api/access/session", { method: "DELETE" }); } catch {}
-      accessToken = "";
-      localStorage.removeItem(ACCESS_KEY);
-      showAuth("Ты вышла из личного пространства. Для повторного входа понадобится новая пригласительная ссылка.");
-    }
-  }, "Выйти");
-  bar.append(fresh, memories, logout);
+  bar.append(fresh, memories);
   chat.append(bar);
 
   const list = await api("/api/conversations");
@@ -245,13 +193,10 @@ composer?.addEventListener("submit", async (event) => {
   }
 });
 
-// Redeem a one-time private invitation or restore this browser's session.
-const invite = new URL(location.href).searchParams.get("invite");
-if (invite) {
-  showAuth(apiUrl ? "" : "Адрес приватного сервера не попал в сборку сайта. Мы уже проверяем публикацию.", invite);
-} else if (!apiUrl) {
-  showAuth("Сервис пока не настроен. Попробуй позже.");
+// Public shared Lena workspace: no invitation, account, or browser session is required.
+if (!apiUrl) {
+  showConnectionError("Адрес сервера Лены не настроен. Попробуй позже.");
 } else {
   try { await boot(); }
-  catch (error) { showAuth(error?.message || "Не удалось восстановить личную сессию."); }
+  catch (error) { showConnectionError(error?.message || "Не удалось загрузить разговоры."); }
 }
