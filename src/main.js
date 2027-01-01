@@ -66,7 +66,7 @@ async function showMemories() {
   chat.replaceChildren();
   const back = el("button", { type: "button", className: "auth-secondary", onclick: boot }, "← К разговору");
   const heading = el("h2", {}, "Что Лена запомнила");
-  const intro = el("p", { className: "memory-intro" }, "Здесь можно посмотреть личные воспоминания, добавить полезное или удалить ненужное. Эти записи принадлежат только твоему аккаунту.");
+  const intro = el("p", { className: "memory-intro" }, "Здесь можно посмотреть личные воспоминания, добавить полезное или удалить ненужное. Эти записи видны всем, кто откроет общую ссылку.");
   const form = el("form", { className: "memory-form" });
   const field = el("textarea", { placeholder: "Например: предпочитаю короткие и понятные объяснения", rows: "3", required: "true" });
   const save = el("button", { type: "submit", className: "send" }, "Сохранить воспоминание");
@@ -85,7 +85,7 @@ async function showMemories() {
         body: JSON.stringify({ content, category: "preference" })
       });
       field.value = "";
-      status.textContent = "Сохранено в твоей личной памяти.";
+      status.textContent = "Сохранено в общей памяти Лены.";
       await renderList();
     } catch (e) {
       status.textContent = e.message;
