@@ -121,9 +121,6 @@ jobs:
           }
           if (!parsed.hostname || !parsed.username || !parsed.password) throw new Error("LENA_DATABASE_URL must include a host, username, and password.");
           process.stdout.write(value);
-          NODE
-          NODE
-          NODE
           printf '%s' "$(cat "$RUNNER_TEMP/lena-database-url")" | npx wrangler secret put DATABASE_URL
       - name: Publish configured Worker and capture URL
         if: steps.preflight.outputs.ready == 'true'
