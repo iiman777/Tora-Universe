@@ -96,9 +96,16 @@ jobs:
           if (value.toUpperCase().startsWith("DATABASE_URL=")) value = value.slice(value.indexOf("=") + 1).trim();
           if (value.toLowerCase().startsWith("psql ")) value = value.slice(5).trim();
           while ((value.startsWith("'") && value.endsWith("'")) || (value.startsWith('"') && value.endsWith('"'))) value = value.slice(1, -1).trim();
-          const start = value.indexOf("postgresql://");
+          const lower = value.toLowerCase();
+          let start = lower.indexOf("postgresql://");
+          if (start < 0) start = lower.indexOf("postgres://");
           if (start >= 0) value = value.slice(start).split(" ")[0].replace(/[),;]+$/, "");
-          if (!value.startsWith("postgresql://")) throw new Error("LENA_DATABASE_URL must contain a PostgreSQL URL; check the GitHub Actions secret format.");
+          if (value.toLowerCase().startsWith("postgres://")) value = "postgresql://" + value.slice("postgres://".length);
+          if (!value.toLowerCase().startsWith("postgresql://")) {
+            const scheme = value.includes("://") ? value.slice(0, value.indexOf("://") + 3) : "none";
+            console.log("Database secret format check: length=" + value.length + ", scheme=" + scheme + ", containsPostgres=" + lower.includes("postgres") + ", hasSpaces=" + /\\s/.test(value));
+            throw new Error("LENA_DATABASE_URL does not contain a PostgreSQL connection URL. Replace the GitHub Actions secret with the Neon connection string for database lena.");
+          }
           let parsed;
           try {
             parsed = new URL(value);
@@ -114,6 +121,7 @@ jobs:
           }
           if (!parsed.hostname || !parsed.username || !parsed.password) throw new Error("LENA_DATABASE_URL must include a host, username, and password.");
           process.stdout.write(value);
+          NODE
           NODE
           NODE
           printf '%s' "$(cat "$RUNNER_TEMP/lena-database-url")" | npx wrangler secret put DATABASE_URL
