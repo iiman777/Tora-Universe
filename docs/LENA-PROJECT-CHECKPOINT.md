@@ -380,3 +380,13 @@ Remaining deployment blockers:
 - В workflow добавлена безопасная проверка/нормализация строки подключения и диагностический вывод только формата, без вывода логина/пароля. Последняя версия workflow: commit `ca7efe4b0c1bd29f1b6e4e53a5eac1d3984c34d9`; deploy run #52 ещё ожидает запуска.
 - Для завершения live deployment необходимо заменить значение GitHub Actions secret `LENA_DATABASE_URL` на чистую строку подключения PostgreSQL из Neon для проекта `lena-assistant-private`, branch `br-polished-shadow-bgfdjj84`, database `lena`. Значение должно начинаться с `postgresql://` (не команда `psql ...`, не имя переменной и не API key). После этого повторить deploy и проверить реальные операции БД и web search.
 - До успешного deployment smoke test нельзя считать чат Лены готовым или интернет-поиск опубликованным. `main` не затрагивалась.
+
+
+## Deployment workflow repair — 2027-01-01
+
+- Branch: `feature/lena-assistant-site`; `main` was not changed.
+- Fixed a malformed heredoc in `.github/workflows/lena-cloudflare-deploy.yml`: three stray `NODE` shell commands followed the actual Node heredoc terminator and would cause the database-secret configuration step to fail even after URL parsing.
+- Commit: `e3fccb07a9a15aba23c6c7968a0a6c7811068830`.
+- Verified via the Neon connector that the dedicated Lena database is reachable and the correct database-owner role is `lena_owner`; a fresh Neon connection string can be generated for database `lena`. The string and password are intentionally not recorded here or in Git.
+- The current GitHub Actions secret `LENA_DATABASE_URL` remains opaque to the available GitHub integration. Earlier deployment logs showed that its value did not contain a recognizable PostgreSQL URL. No available connected action can update repository Actions secrets or write a Cloudflare Worker secret directly.
+- The Worker-to-Neon production path therefore remains unverified until the existing secret is replaced through an authorized secret-management path. Do not claim chat persistence or internet-search production readiness yet.
