@@ -18,7 +18,7 @@ test("health reports public access and remains origin restricted", async () => {
 test("conversation API no longer requires a bearer session", async () => {
   const response = await worker.fetch(req("/api/conversations"), env);
   assert.equal(response.status, 503);
-  assert.deepEqual(await response.json(), { error: "service_unavailable" });
+  assert.deepEqual(await response.json(), { error: "service_unavailable", diagnostic: "database_not_configured" });
 });
 
 test("preflight is restricted to the configured origin", async () => {
