@@ -337,3 +337,16 @@ Remaining deployment blockers:
 - The workflow now explicitly sets the existing Pages project's production branch to `feature/lena-assistant-site`, deploys that branch explicitly, then checks the stable domain HTML and JS bundle for the private API URL and invite activation handler.
 - This correction is committed but has not yet been confirmed deployed. GitHub Actions did not return a workflow run for either commit during this session. Do not tell Olga the stable site is fixed until the new workflow completes and its live-domain smoke test passes.
 - The one-time invite remains unused; do not generate or consume another invite during deployment diagnosis.
+
+
+## Публичный общий доступ без приглашения — 2027-01-01
+
+- По прямому решению владельца убраны одноразовые приглашения, регистрация, коды доступа и браузерные сессии.
+- Worker использует фиксированный owner ID `olga-private-owner-v1`; все посетители сайта читают и изменяют один общий набор разговоров и воспоминаний.
+- Удалены из активного пути API выдача приглашений, bearer-аутентификация и logout. Старые таблицы приглашений/сессий и их записи не удалялись.
+- Frontend автоматически загружает общий чат, не требует query-параметра `invite` и не хранит токен в localStorage.
+- Поле сообщения и кнопка отправки больше не остаются статически disabled; при ошибке API отображается причина и кнопка повторного подключения.
+- Оставлен лимит запросов к модели (5 сообщений в минуту на общий workspace) как защита от случайного/автоматического расхода AI-квоты и перегрузки. Это не ограничение доступа: любой посетитель сайта может пользоваться чатом.
+- Обновлён deployment health gate: Worker должен сообщать `publicAccess=true`; smoke test проверяет актуальный UI-бандл.
+- Важно: любой, кто знает публичную ссылку, может читать/писать общую историю и память. Разделения посетителей нет.
+- Кодовые изменения сделаны в `feature/lena-assistant-site`; `main` не затрагивалась. Результаты CI и live-проверки будут зафиксированы отдельно после завершения deployment.
