@@ -103,7 +103,7 @@ jobs:
           if (value.toLowerCase().startsWith("postgres://")) value = "postgresql://" + value.slice("postgres://".length);
           if (!value.toLowerCase().startsWith("postgresql://")) {
             const scheme = value.includes("://") ? value.slice(0, value.indexOf("://") + 3) : "none";
-            console.log("Database secret format check: length=" + value.length + ", scheme=" + scheme + ", containsPostgres=" + lower.includes("postgres") + ", hasSpaces=" + /\\s/.test(value));
+            console.log("Database secret format check: length=" + value.length + ", scheme=" + scheme + ", containsPostgres=" + lower.includes("postgres") + ", hasSpaces=" + value.includes(" "));
             throw new Error("LENA_DATABASE_URL does not contain a PostgreSQL connection URL. Replace the GitHub Actions secret with the Neon connection string for database lena.");
           }
           let parsed;
