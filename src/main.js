@@ -31,6 +31,7 @@ function showConnectionError(error = "Не удалось подключитьс
   panel.append(el("button", { type: "button", className: "send", onclick: () => location.reload() }, "Повторить подключение"));
   chat.append(panel);
   setComposerEnabled(false);
+  if (input) input.placeholder = "Сначала восстанови соединение с Леной";
 }
 
 async function api(path, options = {}) {
@@ -158,6 +159,7 @@ async function boot() {
     conversationId = latest.id;
     const history = await api("/api/conversations/" + latest.id + "/messages");
     for (const item of history.messages || []) appendMessage(item.role, item.content);
+    if (!history.messages?.length) appendMessage("assistant", "Я рядом, Ольга. О чём поговорим?");
   } else {
     await newConversation();
     appendMessage("assistant", "Я рядом, Ольга. Я буду внимательно тебя слушать и учиться на твоих поправках. Важные воспоминания можно будет сохранять и редактировать отдельно.");
