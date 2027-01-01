@@ -37,14 +37,14 @@ function uuid() { return crypto.randomUUID(); }
 function decodeHtml(value) {
   return value.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/\\s+/g, " ").trim();
+    .replace(/\s+/g, " ").trim();
 }
 
 export function parseSearchResults(html, limit = 5) {
   const results = [];
-  const pattern = /<a[^>]*class=["'][^"']*result__a[^"']*["'][^>]*href=["']([^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/gi;
+  const pattern = /<a[^>]*class=["'][^"']*result__a[^"']*["'][^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
   for (const match of html.matchAll(pattern)) {
     let href = match[1].replace(/&amp;/g, "&");
     try {
@@ -52,10 +52,10 @@ export function parseSearchResults(html, limit = 5) {
       const redirected = link.searchParams.get("uddg");
       if (redirected) href = redirected;
     } catch { continue; }
-    if (!/^https?:\\/\\//i.test(href)) continue;
+    if (!/^https?:\/\//i.test(href)) continue;
     const after = html.slice(match.index + match[0].length, match.index + match[0].length + 1800);
-    const snippetMatch = after.match(/class=["'][^"']*result__snippet[^"']*["'][^>]*>([\\s\\S]*?)<\\/a>/i)
-      || after.match(/class=["'][^"']*result__snippet[^"']*["'][^>]*>([\\s\\S]*?)<\\//i);
+    const snippetMatch = after.match(/class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/a>/i)
+      || after.match(/class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\//i);
     results.push({ title: decodeHtml(match[2]), url: href, snippet: snippetMatch ? decodeHtml(snippetMatch[1]) : "" });
     if (results.length >= limit) break;
   }
@@ -74,7 +74,7 @@ async function searchWeb(query) {
 }
 
 function shouldSearchWeb(message) {
-  return /\\b(?:search|find|look up|google)\\b|найди|поищи|поиск|в интернете|в сети|актуальн|сегодняшн|свеж(?:ие|ую|их) данные|что сейчас|новости|последние события|цена сейчас|курс валют|погода/i.test(message);
+  return /\b(?:search|find|look up|google)\b|найди|поищи|поиск|в интернете|в сети|актуальн|сегодняшн|свеж(?:ие|ую|их) данные|что сейчас|новости|последние события|цена сейчас|курс валют|погода/i.test(message);
 }
 
 async function handle(request, env) {
@@ -167,7 +167,7 @@ async function handle(request, env) {
       }
     }
     const prompt = [
-      { role: "system", content: system + (memories.length ? "\nЛичная память Ольги: " + JSON.stringify(memories) : "") },
+      { role: "system", content: system + (memories.length ? "\nЛичная память Ольги: " + JSON.stringify(memories) : "") + webSearchNote },
       ...context,
       { role: "user", content: message }
     ];
