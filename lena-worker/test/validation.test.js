@@ -7,18 +7,18 @@ function req(path, method = "GET", origin = "https://lena.example", headers = {}
   return new Request("https://api.example" + path, { method, headers: { Origin: origin, ...headers } });
 }
 
-test("health exposes configuration flags only and is origin restricted", async () => {
+test("health reports public access and remains origin restricted", async () => {
   const response = await worker.fetch(req("/health"), env);
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { service: "lena-private-api", accessConfigured: false, databaseConfigured: false });
+  assert.deepEqual(await response.json(), { service: "lena-private-api", publicAccess: true, databaseConfigured: false });
   const denied = await worker.fetch(req("/health", "GET", "https://attacker.example"), env);
   assert.equal(denied.status, 403);
 });
 
-test("private API rejects requests without a bearer session", async () => {
+test("conversation API no longer requires a bearer session", async () => {
   const response = await worker.fetch(req("/api/conversations"), env);
-  assert.equal(response.status, 401);
-  assert.deepEqual(await response.json(), { error: "unauthorized" });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "service_unavailable" });
 });
 
 test("preflight is restricted to the configured origin", async () => {
@@ -28,12 +28,12 @@ test("preflight is restricted to the configured origin", async () => {
   assert.equal(denied.status, 403);
 });
 
-test("private invitation endpoint rejects malformed tokens without exposing data", async () => {
+test("legacy invitation endpoint is removed", async () => {
   const response = await worker.fetch(new Request("https://api.example/api/access/redeem", {
     method: "POST",
     headers: { Origin: "https://lena.example", "Content-Type": "application/json" },
     body: JSON.stringify({ invite: "not-a-valid-invite" })
   }), env);
-  assert.equal(response.status, 401);
-  assert.deepEqual(await response.json(), { error: "invite_invalid" });
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { error: "not_found" });
 });
