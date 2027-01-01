@@ -107,7 +107,7 @@ jobs:
           fi
           echo "api_url=$api_url" >> "$GITHUB_OUTPUT"
           health="$(curl -fsS -H "Origin: https://lena-assistant.pages.dev" "$api_url/health")"
-          printf '%s' "$health" | jq -e '.accessConfigured == true and .databaseConfigured == true' >/dev/null
+          printf '%s' "$health" | jq -e '.publicAccess == true and .databaseConfigured == true' >/dev/null
 
   deploy-pages:
     name: Build and publish website
@@ -184,4 +184,4 @@ jobs:
           asset_path="${asset_path#/}"
           curl -fsS "https://lena-assistant.pages.dev/$asset_path" -o /tmp/lena-live.js
           grep -F "$VITE_LENA_API_URL" /tmp/lena-live.js >/dev/null
-          grep -F "Открыть личный чат" /tmp/lena-live.js >/dev/null
+          grep -F "Новый разговор" /tmp/lena-live.js >/dev/null
