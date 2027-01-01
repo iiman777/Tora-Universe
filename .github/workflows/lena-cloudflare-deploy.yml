@@ -97,7 +97,7 @@ jobs:
           if (value.toLowerCase().startsWith("psql ")) value = value.slice(5).trim();
           while ((value.startsWith("'") && value.endsWith("'")) || (value.startsWith('"') && value.endsWith('"'))) value = value.slice(1, -1).trim();
           const start = value.indexOf("postgresql://");
-          if (start >= 0) value = value.slice(start).split(/\\s/)[0].replace(/[),;]+$/, "");
+          if (start >= 0) value = value.slice(start).split(" ")[0].replace(/[),;]+$/, "");
           if (!value.startsWith("postgresql://")) throw new Error("LENA_DATABASE_URL must contain a PostgreSQL URL; check the GitHub Actions secret format.");
           let parsed;
           try {
