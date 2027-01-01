@@ -93,19 +93,19 @@ jobs:
           set -euo pipefail
           node <<'NODE' > "$RUNNER_TEMP/lena-database-url"
           let value = (process.env.LENA_DATABASE_URL || "").trim();
-          value = value.replace(/^DATABASE_URL\\s*=\\s*/i, "");
-          value = value.replace(/^psql\\s+/i, "").trim();
-          value = value.replace(/^(['"])(.*)\\1$/, "$2").trim();
-          const match = value.match(/postgres(?:ql)?:\\/\\/[^\\s'"]+/i);
+          value = value.replace(/^DATABASE_URL\s*=\s*/i, "");
+          value = value.replace(/^psql\s+/i, "").trim();
+          value = value.replace(/^(['"])(.*)\1$/, "$2").trim();
+          const match = value.match(/postgres(?:ql)?:\/\/[^\s'"]+/i);
           if (match) value = match[0].replace(/[),;]+$/, "");
-          if (!/^postgres(?:ql)?:\\/\\//i.test(value)) {
+          if (!/^postgres(?:ql)?:\/\//i.test(value)) {
             throw new Error("LENA_DATABASE_URL must contain a PostgreSQL URL; check the GitHub Actions secret format.");
           }
           let parsed;
           try {
             parsed = new URL(value);
           } catch {
-            const parts = value.match(/^(postgres(?:ql)?:\\/\\/)([^:@/]+):(.+)@([^/?#]+)(\\/[^?]*)?(\\?.*)?$/i);
+            const parts = value.match(/^(postgres(?:ql)?:\/\/)([^:@/]+):(.+)@([^/?#]+)(\/[^?]*)?(\?.*)?$/i);
             if (!parts) throw new Error("LENA_DATABASE_URL is not a valid PostgreSQL URL.");
             value = parts[1] + parts[2] + ":" + encodeURIComponent(parts[3]) + "@" + parts[4] + (parts[5] || "") + (parts[6] || "");
             parsed = new URL(value);
